@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.10 液态玻璃标题栏（我的 / 常用模板 / 脚本市场 共用）
+     原来是整条纯蓝实色 #2D7DFA，现在换成：
+     淡蓝玻璃面 + 左上-右下高光 + 底部细分隔线，与卡片/底栏同一套质感 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 玻璃本体：极淡的蓝色，保证标题文字是深色也能读清 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/skin_bar_body" />
+        </shape>
+    </item>
+
+    <!-- 蓝色染色层：让标题栏还保留品牌色，但不再是实心块 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/skin_bar_tint" />
+        </shape>
+    </item>
+
+    <!-- 高光：左上角亮，往右下渐隐，模拟光线打在玻璃边缘 -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="@color/skin_bar_hl_a"
+                android:centerColor="@color/skin_bar_hl_b"
+                android:endColor="@color/skin_bar_hl_c"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- 底部 1dp 亮边 + 阴影，把标题栏和内容区分开 -->
+    <item android:gravity="bottom" android:height="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/skin_bar_line" />
+        </shape>
+    </item>
+</layer-list>

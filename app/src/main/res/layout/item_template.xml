@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.9 模板条目：改成独立玻璃卡片
+  之前是 ListView 的整条平铺白底（@color/glass_surface），
+  列表里连成一片白，既没有玻璃层次，也和卡片风格不一致。
+  这里用外层容器留出间距 + 内层玻璃圆角底，视觉上与「我的脚本」卡片统一。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="5dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_template_item"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/template_name"
+                style="@style/CardTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                tools:text="等待界面加载" />
+
+            <TextView
+                android:id="@+id/template_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/primary"
+                android:textSize="11sp"
+                tools:text="3 个动作" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/template_desc"
+            style="@style/CardBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:lineSpacingExtra="2dp"
+            tools:text="打开应用后固定等待若干秒" />
+    </LinearLayout>
+</LinearLayout>

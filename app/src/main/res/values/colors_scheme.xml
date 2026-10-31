@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.24 两套皮肤的「基色」——浅色默认值在这里，夜间值在 values-night/colors.xml。
+
+  为什么要单独一对名字（_scheme 后缀）而不是直接用 glass_bg_mid：
+  · glass_bg_mid 是玻璃渐变里的一个中间色，本身不该被夜间覆盖；
+  · 窗口底色需要跟着明暗整套换，用独立的语义名更清楚：
+      glass_bg_scheme     窗口 / 页面底
+      glass_surface_scheme 卡片、导航、输入框的玻璃面
+  夜间覆盖必须与这里成对出现，否则 Lint 报 MissingDefaultResource
+  ——某些配置下查询该资源会直接抛 NotFoundException。
+-->
+<resources>
+    <!-- 玻璃：浅色 -->
+    <color name="glass_bg_scheme">#FFF7F8FC</color>
+    <color name="glass_surface_scheme">#1AFFFFFF</color>
+    <color name="glass_surface_strong_scheme">#26FFFFFF</color>
+    <color name="glass_surface_soft_scheme">#14FFFFFF</color>
+
+    <!-- 经典：浅色 -->
+    <color name="classic_bg_scheme">#FFF5F6F8</color>
+    <color name="classic_surface_scheme">#FFFFFFFF</color>
+</resources>

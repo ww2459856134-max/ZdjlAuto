@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.8 玻璃胶囊按钮底（新建脚本）
+  只有一层 ripple + 一层圆角 shape，没有任何 InsetDrawable 包装，
+  因此不会像 MaterialButton 那样在 inset 区域露出矩形色块。
+  涟漪的 mask 用同半径圆角，保证水波也被裁在胶囊内。
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/skin_fab_ripple">
+
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFFFF" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+
+    <item>
+        <layer-list>
+            <!-- 玻璃本体：比卡片稍亮，作为主操作按钮 -->
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/skin_fab_body" />
+                    <corners android:radius="26dp" />
+                </shape>
+            </item>
+
+            <!-- 左上高光 -->
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="315"
+                        android:startColor="@color/skin_fab_hl_a"
+                        android:centerColor="@color/skin_fab_hl_b"
+                        android:endColor="@android:color/transparent"
+                        android:type="linear" />
+                    <corners android:radius="26dp" />
+                </shape>
+            </item>
+
+            <!-- 1dp 亮边 -->
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@android:color/transparent" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="@color/skin_fab_stroke" />
+                    <corners android:radius="26dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

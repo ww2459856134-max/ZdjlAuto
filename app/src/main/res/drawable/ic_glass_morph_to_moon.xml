@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.28 Morphicons 形变：太阳 → 月亮（切回浅色模式时点按）。
+  圆收成月牙，光线缩回中心并淡出。
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_glass_morph_sun">
+    <target
+        android:name="sun_moon"
+        android:animation="@animator/morph_sun_to_moon_path" />
+    <target
+        android:name="rays"
+        android:animation="@animator/morph_rays_scale_out" />
+    <target
+        android:name="rays"
+        android:animation="@animator/morph_rays_scale_out_y" />
+    <target
+        android:name="rays_path"
+        android:animation="@animator/morph_rays_fade_out" />
+</animated-vector>

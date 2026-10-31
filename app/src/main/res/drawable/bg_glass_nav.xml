@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.1 液态玻璃底部导航：顶部圆角 + 半透明 + 顶部亮边 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 毛玻璃本体 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/skin_nav_body" />
+            <corners
+                android:topLeftRadius="24dp"
+                android:topRightRadius="24dp" />
+        </shape>
+    </item>
+
+    <!-- 顶部高光带 -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/skin_nav_hl"
+                android:endColor="@android:color/transparent"
+                android:type="linear" />
+            <corners
+                android:topLeftRadius="24dp"
+                android:topRightRadius="24dp" />
+        </shape>
+    </item>
+
+    <!-- 顶边细亮线 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/skin_nav_stroke" />
+            <corners
+                android:topLeftRadius="24dp"
+                android:topRightRadius="24dp" />
+        </shape>
+    </item>
+</layer-list>

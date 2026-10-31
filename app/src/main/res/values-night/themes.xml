@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.21 深色模式下的玻璃色板
+
+  和 values/themes.xml 里的 SkinGlass 是同一个 style，只是限定符
+  变成 night——深色模式下列表项被系统优先选中，55 项自动换成夜间值。
+  SkinClassic 不在这里重定义：经典白底本来就不跟随深色模式，
+  保持 values/ 里那套浅色值即可（原版就是这样）。
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- parent 必须跟 values/ 里那份一致：night 只是一份覆盖，
+         不写 parent 会退化成继承默认主题，MD3 组件全部解析失败 -->
+    <style name="SkinGlass" parent="Theme.Material3.Light.NoActionBar">
+        <item name="skinGlassColorBackground">@color/glass_bg_mid</item>
+        <item name="skinGlassWindowBackground">@drawable/bg_glass_page</item>
+        <item name="skinGlassSurface">@color/glass_surface</item>
+        <item name="skinGlassSurfaceContainer">@color/glass_surface</item>
+        <item name="skinGlassSurfaceContainerHigh">@color/glass_surface</item>
+        <item name="skinGlassSurfaceContainerHighest">@color/glass_surface_strong</item>
+        <item name="skinGlassSurfaceContainerLow">@color/glass_surface_soft</item>
+        <item name="skinGlassSurfaceVariant">@color/glass_surface_soft</item>
+
+        <!-- 玻璃色板 55 项（夜间） -->
+        <item name="skinColorPageA">#FF1A1E2A</item>
+        <item name="skinColorPageB">#FF22202E</item>
+        <item name="skinColorPageC">#FF1B2430</item>
+        <item name="skinColorPageTop">#66000000</item>
+        <item name="skinColorPageTopMid">#1F000000</item>
+        <item name="skinColorPageTopEnd">#00000000</item>
+        <item name="skinColorPageBottomGlow">#0AFFFFFF</item>
+        <item name="skinColorOrbBlueA">#2E6FA8F5</item>
+        <item name="skinColorOrbBlueB">#0F6FA8F5</item>
+        <item name="skinColorOrbBlueC">#006FA8F5</item>
+        <item name="skinColorOrbPurpleA">#26B99CF2</item>
+        <item name="skinColorOrbPurpleB">#0FB99CF2</item>
+        <item name="skinColorOrbPurpleC">#00B99CF2</item>
+        <item name="skinColorBarBody">#33FFFFFF</item>
+        <item name="skinColorBarTint">#4D121412</item>
+        <item name="skinColorBarHlA">#26FFFFFF</item>
+        <item name="skinColorBarHlB">#0AFFFFFF</item>
+        <item name="skinColorBarHlC">#00FFFFFF</item>
+        <item name="skinColorBarLine">#26FFFFFF</item>
+        <item name="skinColorNavBody">#E61C1F1C</item>
+        <item name="skinColorNavHl">#14FFFFFF</item>
+        <item name="skinColorNavStroke">#26FFFFFF</item>
+        <item name="skinColorInputBody">#1FFFFFFF</item>
+        <item name="skinColorInputShade">#1F000000</item>
+        <item name="skinColorInputStroke">#26FFFFFF</item>
+        <item name="skinColorFabBody">#26FFFFFF</item>
+        <item name="skinColorFabHlA">#1FFFFFFF</item>
+        <item name="skinColorFabHlB">#0AFFFFFF</item>
+        <item name="skinColorFabStroke">#33FFFFFF</item>
+        <item name="skinColorFabRipple">#33FFFFFF</item>
+        <item name="skinColorFabFg">#FFE8ECF6</item>
+        <item name="skinColorItemBody">#1FFFFFFF</item>
+        <item name="skinColorItemHlA">#1AFFFFFF</item>
+        <item name="skinColorItemHlB">#08FFFFFF</item>
+        <item name="skinColorItemStroke">#26FFFFFF</item>
+        <item name="skinColorTagBody">#3DFFFFFF</item>
+        <item name="skinColorTagStroke">#33FFFFFF</item>
+        <item name="skinColorTagText">#FFE8ECF6</item>
+        <item name="skinColorBtnBody">#26FFFFFF</item>
+        <item name="skinColorBtnStroke">#4DFFFFFF</item>
+        <item name="skinColorBtnRipple">#33FFFFFF</item>
+        <item name="skinColorBtnText">#FFE8ECF6</item>
+        <item name="skinColorChipOnBody">#33FFFFFF</item>
+        <item name="skinColorChipOnStroke">#4DFFFFFF</item>
+        <item name="skinColorChipOffBody">#1AFFFFFF</item>
+        <item name="skinColorChipOffStroke">#26FFFFFF</item>
+        <item name="skinColorChipOnText">#FFFFFFFF</item>
+        <item name="skinColorChipOffText">#FFB8BEB8</item>
+        <item name="skinColorSwitchTrackOn">#59E8ECF6</item>
+        <item name="skinColorSwitchTrackOff">#33FFFFFF</item>
+        <item name="skinColorSwitchThumbOn">#FFFFFFFF</item>
+        <item name="skinColorSwitchThumbOff">#FF8A908A</item>
+        <item name="skinColorPanelBody">#1FFFFFFF</item>
+        <item name="skinColorBarTitle">#FFE8ECF6</item>
+        <item name="skinColorCardRipple">#26FFFFFF</item>
+    </style>
+    <!--
+      夜间玻璃色板：Theme.Zdjl 在 values/ 里内联了浅色玻璃色板，
+      这里把同样 55 项换成夜间值。只覆盖色板，不改 parent 与其它属性。
+    -->
+    <style name="Theme.Zdjl" parent="Theme.Material3.Light.NoActionBar">
+        <!--
+          v2.37.24 修补：夜间必须把「窗口底」和「页面底」也换掉。
+          v2.37.21~23 这里只覆盖了 55 个色板属性，windowBackground 沿用
+          values/ 里的 @drawable/bg_glass_page（浅色渐变），
+          于是玻璃皮肤切夜间时界面底色纹丝不动——实测浅色与夜间的
+          windowBackground 都解析成 #FFF7F8FC。
+        -->
+        <item name="android:colorBackground">@color/glass_bg_scheme</item>
+        <item name="android:windowBackground">@drawable/bg_glass_page</item>
+        <item name="colorSurface">@color/glass_surface_scheme</item>
+        <item name="colorSurfaceContainer">@color/glass_surface_scheme</item>
+        <item name="colorSurfaceContainerHigh">@color/glass_surface_scheme</item>
+        <item name="colorSurfaceContainerHighest">@color/glass_surface_strong_scheme</item>
+        <item name="colorSurfaceContainerLow">@color/glass_surface_soft_scheme</item>
+        <item name="colorSurfaceVariant">@color/glass_surface_soft_scheme</item>
+        <!-- 状态栏：夜间用深色底 + 浅色图标 -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+
+        <item name="skinColorPageA">#FF1A1E2A</item>
+        <item name="skinColorPageB">#FF22202E</item>
+        <item name="skinColorPageC">#FF1B2430</item>
+        <item name="skinColorPageTop">#66000000</item>
+        <item name="skinColorPageTopMid">#1F000000</item>
+        <item name="skinColorPageTopEnd">#00000000</item>
+        <item name="skinColorPageBottomGlow">#0AFFFFFF</item>
+        <item name="skinColorOrbBlueA">#2E6FA8F5</item>
+        <item name="skinColorOrbBlueB">#0F6FA8F5</item>
+        <item name="skinColorOrbBlueC">#006FA8F5</item>
+        <item name="skinColorOrbPurpleA">#26B99CF2</item>
+        <item name="skinColorOrbPurpleB">#0FB99CF2</item>
+        <item name="skinColorOrbPurpleC">#00B99CF2</item>
+        <item name="skinColorBarBody">#33FFFFFF</item>
+        <item name="skinColorBarTint">#4D121412</item>
+        <item name="skinColorBarHlA">#26FFFFFF</item>
+        <item name="skinColorBarHlB">#0AFFFFFF</item>
+        <item name="skinColorBarHlC">#00FFFFFF</item>
+        <item name="skinColorBarLine">#26FFFFFF</item>
+        <item name="skinColorNavBody">#E61C1F1C</item>
+        <item name="skinColorNavHl">#14FFFFFF</item>
+        <item name="skinColorNavStroke">#26FFFFFF</item>
+        <item name="skinColorInputBody">#1FFFFFFF</item>
+        <item name="skinColorInputShade">#1F000000</item>
+        <item name="skinColorInputStroke">#26FFFFFF</item>
+        <item name="skinColorFabBody">#26FFFFFF</item>
+        <item name="skinColorFabHlA">#1FFFFFFF</item>
+        <item name="skinColorFabHlB">#0AFFFFFF</item>
+        <item name="skinColorFabStroke">#33FFFFFF</item>
+        <item name="skinColorFabRipple">#33FFFFFF</item>
+        <item name="skinColorFabFg">#FFE8ECF6</item>
+        <item name="skinColorItemBody">#1FFFFFFF</item>
+        <item name="skinColorItemHlA">#1AFFFFFF</item>
+        <item name="skinColorItemHlB">#08FFFFFF</item>
+        <item name="skinColorItemStroke">#26FFFFFF</item>
+        <item name="skinColorTagBody">#3DFFFFFF</item>
+        <item name="skinColorTagStroke">#33FFFFFF</item>
+        <item name="skinColorTagText">#FFE8ECF6</item>
+        <item name="skinColorBtnBody">#26FFFFFF</item>
+        <item name="skinColorBtnStroke">#4DFFFFFF</item>
+        <item name="skinColorBtnRipple">#33FFFFFF</item>
+        <item name="skinColorBtnText">#FFE8ECF6</item>
+        <item name="skinColorChipOnBody">#33FFFFFF</item>
+        <item name="skinColorChipOnStroke">#4DFFFFFF</item>
+        <item name="skinColorChipOffBody">#1AFFFFFF</item>
+        <item name="skinColorChipOffStroke">#26FFFFFF</item>
+        <item name="skinColorChipOnText">#FFFFFFFF</item>
+        <item name="skinColorChipOffText">#FFB8BEB8</item>
+        <item name="skinColorSwitchTrackOn">#59E8ECF6</item>
+        <item name="skinColorSwitchTrackOff">#33FFFFFF</item>
+        <item name="skinColorSwitchThumbOn">#FFFFFFFF</item>
+        <item name="skinColorSwitchThumbOff">#FF8A908A</item>
+        <item name="skinColorPanelBody">#1FFFFFFF</item>
+        <item name="skinColorBarTitle">#FFE8ECF6</item>
+        <item name="skinColorCardRipple">#26FFFFFF</item>
+    </style>
+
+    <!--
+      ══════════ 经典皮肤的夜间色板（v2.37.24 新增） ══════════
+
+      v2.37.21~23 这里没有 SkinClassic，注释还写着「经典白底本来就不跟随
+      深色模式，保持 values/ 里那套浅色值即可」。
+
+      这个决定是错的：用户拿到的是同一个「夜间模式」按钮，在经典皮肤下点了
+      必须真的变深色，否则就是「开关是死的」。实测录屏里，点了月亮按钮之后
+      界面一路保持浅色，只有文字在圆形快照的裁剪边界上淡出去。
+
+      经典夜间沿用 values/ 里那套 Material 结构（实心卡片、实心导航栏、
+      品牌蓝按钮），只是把底色与卡片换成深色、文字换成浅色。
+      与「玻璃夜间」的区别在于：这里保留 1px 描边与实心感，不玩半透明。
+    -->
+    <style name="SkinClassic" parent="Theme.Material3.Light.NoActionBar">
+        <item name="skinClassicColorBackground">@color/classic_bg_scheme</item>
+        <item name="skinClassicWindowBackground">@color/classic_bg_scheme</item>
+        <item name="skinClassicSurface">@color/classic_surface_scheme</item>
+        <item name="skinClassicSurfaceContainer">@color/classic_surface_scheme</item>
+        <item name="skinClassicSurfaceContainerHigh">@color/classic_surface_scheme</item>
+        <item name="skinClassicSurfaceContainerHighest">@color/classic_surface_scheme</item>
+        <item name="skinClassicSurfaceContainerLow">@color/classic_surface_scheme</item>
+        <item name="skinClassicSurfaceVariant">@color/classic_surface_scheme</item>
+
+        <!-- 经典夜间色板 55 项 -->
+        <item name="skinColorPageA">#FF121412</item>
+        <item name="skinColorPageB">#FF121412</item>
+        <item name="skinColorPageC">#FF121412</item>
+        <item name="skinColorPageTop">#00121412</item>
+        <item name="skinColorPageTopMid">#00121412</item>
+        <item name="skinColorPageTopEnd">#00121412</item>
+        <item name="skinColorPageBottomGlow">#00FFFFFF</item>
+        <item name="skinColorOrbBlueA">#006FA8F5</item>
+        <item name="skinColorOrbBlueB">#006FA8F5</item>
+        <item name="skinColorOrbBlueC">#006FA8F5</item>
+        <item name="skinColorOrbPurpleA">#00B99CF2</item>
+        <item name="skinColorOrbPurpleB">#00B99CF2</item>
+        <item name="skinColorOrbPurpleC">#00B99CF2</item>
+        <!-- 标题栏：夜间用深色实心，文字转白 -->
+        <item name="skinColorBarBody">#FF1C1F1C</item>
+        <item name="skinColorBarTint">#001C1F1C</item>
+        <item name="skinColorBarHlA">#00FFFFFF</item>
+        <item name="skinColorBarHlB">#00FFFFFF</item>
+        <item name="skinColorBarHlC">#00FFFFFF</item>
+        <item name="skinColorBarLine">#FF2E332E</item>
+        <!-- 底部导航：深色实心 + 细描边 -->
+        <item name="skinColorNavBody">#FF1C1F1C</item>
+        <item name="skinColorNavHl">#00FFFFFF</item>
+        <item name="skinColorNavStroke">#FF2E332E</item>
+        <!-- 输入框：深底 + 浅字 -->
+        <item name="skinColorInputBody">#FF1C1F1C</item>
+        <item name="skinColorInputShade">#00000000</item>
+        <item name="skinColorInputStroke">#FF2E332E</item>
+        <!-- 主按钮照旧用品牌蓝，夜间蓝色仍然够亮 -->
+        <item name="skinColorFabBody">#FF2D7DFA</item>
+        <item name="skinColorFabHlA">#00FFFFFF</item>
+        <item name="skinColorFabHlB">#00FFFFFF</item>
+        <item name="skinColorFabStroke">#002D7DFA</item>
+        <item name="skinColorFabRipple">#40FFFFFF</item>
+        <item name="skinColorFabFg">#FFFFFFFF</item>
+        <!-- 列表项卡片：深色实心 -->
+        <item name="skinColorItemBody">#FF1C1F1C</item>
+        <item name="skinColorItemHlA">#00FFFFFF</item>
+        <item name="skinColorItemHlB">#00FFFFFF</item>
+        <item name="skinColorItemStroke">#00FFFFFF</item>
+        <!-- 标签：深蓝底 + 亮蓝字 -->
+        <item name="skinColorTagBody">#FF1B2A4A</item>
+        <item name="skinColorTagStroke">#FF1B2A4A</item>
+        <item name="skinColorTagText">#FF8FB4FF</item>
+        <item name="skinColorBtnBody">#FF2D7DFA</item>
+        <item name="skinColorBtnStroke">#FF2D7DFA</item>
+        <item name="skinColorBtnRipple">#33FFFFFF</item>
+        <item name="skinColorBtnText">#FFFFFFFF</item>
+        <!-- 胶囊 -->
+        <item name="skinColorChipOnBody">#FF1B2A4A</item>
+        <item name="skinColorChipOnStroke">#FF2D7DFA</item>
+        <item name="skinColorChipOffBody">#FF1C1F1C</item>
+        <item name="skinColorChipOffStroke">#FF2E332E</item>
+        <item name="skinColorChipOnText">#FF8FB4FF</item>
+        <item name="skinColorChipOffText">#FF9AA09A</item>
+        <!-- 开关 -->
+        <item name="skinColorSwitchTrackOn">#FF2D7DFA</item>
+        <item name="skinColorSwitchTrackOff">#FF3A3F3A</item>
+        <item name="skinColorSwitchThumbOn">#FFFFFFFF</item>
+        <item name="skinColorSwitchThumbOff">#FF9AA09A</item>
+        <!-- 卡片与标题 -->
+        <item name="skinColorPanelBody">#FF1C1F1C</item>
+        <item name="skinColorBarTitle">#FFFFFFFF</item>
+        <item name="skinColorCardRipple">#26FFFFFF</item>
+    </style>
+</resources>
+

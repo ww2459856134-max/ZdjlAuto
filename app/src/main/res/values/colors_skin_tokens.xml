@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.21 皮肤色令牌（间接层）
+  ────────────────────────────────────────────────────────────────
+  drawable / color selector 里引用的 @color/skin_xxx，本身不再写死颜色，
+  而是指向一个主题属性 ?attr/skinColorXxx：
+
+      @color/skin_page_a  ==  ?attr/skinColorPageA
+
+  属性值由两个「值容器」style 下发：
+
+      SkinGlass          （玻璃，默认）
+      SkinClassic   （经典白底）
+
+  Skin.apply(activity) 在 setContentView 之前把当前皮肤那套值写进
+  Activity 主题，于是同一份 drawable 就换了一套配色——资源 id 不改、
+  调用点不改、不需要为两个皮肤各维护一份 drawable。
+
+  为什么绕这一层而不是直接写 #A8BFDE：
+    · aapt2 不允许 values/ 下重复定义同名 color（Duplicate resources）；
+    · classic 不是合法资源限定符，values-classic/ 编不过；
+    · ResourcesLoader 需要现成的 .arsc，运行时造不出来。
+  主题属性是唯一「既能按皮肤给值、又不需要动资源文件」的通道。
+
+  ⚠ 使用限制（v2.37.23 踩坑记录，务必遵守）
+  ────────────────────────────────────────────────────────────────
+  这些 @color/skin_* 的<b>值是一个主题引用</b>，不是字面颜色。
+  因此它们只能被「会走主题解析」的通道读取：
+
+    ✅ drawable / color selector 里写 @color/skin_xxx
+       —— aapt 编译成引用，Resources 取 drawable 时自动展开
+    ✅ 布局里直接写 ?attr/skinColorXxx
+       —— inflate 时按主题解析
+    ✅ 代码里 theme.resolveAttribute(R.attr.skinColorXxx, tv, true)
+       —— 第二个参数传 true 才会顺着主题引用解到底
+
+    ❌ context.getColor(R.color.skin_xxx)
+       抛 Resources$NotFoundException:
+       "Resource ID #0x... type #0x2 is not valid"
+       （getColor 只认字面值 / @color 资源引用，不认主题引用）
+
+    ❌ 布局里写 android:background="@color/skin_xxx"
+       两级间接（layout → color → ?attr）在 inflate 阶段不展开，
+       抛 UnsupportedOperationException: Failed to resolve attribute
+
+  经典皮肤下曾因第一条「❌」闪退：GlassCards 用 getColor 取
+  skin_card_ripple 当涟漪色，一点「经典白底」就地崩。
+  改法见 GlassCards#skinColor。
+-->
+<resources>
+
+    <!-- ══════════ 色板属性声明（55 项） ══════════ -->
+    <!-- ══════════ 主题级皮肤属性（玻璃 / 经典 各一套值） ══════════ -->
+    <attr name="skinGlassColorBackground" format="color|reference" />
+    <attr name="skinGlassWindowBackground" format="color|reference" />
+    <attr name="skinGlassSurface" format="color|reference" />
+    <attr name="skinGlassSurfaceContainer" format="color|reference" />
+    <attr name="skinGlassSurfaceContainerHigh" format="color|reference" />
+    <attr name="skinGlassSurfaceContainerHighest" format="color|reference" />
+    <attr name="skinGlassSurfaceContainerLow" format="color|reference" />
+    <attr name="skinGlassSurfaceVariant" format="color|reference" />
+
+    <attr name="skinClassicColorBackground" format="color|reference" />
+    <attr name="skinClassicWindowBackground" format="color|reference" />
+    <attr name="skinClassicSurface" format="color|reference" />
+    <attr name="skinClassicSurfaceContainer" format="color|reference" />
+    <attr name="skinClassicSurfaceContainerHigh" format="color|reference" />
+    <attr name="skinClassicSurfaceContainerHighest" format="color|reference" />
+    <attr name="skinClassicSurfaceContainerLow" format="color|reference" />
+    <attr name="skinClassicSurfaceVariant" format="color|reference" />
+
+    <attr name="skinColorPageA" format="color|reference" />
+    <attr name="skinColorPageB" format="color|reference" />
+    <attr name="skinColorPageC" format="color|reference" />
+    <attr name="skinColorPageTop" format="color|reference" />
+    <attr name="skinColorPageTopMid" format="color|reference" />
+    <attr name="skinColorPageTopEnd" format="color|reference" />
+    <attr name="skinColorPageBottomGlow" format="color|reference" />
+    <attr name="skinColorOrbBlueA" format="color|reference" />
+    <attr name="skinColorOrbBlueB" format="color|reference" />
+    <attr name="skinColorOrbBlueC" format="color|reference" />
+    <attr name="skinColorOrbPurpleA" format="color|reference" />
+    <attr name="skinColorOrbPurpleB" format="color|reference" />
+    <attr name="skinColorOrbPurpleC" format="color|reference" />
+    <attr name="skinColorBarBody" format="color|reference" />
+    <attr name="skinColorBarTint" format="color|reference" />
+    <attr name="skinColorBarHlA" format="color|reference" />
+    <attr name="skinColorBarHlB" format="color|reference" />
+    <attr name="skinColorBarHlC" format="color|reference" />
+    <attr name="skinColorBarLine" format="color|reference" />
+    <attr name="skinColorNavBody" format="color|reference" />
+    <attr name="skinColorNavHl" format="color|reference" />
+    <attr name="skinColorNavStroke" format="color|reference" />
+    <attr name="skinColorInputBody" format="color|reference" />
+    <attr name="skinColorInputShade" format="color|reference" />
+    <attr name="skinColorInputStroke" format="color|reference" />
+    <attr name="skinColorFabBody" format="color|reference" />
+    <attr name="skinColorFabHlA" format="color|reference" />
+    <attr name="skinColorFabHlB" format="color|reference" />
+    <attr name="skinColorFabStroke" format="color|reference" />
+    <attr name="skinColorFabRipple" format="color|reference" />
+    <attr name="skinColorFabFg" format="color|reference" />
+    <attr name="skinColorItemBody" format="color|reference" />
+    <attr name="skinColorItemHlA" format="color|reference" />
+    <attr name="skinColorItemHlB" format="color|reference" />
+    <attr name="skinColorItemStroke" format="color|reference" />
+    <attr name="skinColorTagBody" format="color|reference" />
+    <attr name="skinColorTagStroke" format="color|reference" />
+    <attr name="skinColorTagText" format="color|reference" />
+    <attr name="skinColorBtnBody" format="color|reference" />
+    <attr name="skinColorBtnStroke" format="color|reference" />
+    <attr name="skinColorBtnRipple" format="color|reference" />
+    <attr name="skinColorBtnText" format="color|reference" />
+    <attr name="skinColorChipOnBody" format="color|reference" />
+    <attr name="skinColorChipOnStroke" format="color|reference" />
+    <attr name="skinColorChipOffBody" format="color|reference" />
+    <attr name="skinColorChipOffStroke" format="color|reference" />
+    <attr name="skinColorChipOnText" format="color|reference" />
+    <attr name="skinColorChipOffText" format="color|reference" />
+    <attr name="skinColorSwitchTrackOn" format="color|reference" />
+    <attr name="skinColorSwitchTrackOff" format="color|reference" />
+    <attr name="skinColorSwitchThumbOn" format="color|reference" />
+    <attr name="skinColorSwitchThumbOff" format="color|reference" />
+    <attr name="skinColorPanelBody" format="color|reference" />
+    <attr name="skinColorBarTitle" format="color|reference" />
+    <attr name="skinColorCardRipple" format="color|reference" />
+
+    <!-- ══════════ 令牌 → 属性 间接指向 ══════════ -->
+    <color name="skin_page_a">?attr/skinColorPageA</color>
+    <color name="skin_page_b">?attr/skinColorPageB</color>
+    <color name="skin_page_c">?attr/skinColorPageC</color>
+    <color name="skin_page_top">?attr/skinColorPageTop</color>
+    <color name="skin_page_top_mid">?attr/skinColorPageTopMid</color>
+    <color name="skin_page_top_end">?attr/skinColorPageTopEnd</color>
+    <color name="skin_page_bottom_glow">?attr/skinColorPageBottomGlow</color>
+    <color name="skin_orb_blue_a">?attr/skinColorOrbBlueA</color>
+    <color name="skin_orb_blue_b">?attr/skinColorOrbBlueB</color>
+    <color name="skin_orb_blue_c">?attr/skinColorOrbBlueC</color>
+    <color name="skin_orb_purple_a">?attr/skinColorOrbPurpleA</color>
+    <color name="skin_orb_purple_b">?attr/skinColorOrbPurpleB</color>
+    <color name="skin_orb_purple_c">?attr/skinColorOrbPurpleC</color>
+    <color name="skin_bar_body">?attr/skinColorBarBody</color>
+    <color name="skin_bar_tint">?attr/skinColorBarTint</color>
+    <color name="skin_bar_hl_a">?attr/skinColorBarHlA</color>
+    <color name="skin_bar_hl_b">?attr/skinColorBarHlB</color>
+    <color name="skin_bar_hl_c">?attr/skinColorBarHlC</color>
+    <color name="skin_bar_line">?attr/skinColorBarLine</color>
+    <color name="skin_nav_body">?attr/skinColorNavBody</color>
+    <color name="skin_nav_hl">?attr/skinColorNavHl</color>
+    <color name="skin_nav_stroke">?attr/skinColorNavStroke</color>
+    <color name="skin_input_body">?attr/skinColorInputBody</color>
+    <color name="skin_input_shade">?attr/skinColorInputShade</color>
+    <color name="skin_input_stroke">?attr/skinColorInputStroke</color>
+    <color name="skin_fab_body">?attr/skinColorFabBody</color>
+    <color name="skin_fab_hl_a">?attr/skinColorFabHlA</color>
+    <color name="skin_fab_hl_b">?attr/skinColorFabHlB</color>
+    <color name="skin_fab_stroke">?attr/skinColorFabStroke</color>
+    <color name="skin_fab_ripple">?attr/skinColorFabRipple</color>
+    <color name="skin_fab_fg">?attr/skinColorFabFg</color>
+    <color name="skin_item_body">?attr/skinColorItemBody</color>
+    <color name="skin_item_hl_a">?attr/skinColorItemHlA</color>
+    <color name="skin_item_hl_b">?attr/skinColorItemHlB</color>
+    <color name="skin_item_stroke">?attr/skinColorItemStroke</color>
+    <color name="skin_tag_body">?attr/skinColorTagBody</color>
+    <color name="skin_tag_stroke">?attr/skinColorTagStroke</color>
+    <color name="skin_tag_text">?attr/skinColorTagText</color>
+    <color name="skin_btn_body">?attr/skinColorBtnBody</color>
+    <color name="skin_btn_stroke">?attr/skinColorBtnStroke</color>
+    <color name="skin_btn_ripple">?attr/skinColorBtnRipple</color>
+    <color name="skin_btn_text">?attr/skinColorBtnText</color>
+    <color name="skin_chip_on_body">?attr/skinColorChipOnBody</color>
+    <color name="skin_chip_on_stroke">?attr/skinColorChipOnStroke</color>
+    <color name="skin_chip_off_body">?attr/skinColorChipOffBody</color>
+    <color name="skin_chip_off_stroke">?attr/skinColorChipOffStroke</color>
+    <color name="skin_chip_on_text">?attr/skinColorChipOnText</color>
+    <color name="skin_chip_off_text">?attr/skinColorChipOffText</color>
+    <color name="skin_switch_track_on">?attr/skinColorSwitchTrackOn</color>
+    <color name="skin_switch_track_off">?attr/skinColorSwitchTrackOff</color>
+    <color name="skin_switch_thumb_on">?attr/skinColorSwitchThumbOn</color>
+    <color name="skin_switch_thumb_off">?attr/skinColorSwitchThumbOff</color>
+    <color name="skin_panel_body">?attr/skinColorPanelBody</color>
+    <color name="skin_bar_title">?attr/skinColorBarTitle</color>
+    <color name="skin_card_ripple">?attr/skinColorCardRipple</color>
+</resources>

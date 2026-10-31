@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 对勾勾上：圆环画完后开始，200ms -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:propertyName="trimPathEnd"
+    android:valueFrom="0"
+    android:valueTo="1"
+    android:startOffset="240"
+    android:duration="200"
+    android:interpolator="@android:interpolator/decelerate_quad" />

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.7 边到边布局
+  层级：根 ConstraintLayout（背景铺满全屏，含状态栏与手势区）
+        └ main_body（只有它避让状态栏，背景不参与避让）
+            ├ 光斑
+            ├ fragment_container
+            └ bottom_nav（自身负责手势条内边距，玻璃延伸到屏幕最底）
+  这样既没有底部白条，背景也不会被状态栏"顶下去"露出一条缝。
+
+  v2.37.25 根背景改为 ?android:attr/windowBackground：
+  自定义背景（相册图片）会临时替换主题里的 windowBackground，
+  根布局直接跟着走，就不用两套背景各维护一遍可见性。
+  没设自定义背景时它解析成 bg_glass_page，和原来完全一致。
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/windowBackground">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/main_body"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- v2.37.3 背景光斑：给玻璃提供可"透"的底色 -->
+        <View
+            android:layout_width="260dp"
+            android:layout_height="260dp"
+            android:background="@drawable/orb_blue"
+            android:translationY="-70dp"
+            android:translationX="70dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <View
+            android:layout_width="280dp"
+            android:layout_height="280dp"
+            android:background="@drawable/orb_purple"
+            android:translationX="-90dp"
+            android:translationY="40dp"
+            app:layout_constraintBottom_toTopOf="@id/bottom_nav"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <FrameLayout
+            android:id="@+id/fragment_container"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@android:color/transparent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/bottom_nav"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottom_nav"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_glass_nav"
+            android:elevation="12dp"
+            app:menu="@menu/bottom_nav_menu"
+            app:labelVisibilityMode="labeled"
+            app:itemIconTint="@color/nav_item_tint"
+            app:itemTextColor="@color/nav_item_tint"
+            app:itemActiveIndicatorStyle="@style/NavActiveIndicator"
+            app:itemRippleColor="@color/nav_item_tint"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.29 运行反馈 AVD：圆环画出 → 勾上（约 440ms），播完停在勾。 -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_run_tick_states">
+    <target
+        android:name="ring"
+        android:animation="@animator/run_ring_trim" />
+    <target
+        android:name="tick"
+        android:animation="@animator/run_tick_trim" />
+</animated-vector>

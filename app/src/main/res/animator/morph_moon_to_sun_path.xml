@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 月牙 → 太阳圆：pathType 插值（两 path 命令同构） -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:propertyName="pathData"
+    android:valueType="pathType"
+    android:valueFrom="M12,3a9,9 0 1 0 9,9a7,7 0 0 1 -9,-9z"
+    android:valueTo="M12,7a5,5 0 1 0 0,10a5,5 0 1 0 0,-10z"
+    android:duration="300"
+    android:interpolator="@android:interpolator/decelerate_quad" />

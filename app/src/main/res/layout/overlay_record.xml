@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    录制覆盖层：整体是全屏透明容器，内部只有一个悬浮控制条。
+    透明部分负责捕获用户的触摸（由 RecordOverlay 里的 OnTouchListener 处理），
+    控制条部分用 FLAG 单独响应点击。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#01000000">
+
+    <LinearLayout
+        android:id="@+id/record_control_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginTop="120dp"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/bg_overlay_bar"
+        android:elevation="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="4dp">
+
+        <TextView
+            android:id="@+id/overlay_drag_handle"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:paddingHorizontal="6dp"
+            android:text="⣿"
+            android:textColor="#B0FFFFFF"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/overlay_recording"
+            android:textColor="#3DDC84"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btn_overlay_pause"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/overlay_pause"
+            android:src="@android:drawable/ic_media_pause"
+            android:tint="#FFFFFF" />
+
+        <ImageButton
+            android:id="@+id/btn_overlay_stop"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/overlay_stop"
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:tint="#FF5252" />
+    </LinearLayout>
+
+</FrameLayout>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v2.24.91 深色模式配色覆盖：与 values/colors.xml 同名，
+         夜间由系统自动取用，保证卡片/文字/分隔线对比度 -->
+    <color name="background">#121412</color>
+    <color name="surface">#1C1F1C</color>
+    <color name="text_primary">#E4E6E4</color>
+    <color name="text_secondary">#9AA09A</color>
+    <color name="divider">#2E332E</color>
+    <color name="banner_bg">#3A2A14</color>
+    <color name="indicator_bg">#1B2A4A</color>
+    <color name="app_bar">#121412</color>
+    <color name="toolbar_title_glass">#FFE8ECF6</color>
+
+    <!-- v2.37.24 玻璃皮肤的夜间基色。
+         玻璃那套颜色原来只有浅色一份（colors_glass.xml），
+         切夜间时窗口底仍是浅灰 —— 现在给夜间配一份深色。
+         名字不带 _night 后缀：这是「同名资源在 night 下的覆盖」，
+         基础值必须同时存在于 values/color_scheme.xml 里，
+         否则 Lint 报 MissingDefaultResource，某些配置下查询会崩。 -->
+    <color name="glass_bg_scheme">#FF1A1E2A</color>
+    <color name="glass_surface_scheme">#1FFFFFFF</color>
+    <color name="glass_surface_strong_scheme">#26FFFFFF</color>
+    <color name="glass_surface_soft_scheme">#14FFFFFF</color>
+
+    <!-- v2.37.24 经典的夜间基色：深底 + 深卡片，文字用上面那套浅色 -->
+    <color name="classic_bg_scheme">#FF121412</color>
+    <color name="classic_surface_scheme">#FF1C1F1C</color>
+</resources>

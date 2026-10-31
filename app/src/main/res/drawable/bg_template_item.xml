@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.9 模板条目玻璃底：与卡片同一配方（10% 白 + 左上高光 + 亮边），18dp 圆角 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/skin_item_body" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="@color/skin_item_hl_a"
+                android:centerColor="@color/skin_item_hl_b"
+                android:endColor="@android:color/transparent"
+                android:type="linear" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="1.5dp"
+                android:color="@color/skin_item_stroke" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+</layer-list>

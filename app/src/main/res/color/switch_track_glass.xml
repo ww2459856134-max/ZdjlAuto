@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.5 玻璃卡片上的开关轨道：关闭=浅灰半透明，开启=主色半透明，均不透白 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/skin_switch_track_on" />
+    <item android:color="@color/skin_switch_track_off" />
+</selector>

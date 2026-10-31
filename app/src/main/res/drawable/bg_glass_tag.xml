@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.4 玻璃小标签（胶囊）：半透明底 + 主色描边，替代不透明 #E8F1FF 色块 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/skin_tag_body" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/skin_tag_stroke" />
+    <corners android:radius="20dp" />
+</shape>

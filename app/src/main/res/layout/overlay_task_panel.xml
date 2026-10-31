@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 悬浮任务管理器面板：根 FrameLayout 承载内容与节点配置对话框覆盖层 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_task_panel">
+
+<LinearLayout
+    android:id="@+id/panel_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- ==================== 标题栏（固定顶部；空白处按住可拖动窗口） ==================== -->
+    <LinearLayout
+        android:id="@+id/panel_titlebar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/panel_back"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:paddingHorizontal="8dp"
+            android:text="‹"
+            android:textColor="#FF3D6BFB"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/panel_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="任务列表"
+            android:textColor="#DE000000"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btn_panel_search"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:padding="8dp"
+            android:src="@drawable/ic_search"
+            android:tint="#8A000000"
+            android:contentDescription="搜索" />
+
+        <TextView
+            android:id="@+id/btn_panel_close"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="#99666666"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <!-- 搜索栏（列表页，点 🔍 显示） -->
+    <EditText
+        android:id="@+id/input_search"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_panel_btn"
+        android:hint="搜索任务…"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingHorizontal="12dp"
+        android:textColor="#DE000000"
+        android:textColorHint="#61000000"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <!-- ==================== 中间滚动区 ==================== -->
+    <ScrollView
+        android:id="@+id/panel_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/scroll_inner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- 页：任务列表 -->
+            <LinearLayout
+                android:id="@+id/page_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- 正在运行（有任务执行时才显示） -->
+                <LinearLayout
+                    android:id="@+id/running_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:layout_width="7dp"
+                            android:layout_height="7dp"
+                            android:background="#2D7DFA" />
+
+                        <TextView
+                            android:id="@+id/running_title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="#DE000000"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/running_progress"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="#8A000000"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/btn_running_pause"
+                            android:layout_width="0dp"
+                            android:layout_height="32dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_panel_btn"
+                            android:gravity="center"
+                            android:text="暂停"
+                            android:textColor="#DE000000"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/btn_running_skip"
+                            android:layout_width="0dp"
+                            android:layout_height="32dp"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_panel_btn"
+                            android:gravity="center"
+                            android:text="跳过"
+                            android:textColor="#DE000000"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1px"
+                        android:layout_marginTop="10dp"
+                        android:background="#1F000000" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/script_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- 页：任务详情 -->
+            <LinearLayout
+                android:id="@+id/page_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="👁 启用/禁用 · ✕ 删除，改动即时保存"
+                    android:textColor="#61000000"
+                    android:textSize="10sp"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/edit_nodes_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1px"
+                    android:layout_marginTop="8dp"
+                    android:background="#1F000000" />
+            </LinearLayout>
+
+            <!-- 页：执行日志 -->
+            <LinearLayout
+                android:id="@+id/page_log"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/queue_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="任务队列"
+                        android:textColor="#8A000000"
+                        android:textSize="11sp" />
+
+                    <LinearLayout
+                        android:id="@+id/queue_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1px"
+                        android:layout_marginTop="8dp"
+                        android:background="#1F000000" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="最近执行"
+                    android:textColor="#8A000000"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:id="@+id/history_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- 页：变量查看（脚本域变量 + 内置系统变量） -->
+            <LinearLayout
+                android:id="@+id/page_vars"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/vars_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="当前没有运行中的脚本"
+                    android:textColor="#61000000"
+                    android:textSize="10sp" />
+
+                <LinearLayout
+                    android:id="@+id/vars_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:orientation="vertical" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1px"
+                    android:layout_marginTop="8dp"
+                    android:background="#1F000000" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="内置系统变量（点击行可复制当前值）"
+                    android:textColor="#8A000000"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:id="@+id/builtin_vars_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ==================== 底部固定区：详情操作行 + 快捷栏（贴底，跟随窗口大小） ==================== -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:layout_marginTop="10dp"
+        android:background="#1F000000" />
+
+    <!-- 立即执行 + 添加节点（仅任务详情页显示，固定在快捷栏上一行） -->
+    <LinearLayout
+        android:id="@+id/detail_btn_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/btn_run_now"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_panel_btn"
+            android:gravity="center"
+            android:text="立即执行"
+            android:textColor="#DE000000"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/btn_add_node"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_panel_btn_primary"
+            android:gravity="center"
+            android:text="添加节点"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btn_quick_log"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:paddingVertical="2dp"
+            android:text="执行日志"
+            android:drawableTop="@drawable/ic_bar_log"
+            android:drawableTint="#8A000000"
+            android:drawablePadding="2dp"
+            android:textColor="#8A000000"
+            android:textSize="9sp" />
+
+        <TextView
+            android:id="@+id/btn_quick_vars"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:paddingVertical="2dp"
+            android:text="变量"
+            android:drawableTop="@drawable/ic_bar_vars"
+            android:drawableTint="#8A000000"
+            android:drawablePadding="2dp"
+            android:textColor="#8A000000"
+            android:textSize="9sp" />
+
+        <TextView
+            android:id="@+id/btn_quick_stop"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:paddingVertical="2dp"
+            android:text="全部停止"
+            android:drawableTop="@drawable/ic_bar_stop"
+            android:drawableTint="#8A000000"
+            android:drawablePadding="2dp"
+            android:textColor="#8A000000"
+            android:textSize="9sp" />
+
+<TextView
+            android:id="@+id/btn_quick_stealth"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:paddingVertical="2dp"
+            android:text="免打扰"
+            android:drawableTop="@drawable/ic_bar_moon"
+            android:drawableTint="#8A000000"
+            android:drawablePadding="2dp"
+            android:textColor="#8A000000"
+            android:textSize="9sp" />
+
+        <!-- 右下角缩放把手：按住拖拽调整窗口大小 -->
+        <TextView
+            android:id="@+id/resize_handle"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingHorizontal="8dp"
+            android:text="⌟"
+            android:textColor="#99666666"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</LinearLayout>
+</FrameLayout>

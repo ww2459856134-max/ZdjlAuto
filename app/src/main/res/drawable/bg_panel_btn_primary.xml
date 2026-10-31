@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 面板主按钮：品牌蓝（照自动精灵"添加节点/确定"按钮） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#FF3D6BFB" />
+    <corners android:radius="22dp" />
+</shape>

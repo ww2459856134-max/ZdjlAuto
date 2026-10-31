@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.1 液态玻璃：全局配色令牌 -->
+<resources>
+    <!-- 玻璃面：半透明白，叠在渐变背景上产生"透过玻璃看背景"的观感 -->
+    <color name="glass_surface">#1AFFFFFF</color>
+    <color name="glass_surface_strong">#26FFFFFF</color>
+    <color name="glass_surface_soft">#14FFFFFF</color>
+
+    <!-- 玻璃高光（左上）与阴影（右下） -->
+    <color name="glass_highlight">#E6FFFFFF</color>
+    <color name="glass_highlight_soft">#33FFFFFF</color>
+    <color name="glass_shade">#0D1F2124</color>
+
+    <!-- 玻璃描边：顶部亮、底部暗，模拟折射边缘 -->
+    <color name="glass_stroke_light">#8CFFFFFF</color>
+    <color name="glass_stroke_dark">#1A1F2124</color>
+
+    <!-- 页面背景：玻璃需要有东西可"透" -->
+    <color name="glass_bg_top">#EEF4FF</color>
+    <color name="glass_bg_mid">#F7F8FC</color>
+    <color name="glass_bg_bottom">#F0EDFB</color>
+
+    <!-- 背景光斑 -->
+    <color name="glass_orb_blue">#4D6FA8FF</color>
+    <color name="glass_orb_purple">#3DB99CFF</color>
+    <color name="glass_orb_cyan">#3D5AC8FA</color>
+
+    <!-- v2.37.10 玻璃标题栏文字：浅色模式用品牌深蓝，深色模式用近白 -->
+    <color name="toolbar_title_glass">#FF2B3A67</color>
+
+    <!-- v2.37.20 背景压深一档后，卡片上的次要文字跟着压深。
+         原来 #565C64 在压深后的卡片上对比度从 5.1:1 掉到 4.2:1，
+         低于 WCAG AA 对正文要求的 4.5:1，所以收到 #4A5058（约 5.1:1）。
+         只影响压在玻璃卡片上的正文/元信息，不动全局 text_secondary，
+         避免把深色模式和其它页面一起带偏。 -->
+    <color name="text_on_glass">#FF4A5058</color>
+</resources>

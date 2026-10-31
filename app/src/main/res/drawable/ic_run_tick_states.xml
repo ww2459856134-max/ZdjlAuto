@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.29 运行按钮的一次性反馈（Lordicon「Circle → Tick」式 motion）：
+  点击运行 → 白色圆环画出 + 对勾勾上，闪现后由代码还原回 play 三角。
+  参考视频结论：这类「一次操作后的状态反馈」用 motion 而不是 morph——
+  运行按钮没有第二态，反馈完要回到原样。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- 圆环：trimPathEnd 从 0 画出 -->
+    <path
+        android:name="ring"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:trimPathEnd="0"
+        android:pathData="M12,3.5a8.5,8.5 0 1 0 0,17a8.5,8.5 0 1 0 0,-17" />
+
+    <!-- 对勾：等圆环合拢后勾上 -->
+    <path
+        android:name="tick"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:trimPathEnd="0"
+        android:pathData="M7.5,12.5L11,16L17,8.5" />
+</vector>

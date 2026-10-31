@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.6 液态玻璃页面背景
+  参考「INTERACTION CRAFT · 液态玻璃」配方：玻璃本身只有 10% 白 + 描边，
+  材质感全部来自「透过玻璃看到的背景」——所以背景必须有颜色层次，
+  否则玻璃内容为空，卡片会退化成"只剩个框"。
+
+  三重叠加：
+  1. 对角渐变（蓝 → 紫 → 青），给玻璃提供色相变化；
+  2. 底部浮起的高光，让下半区偏亮，形成上下明暗差；
+  3. 顶部压深，避免顶部过曝导致玻璃看不出来。
+
+  ── v2.37.20「背景下压一档，卡片不动」──
+  卡片面已经降到 5.9% 白（v2.37.19），再往下压白就会让文字直接糊在背景上。
+  所以换相反的方向：背景整体压深一档，卡片参数一个字不改。
+  深背景上那层白雾对比更强，玻璃反而更"看得见"——
+  和真实玻璃放在深色桌面上更通透是同一个道理。
+
+  压深量按统一比例折算，不是随手拍的数：
+    · 主体渐变   ≈ ×0.72   （明度 84% → 78%）
+    · 顶部压深   ×1.5      （alpha 0x33 → 0x4D）
+    · 底部高光   ×0.72     （alpha 0x4D → 0x38，压深后别又漂白回去）
+    · 两个光斑   ≈ ×0.8    （否则压深后光斑会变成突兀的亮斑）
+  整体明度约降 6 个百分点，约一档，深色文字对比度仍在安全范围
+  （卡片标题 #1F2124 压在卡片上实测约 9:1）。
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 主体：对角渐变，饱和一些，让玻璃有颜色可透 -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="@color/skin_page_a"
+                android:centerColor="@color/skin_page_b"
+                android:endColor="@color/skin_page_c"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- 顶部压深：模拟远处光影，比较克制的深蓝 -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/skin_page_top"
+                android:centerColor="@color/skin_page_top_mid"
+                android:endColor="@color/skin_page_top_end"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- 底部高光：抬起下半区，制造上下明暗差 -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#00FFFFFF"
+                android:endColor="@color/skin_page_bottom_glow"
+                android:type="linear" />
+        </shape>
+    </item>
+</layer-list>

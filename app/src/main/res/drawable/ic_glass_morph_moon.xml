@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.28 Morphicons 深色模式按钮：月亮 ⇄ 太阳 两态矢量。
+
+  两个 <path> 的 pathData 必须命令同构（M + 2×a + z，参数数一致），
+  AnimatedVectorDrawable 的 pathType 插值才能逐点变形：
+
+    月亮  M12,3  a9,9 0 1 0  9,9   a7,7 0 0 1 -9,-9  z   （外弧 180° + 内弧收回，经典月牙）
+    太阳  M12,7  a5,5 0 1 0  0,10  a5,5 0 1 0 0,-10   z   （正圆）
+
+  8 条太阳光线合并成一个 path（多段 M），整体由 rays group 做
+  scale（从中心长出/缩回）+ path 自身 alpha 淡入淡出。
+  月亮态时光线缩在月牙后面（alpha 0），不显突兀。
+
+  此文件是「初态 = 月亮」的版本（浅色模式点按时用，播 → 太阳）；
+  初态 = 太阳的版本见 ic_glass_morph_sun.xml。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="@color/toolbar_title_glass">
+
+    <path
+        android:name="sun_moon"
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3a9,9 0 1 0 9,9a7,7 0 0 1 -9,-9z" />
+
+    <group
+        android:name="rays"
+        android:pivotX="12"
+        android:pivotY="12"
+        android:scaleX="0.35"
+        android:scaleY="0.35">
+        <path
+            android:name="rays_path"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.7"
+            android:strokeLineCap="round"
+            android:alpha="0"
+            android:pathData="M12,1.4L12,3.8M12,20.2L12,22.6M1.4,12L3.8,12M20.2,12L22.6,12M4.57,4.57L6.27,6.27M17.73,17.73L19.43,19.43M4.57,19.43L6.27,17.73M17.73,6.27L19.43,4.57" />
+    </group>
+</vector>

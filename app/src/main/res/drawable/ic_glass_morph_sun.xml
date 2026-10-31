@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.28 Morphicons 深色模式按钮：初态 = 太阳 的版本。
+  夜间模式点按「变亮」时从这份播 → 月亮。
+  pathData / 光线与 ic_glass_morph_moon.xml 完全对应，只是初值相反。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="@color/toolbar_title_glass">
+
+    <path
+        android:name="sun_moon"
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,7a5,5 0 1 0 0,10a5,5 0 1 0 0,-10z" />
+
+    <group
+        android:name="rays"
+        android:pivotX="12"
+        android:pivotY="12"
+        android:scaleX="1"
+        android:scaleY="1">
+        <path
+            android:name="rays_path"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.7"
+            android:strokeLineCap="round"
+            android:alpha="1"
+            android:pathData="M12,1.4L12,3.8M12,20.2L12,22.6M1.4,12L3.8,12M20.2,12L22.6,12M4.57,4.57L6.27,6.27M17.73,17.73L19.43,19.43M4.57,19.43L6.27,17.73M17.73,6.27L19.43,4.57" />
+    </group>
+</vector>

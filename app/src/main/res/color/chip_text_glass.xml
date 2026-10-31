@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.9 玻璃标签文字：选中主色，未选中深灰 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/skin_chip_on_text" />
+    <item android:color="@color/skin_chip_off_text" />
+</selector>

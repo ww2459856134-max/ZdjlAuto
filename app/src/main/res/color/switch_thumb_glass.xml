@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.9 玻璃卡片上的开关滑块：关闭=白 85%，开启=纯白，避免灰圆显脏 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/skin_switch_thumb_on" />
+    <item android:color="@color/skin_switch_thumb_off" />
+</selector>

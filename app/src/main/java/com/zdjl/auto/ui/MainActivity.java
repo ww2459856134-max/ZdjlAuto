@@ -1,0 +1,237 @@
+package com.zdjl.auto.ui;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.zdjl.auto.R;
+
+/**
+ * 主界面：底部四栏导航 —— 我的脚本 / 脚本市场 / 论坛 / 我的。
+ *
+ * <p>对应自动精灵的产品结构。论坛栏在这里实现为「常用动作模板 + 使用说明」，
+ * 因为真正的论坛需要服务端，本工程是可离线运行的单机版本。
+ */
+public class MainActivity extends AppCompatActivity {
+
+    public static final int TAB_SCRIPTS = 0;
+    public static final int TAB_MARKET = 1;
+    public static final int TAB_FORUM = 2;
+    public static final int TAB_MINE = 3;
+
+    private BottomNavigationView navView;
+
+    private final Fragment[] fragments = new Fragment[4];
+    private int currentTab = -1;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // v2.37.21 界面风格：必须在 setContentView 之前把 colorBackground /
+        // windowBackground / colorSurface 系列写回主题，否则布局已经按玻璃值
+        // 解析完了，再改主题也追不回来。
+        Skin.apply(this);
+        // v2.37.7 修复底部白条：内容延伸进系统栏区域，导航栏与手势区继续透出玻璃底，
+        // 不再留下一条没有被绘制、露出窗口白底的空白。
+        setupEdgeToEdge();
+        setContentView(R.layout.activity_main);
+        applyBottomInset();
+
+        // v2.37.25 自定义背景：布局建好后把根节点的玻璃渐变换成照片。
+        // 放在 setContentView 之后而不是之前——根布局的背景属性在 inflate
+        // 那一刻就固化了，事后只能直接换 View 的 background。
+        CustomBackground.bind(this, findViewById(android.R.id.content));
+
+        // v2.36.19 主题切换跨重建动画：重建后的新界面就绪，续播圆形扩散
+        ThemeReveal.consumePending(this);
+
+        // 悬浮球开关若已打开，App 启动时自动恢复服务
+        com.zdjl.auto.service.FloatingService.ensureStartedIfEnabled(this);
+
+        navView = findViewById(R.id.bottom_nav);
+        navView.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_scripts) {
+                switchTab(TAB_SCRIPTS);
+            } else if (id == R.id.nav_market) {
+                switchTab(TAB_MARKET);
+            } else if (id == R.id.nav_forum) {
+                switchTab(TAB_FORUM);
+            } else if (id == R.id.nav_mine) {
+                switchTab(TAB_MINE);
+            }
+            return true;
+        });
+
+        // v2.36.21 修复：主题切换触发 Activity 重建后回到主页——
+        // 重建（savedInstanceState 非空）时恢复之前的标签页；冷启动仍进主页
+        int restoreTab = savedInstanceState != null
+                ? savedInstanceState.getInt(KEY_TAB, TAB_SCRIPTS)
+                : TAB_SCRIPTS;
+        switchTab(restoreTab);
+        navView.setSelectedItemId(tabToNavId(restoreTab));
+    }
+
+    private static final String KEY_TAB = "currentTab";
+
+    private int tabToNavId(int tab) {
+        switch (tab) {
+            case TAB_MARKET:
+                return R.id.nav_market;
+            case TAB_FORUM:
+                return R.id.nav_forum;
+            case TAB_MINE:
+                return R.id.nav_mine;
+            default:
+                return R.id.nav_scripts;
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putInt(KEY_TAB, currentTab < 0 ? TAB_SCRIPTS : currentTab);
+        super.onSaveInstanceState(outState);
+    }
+
+    /** 切换底部标签页。 */
+    public void switchTab(int tab) {
+        if (tab == currentTab) {
+            return;
+        }
+        if (fragments[tab] == null) {
+            fragments[tab] = createFragment(tab);
+        }
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, fragments[tab])
+                .commit();
+        currentTab = tab;
+
+        int menuId;
+        switch (tab) {
+            case TAB_MARKET:
+                menuId = R.id.nav_market;
+                break;
+            case TAB_FORUM:
+                menuId = R.id.nav_forum;
+                break;
+            case TAB_MINE:
+                menuId = R.id.nav_mine;
+                break;
+            default:
+                menuId = R.id.nav_scripts;
+                break;
+        }
+        if (navView.getSelectedItemId() != menuId) {
+            navView.setSelectedItemId(menuId);
+        }
+    }
+
+    @NonNull
+    private Fragment createFragment(int tab) {
+        switch (tab) {
+            case TAB_MARKET:
+                return new MarketFragment();
+            case TAB_FORUM:
+                return new TemplatesFragment();
+            case TAB_MINE:
+                return new MineFragment();
+            default:
+                return new ScriptListFragment();
+        }
+    }
+
+    /** 从脚本市场导入成功后跳回"我的脚本"。 */
+    public void jumpToMyScripts() {
+        switchTab(TAB_SCRIPTS);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        // 转发给当前 Fragment，录制授权的回调在 ScriptListFragment 里处理
+        for (Fragment f : fragments) {
+            if (f != null && f.isAdded()) {
+                f.onActivityResult(requestCode, resultCode, data);
+            }
+        }
+    }
+
+    /**
+     * v2.37.7 边到边显示：内容铺满整屏，状态栏与导航栏透明。
+     * 底部导航的玻璃会一直延伸到手势条下方，消除底部白条。
+     */
+    private void setupEdgeToEdge() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 29) {
+            getWindow().setNavigationBarDividerColor(Color.TRANSPARENT);
+            getWindow().setStatusBarContrastEnforced(false);
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(
+                getWindow(), getWindow().getDecorView());
+        if (c != null) {
+            // v2.37.21 状态栏图标颜色：主题里 windowLightStatusBar 默认 false
+            // （浅色图标），但玻璃皮肤的背景是浅色渐变，必须用深色图标；
+            // 经典皮肤则保留主题值。这里读主题而不是写死 true，
+            // 否则两套皮肤里总有一套状态栏图标看不清。
+            TypedValue tv = new TypedValue();
+            boolean lightIcons = !(getTheme().resolveAttribute(
+                    android.R.attr.windowLightStatusBar, tv, true) && tv.data != 0);
+            // v2.37.25：自定义背景的照片明暗不可控，玻璃皮肤下统一用浅色图标
+            if (CustomBackground.isEnabled(this) && !Skin.isClassic(this)) {
+                lightIcons = false;
+            }
+            c.setAppearanceLightStatusBars(lightIcons);
+            c.setAppearanceLightNavigationBars(true);
+        }
+    }
+
+    /**
+     * v2.37.7 内边距处理：
+     * 底部——导航栏画到屏幕最底，只把手势条高度垫成 padding；
+     * 顶部——把状态栏高度垫给根布局，避免工具栏被状态栏压住。
+     */
+    private void applyBottomInset() {
+        final BottomNavigationView nav = findViewById(R.id.bottom_nav);
+        if (nav != null) {
+            final int baseBottom = nav.getPaddingBottom();
+            ViewCompat.setOnApplyWindowInsetsListener(nav, (v, insets) -> {
+                int navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(),
+                        v.getPaddingRight(), baseBottom + navBar);
+                return insets;
+            });
+            ViewCompat.requestApplyInsets(nav);
+        }
+
+        // 顶部：给页面容器垫状态栏高度（各页工具栏随之整体下移），
+        // 根布局背景仍铺满全屏，不会在状态栏下方露出缝
+        final View host = findViewById(R.id.fragment_container);
+        if (host != null) {
+            final int baseTop = host.getPaddingTop();
+            ViewCompat.setOnApplyWindowInsetsListener(host, (v, insets) -> {
+                int status = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+                v.setPadding(v.getPaddingLeft(), baseTop + status,
+                        v.getPaddingRight(), v.getPaddingBottom());
+                return insets;
+            });
+            ViewCompat.requestApplyInsets(host);
+        }
+    }
+}

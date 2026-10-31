@@ -1,0 +1,96 @@
+package com.zdjl.auto.service;
+
+import android.util.DisplayMetrics;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.WindowManager;
+
+/**
+ * v2.35.94 架构#1 拆分 FloatingService 第三批：拖拽与贴边工具簇。
+ * setupDrag（按住拖动 + 区分点击）/ statusBarPad / snapToEdge（松手贴边动画），
+ * 悬浮球、面板、取色指针等所有悬浮窗口共用。
+ */
+final class FloatingDrag {
+
+    private FloatingDrag() {
+    }
+
+    public static void setup(FloatingService s, View root, WindowManager.LayoutParams params,
+                           Runnable onClick, boolean snap) {
+        // v2.27.0：params 未初始化时不绑定拖拽，防止 NPE 崩溃
+        if (root == null || params == null) {
+            return;
+        }
+        final float[] downRaw = new float[2];
+        final int[] downPos = new int[2];
+        final boolean[] dragged = {false};
+        final int touchSlop = 12;
+
+        root.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downRaw[0] = event.getRawX();
+                    downRaw[1] = event.getRawY();
+                    downPos[0] = params.x;
+                    downPos[1] = params.y;
+                    dragged[0] = false;
+                    return true;
+
+                case MotionEvent.ACTION_MOVE:
+                    float dx = event.getRawX() - downRaw[0];
+                    float dy = event.getRawY() - downRaw[1];
+                    if (Math.abs(dx) > touchSlop || Math.abs(dy) > touchSlop) {
+                        dragged[0] = true;
+                    }
+                    if (dragged[0]) {
+                        DisplayMetrics dm = s.getResources().getDisplayMetrics();
+                        params.x = (int) Math.max(0, Math.min(
+                                dm.widthPixels - root.getWidth(),
+                                downPos[0] + dx));
+                        params.y = (int) Math.max(0, Math.min(
+                                dm.heightPixels - root.getHeight() - statusBarPad(),
+                                downPos[1] + dy));
+                        s.safeUpdate(root, params);
+                    }
+                    return true;
+
+                case MotionEvent.ACTION_UP:
+                    if (dragged[0]) {
+                        if (snap) {
+                            snapToEdge(s, root, params);
+                        }
+                    } else if (onClick != null) {
+                        onClick.run();
+                    }
+                    return true;
+
+                default:
+                    return false;
+            }
+        });
+    }
+
+    static int statusBarPad() {
+        return 24;
+    }
+
+    /** 松手后贴边：吸附到较近的左右边缘。 */
+    static void snapToEdge(FloatingService s, View root, WindowManager.LayoutParams params) {
+        if (root == null) {
+            return;
+        }
+        DisplayMetrics dm = s.getResources().getDisplayMetrics();
+        int targetX = params.x + root.getWidth() / 2 <= dm.widthPixels / 2
+                ? 8 : dm.widthPixels - root.getWidth() - 8;
+
+        int from = params.x;
+        android.animation.ValueAnimator animator =
+                android.animation.ValueAnimator.ofInt(from, targetX);
+        animator.setDuration(180);
+        animator.addUpdateListener(a -> {
+            params.x = (int) a.getAnimatedValue();
+            s.safeUpdate(root, params);
+        });
+        animator.start();
+    }
+}

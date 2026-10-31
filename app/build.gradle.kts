@@ -1,0 +1,80 @@
+plugins {
+    id("com.android.application")
+}
+
+android {
+    namespace = "com.zdjl.auto"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.zdjl.auto"
+        minSdk = 24
+        targetSdk = 34
+        versionCode = 529
+        versionName = "2.37.29"
+        // 只保留真机 ABI（砍 x86 系省 ~37MB；模拟器回退 ML Kit 引擎）
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            // S-A6：开启 R8 混淆 + 资源收缩。模型/数据/枚举类已在
+            // proguard-rules.pro 整体 keep；发布前仍需真机全功能回归一次
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        viewBinding = true
+        // AGP 8.x 起默认不生成 BuildConfig，版本号显示依赖它，需显式开启
+        buildConfig = true
+        // v2.24.34：Shizuku UserService AIDL
+        aidl = true
+    }
+}
+
+dependencies {
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.constraintlayout:constraintlayout:2.2.0")
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    implementation("androidx.cardview:cardview:1.0.0")
+    // v2.36.11 长按浮起预览：Spring 弹性动画
+    implementation("androidx.core:core:1.13.1")
+    implementation("androidx.activity:activity:1.9.3")
+    // OCR 文字识别（v2.13.0）：ML Kit 内置中文模型，免 Google Play 服务
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.18.0")
+    // v2.24.34：Shizuku（shell uid 注入带压力的 MotionEvent）
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
+
+    // 秒表专项：核心纯逻辑单元测试（org.json 在 JVM 上没有 android.jar
+    // 桩实现，用真实实现替换；returnDefaultValues 让 android.util.Log 变 no-op）
+    testImplementation("junit:junit:4.13.2")
+    // v2.37.13 临时诊断：在 JVM 里真实加载 Activity，抓启动期崩溃堆栈
+    testImplementation("org.robolectric:robolectric:4.12.2")
+    testImplementation("androidx.test:core:1.5.0")
+    testImplementation("org.json:json:20231013")
+}
+
+android {
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        // v2.37.13 诊断用：让 Robolectric 能读到真实资源与清单
+        unitTests.isIncludeAndroidResources = true
+    }
+}
