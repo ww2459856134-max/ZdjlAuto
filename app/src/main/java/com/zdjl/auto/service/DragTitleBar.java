@@ -10,20 +10,22 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 
 /**
- * v2.37.36 TT FloatViewParent.onInterceptTouchEvent 同款拖动逻辑：
- * 顶栏整行（含拖动条/按钮间空隙）滑动超过阈值即拦截为窗口拖动；
- * 子按钮的单击（✕/🔍/⤢⤡）不受影响——拦截只发生在位移超阈值后。
+ * v2.37.38 照抄 TouchTool FloatViewParent 的拖动实现：
+ * - onTouchEvent 处理 DOWN（记录坐标、接住事件流）+ MOVE（增量 params += d，
+ *   逐帧 updateViewLayout）——与 TT 源码 ACTION_MOVE 分支一致
+ * - onInterceptTouchEvent 照抄 TT：滑动超阈值(81=9px²)后接管子按钮上的手势，
+ *   单击 ✕/🔍/⤢⤡ 不受影响
+ * - 更新传窗口根视图（updateViewLayout 只接受 addView 的根视图）
  */
 public class DragTitleBar extends FrameLayout {
 
-    private static final int SLOP = 9; // 与 TT 一致：位移平方 <81 不算拖动
+    private static final int SLOP_SQ = 81; // TT 源码：dx*dx+dy*dy < 81 不算拖动
 
     private FloatingService s;
     private WindowManager.LayoutParams params;
     private View windowRoot;
 
-    private float downRawX, downRawY;
-    private int downX, downY;
+    private float lastX, lastY;
     private boolean dragging;
 
     public DragTitleBar(Context context) {
@@ -38,9 +40,21 @@ public class DragTitleBar extends FrameLayout {
     public void bind(FloatingService svc, WindowManager.LayoutParams lp) {
         this.s = svc;
         this.params = lp;
-        // v2.37.37 修复：updateViewLayout 只接受 addView 时的根视图，
-        // 传子视图会抛 IllegalArgumentException（被 safeUpdate 吞掉→拖不动）
         this.windowRoot = getRootView();
+    }
+
+    private void applyMove(float dx, float dy) {
+        DisplayMetrics dm = s.getResources().getDisplayMetrics();
+        int winW = windowRoot != null ? windowRoot.getWidth() : getWidth();
+        int winH = windowRoot != null ? windowRoot.getHeight() : getHeight();
+        params.x = (int) clamp(params.x + dx, 0, dm.widthPixels - winW);
+        params.y = (int) clamp(params.y + dy, 0,
+                dm.heightPixels - winH - FloatingDrag.statusBarPad());
+        s.safeUpdate(windowRoot != null ? windowRoot : this, params);
+    }
+
+    private static float clamp(float v, float min, float max) {
+        return Math.max(min, Math.min(max, v));
     }
 
     @Override
@@ -48,25 +62,28 @@ public class DragTitleBar extends FrameLayout {
         if (params == null) {
             return super.onInterceptTouchEvent(ev);
         }
+        float x = ev.getRawX();
+        float y = ev.getRawY();
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                downRawX = ev.getRawX();
-                downRawY = ev.getRawY();
-                downX = params.x;
-                downY = params.y;
                 dragging = false;
-                return false;
+                lastX = x;
+                lastY = y;
+                break;
             case MotionEvent.ACTION_MOVE:
-                float dx = ev.getRawX() - downRawX;
-                float dy = ev.getRawY() - downRawY;
-                if (dx * dx + dy * dy >= SLOP * SLOP) {
-                    dragging = true;
-                    return true; // 位移超阈值：抢过手势，拖动窗口
+                float dx = x - lastX;
+                float dy = y - lastY;
+                if (dx * dx + dy * dy < SLOP_SQ) {
+                    return false;
                 }
-                return false;
+                lastX = x;
+                lastY = y;
+                dragging = true;
+                break;
             default:
-                return dragging;
+                break;
         }
+        return dragging || super.onInterceptTouchEvent(ev);
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -75,32 +92,33 @@ public class DragTitleBar extends FrameLayout {
         if (s == null || params == null) {
             return super.onTouchEvent(ev);
         }
+        float x = ev.getRawX();
+        float y = ev.getRawY();
         switch (ev.getActionMasked()) {
-            case MotionEvent.ACTION_MOVE: {
-                if (!dragging) {
+            case MotionEvent.ACTION_DOWN:
+                // 照 TT：DOWN 记录坐标并接住事件流（否则空白处触摸被
+                // 外层卡片消费，拖动永远不触发）
+                dragging = false;
+                lastX = x;
+                lastY = y;
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                float dx = x - lastX;
+                float dy = y - lastY;
+                if (!dragging && dx * dx + dy * dy < SLOP_SQ) {
                     return true;
                 }
-                DisplayMetrics dm = s.getResources().getDisplayMetrics();
-                int nx = (int) (downX + (ev.getRawX() - downRawX));
-                int ny = (int) (downY + (ev.getRawY() - downRawY));
-                int winW = windowRoot != null ? windowRoot.getWidth()
-                        : getWidth();
-                int winH = windowRoot != null ? windowRoot.getHeight()
-                        : getHeight();
-                params.x = (int) Math.max(0, Math.min(
-                        dm.widthPixels - winW, nx));
-                params.y = (int) Math.max(0, Math.min(
-                        dm.heightPixels - winH - FloatingDrag.statusBarPad(),
-                        ny));
-                s.safeUpdate(windowRoot != null ? windowRoot : this, params);
+                dragging = true;
+                applyMove(dx, dy);
+                lastX = x;
+                lastY = y;
                 return true;
-            }
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 dragging = false;
                 return true;
             default:
-                return dragging;
+                return dragging || super.onTouchEvent(ev);
         }
     }
 }
