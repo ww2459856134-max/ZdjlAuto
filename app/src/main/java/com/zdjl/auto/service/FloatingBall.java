@@ -137,9 +137,9 @@ final class FloatingBall {
             ballText.setText("‖");
             ballText.setTextSize(15);
         } else {
-            // TT 把手：空闲态显示指向屏幕内的箭头
-            ballText.setText(dockedLeft ? "❯" : "❮");
-            ballText.setTextSize(15);
+            // TT 把手：空闲态显示指向屏幕内的箭头（M3 chevron 细线样式）
+            ballText.setText(dockedLeft ? "›" : "‹");
+            ballText.setTextSize(18);
         }
         int q = EngineState.getQueue().size();
         if (ballBadge != null) {

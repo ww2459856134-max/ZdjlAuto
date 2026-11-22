@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TT 风格顶栏左上角 ⤢⤡ 四角展开图标（照点击助手悬浮窗） -->
+<!-- M3 zoom_out_map 图标（TT 顶栏 ⤢⤡ 同款四角箭头） -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -7,14 +7,5 @@
     android:viewportHeight="24">
     <path
         android:fillColor="#4A5480"
-        android:pathData="M4,4 L10,4 L4,10 Z" />
-    <path
-        android:fillColor="#4A5480"
-        android:pathData="M20,4 L14,4 L20,10 Z" />
-    <path
-        android:fillColor="#4A5480"
-        android:pathData="M4,20 L4,14 L10,20 Z" />
-    <path
-        android:fillColor="#4A5480"
-        android:pathData="M20,20 L14,20 L20,14 Z" />
+        android:pathData="M15,3l2.01,2.01L14.5,7.5l1.5,1.5 2.51,-2.51L21,9L21,3h-6zM3,9l2.49,-2.51L8,9l1.5,-1.5L6.99,5.01 9,3L3,3v6zM21,15l-2.49,2.51L16,15l-1.5,1.5 2.51,2.51L15,21h6v-6zM3,15l2.49,2.51L8,15l1.5,1.5L6.99,18.99 9,21L3,21v-6z" />
 </vector>

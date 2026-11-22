@@ -21,70 +21,68 @@
     android:paddingTop="4dp"
     android:paddingBottom="10dp">
 
-    <!-- ==================== 顶栏（TT 风格；空白/拖动条/⤢⤡ 按住可拖动窗口） ==================== -->
-    <LinearLayout
+    <!-- ==================== 顶栏（照 TT float_node_info.xml：FrameLayout 叠放，
+         居中拖动条 + 右上 ✕ + 左上 ⤢⤡；空白/拖动条按住可拖动窗口） ==================== -->
+    <FrameLayout
         android:id="@+id/panel_titlebar"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="48dp">
 
-        <TextView
-            android:id="@+id/panel_back"
-            android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:gravity="center"
-            android:paddingHorizontal="8dp"
-            android:text="‹"
-            android:textColor="#4A5480"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+        <!-- 居中拖动条（BottomSheetDragHandleView 同款） -->
+        <View
+            android:id="@+id/panel_pill"
+            android:layout_width="42dp"
+            android:layout_height="7dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_panel_pill" />
 
-        <!-- ⤢⤡：点一下放大/还原面板宽度，按住拖动可移动窗口 -->
+        <!-- 右上 ✕（M3 iconButton：无背景 40dp 图标按钮） -->
+        <ImageView
+            android:id="@+id/btn_panel_close"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="2dp"
+            android:padding="9dp"
+            android:src="@drawable/icon_close_tt"
+            android:contentDescription="关闭" />
+
+        <!-- 🔍（仅列表页，✕ 左侧同规格图标按钮） -->
+        <ImageView
+            android:id="@+id/btn_panel_search"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="44dp"
+            android:padding="9dp"
+            android:src="@drawable/icon_search_tt"
+            android:contentDescription="搜索" />
+
+        <!-- 左上 ⤢⤡（M3 zoom_out_map：点按切换宽窄，按住随顶栏拖动） -->
         <ImageView
             android:id="@+id/panel_move"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:padding="7dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="4dp"
+            android:padding="9dp"
             android:src="@drawable/ic_panel_move"
             android:contentDescription="移动/缩放面板" />
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
-
-        <!-- 居中深色拖动条（TT「拖动手柄」造型） -->
-        <View
-            android:id="@+id/panel_pill"
-            android:layout_width="46dp"
-            android:layout_height="6dp"
-            android:background="@drawable/bg_panel_pill" />
-
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
-
-        <ImageView
-            android:id="@+id/btn_panel_search"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:padding="8dp"
-            android:src="@drawable/ic_search"
-            android:tint="#4A5480"
-            android:contentDescription="搜索" />
-
+        <!-- 返回（仅详情/日志/变量页，⤢⤡ 右侧同规格图标按钮） -->
         <TextView
-            android:id="@+id/btn_panel_close"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:id="@+id/panel_back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="44dp"
             android:gravity="center"
-            android:text="✕"
-            android:textColor="#994A5480"
-            android:textSize="16sp" />
-    </LinearLayout>
+            android:text="‹"
+            android:textColor="#4A5480"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <!-- ==================== 内层白色内容卡 ==================== -->
     <LinearLayout
