@@ -109,6 +109,17 @@ public class Script {
         this.startDelay = startDelay;
     }
 
+    /** v2.37.32 任务启用开关（TouchTool 风格任务卡）：false 时引擎拒绝执行。 */
+    private boolean enabled = true;
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
     public boolean isLoop() {
         return loop;
     }

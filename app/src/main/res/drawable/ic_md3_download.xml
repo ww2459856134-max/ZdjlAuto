@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.32 下载/导入图标（MD3 风格路径）。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,16L6,10L7.4,8.6L11,12.2V4H13V12.2L16.6,8.6L18,10L12,16M5,20V18H19V20H5Z" />
+</vector>

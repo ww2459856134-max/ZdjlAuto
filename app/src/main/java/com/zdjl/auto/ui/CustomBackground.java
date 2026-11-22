@@ -128,7 +128,7 @@ public final class CustomBackground {
      * 「经典白底」了。所以经典皮肤下这一整行直接隐藏。
      */
     public static boolean available(Context c) {
-        return c != null && !Skin.isClassic(c);
+        return Skin.hasGlassEffects(c);
     }
 
     // ────────────────────────────────────────────── 选图与保存

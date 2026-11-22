@@ -88,6 +88,8 @@ public final class Skin {
     public static final int GLASS = 0;
     /** 经典：项目 v2.36.37 上传时的白底 Material3 外观。 */
     public static final int CLASSIC = 1;
+    /** v2.37.31 TouchTool 深蓝：对齐 mr-bogey/TouchTool 的深色实心卡片风格。 */
+    public static final int TOUCHTOOL = 2;
 
     private static final String PREFS = "theme";
     private static final String KEY_SKIN = "skin";
@@ -100,6 +102,8 @@ public final class Skin {
      * 夜间色板，且未来若要「预览某套皮肤」可以直接引。
      */
     private static final int THEME_CLASSIC = R.style.SkinClassic;
+    /** v2.37.31 TouchTool 深蓝对应的主题 overlay。 */
+    private static final int THEME_TOUCHTOOL = R.style.SkinTouchTool;
 
     private Skin() {
     }
@@ -119,7 +123,23 @@ public final class Skin {
     }
 
     public static String name(Context c) {
-        return isClassic(c) ? "经典白底" : "液态玻璃";
+        switch (current(c)) {
+            case CLASSIC:
+                return "经典白底";
+            case TOUCHTOOL:
+                return "TouchTool 深蓝";
+            default:
+                return "液态玻璃";
+        }
+    }
+
+    /**
+     * v2.37.31 该皮肤是否还保留「液态玻璃特效」类增值功能
+     * （玻璃参数调节、自定义背景照片）。实心卡片的深蓝皮肤与白底经典
+     * 一样不配套，应隐藏对应设置行。
+     */
+    public static boolean hasGlassEffects(Context c) {
+        return c != null && current(c) == GLASS;
     }
 
     /** 只写偏好，不触发重建。 */
@@ -143,9 +163,15 @@ public final class Skin {
         // 明暗设回用户真正选的值，否则界面会停在翻转后的错误配色上。
         // 值与当前一致时 AppCompat 不会重复重建，所以每次 onCreate 调都安全。
         ThemeReveal.restoreNightMode(activity);
-        if (!isClassic(activity)) {
-            return;
+        if (isClassic(activity)) {
+            overlay(activity, THEME_CLASSIC);
+        } else if (current(activity) == TOUCHTOOL) {
+            overlay(activity, THEME_TOUCHTOOL);
         }
+    }
+
+    /** 叠加一层皮肤主题值；失败保持默认外观（装饰性功能不阻断启动）。 */
+    private static void overlay(Activity activity, int styleRes) {
         try {
             // 用 applyStyle 叠加而不是 setTheme 整体替换：
             // setTheme 会把 Activity 当前主题（含 Theme.Zdjl 的品牌色与
@@ -153,7 +179,7 @@ public final class Skin {
             // colorPrimary / colorSurface，inflate 直接抛
             // 「Failed to resolve attribute」。applyStyle 只在现有主题上
             // 再叠一层属性，继承链保持完整。
-            activity.getTheme().applyStyle(THEME_CLASSIC, true);
+            activity.getTheme().applyStyle(styleRes, true);
         } catch (Throwable ignore) {
             // 装饰性功能，失败不影响启动
         }

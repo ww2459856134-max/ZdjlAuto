@@ -182,6 +182,97 @@
     </style>
 
     <!--
+      v2.37.32 TouchTool 皮肤（对齐 mr-bogey/TouchTool 主界面实测配色）
+      ────────────────────────────────────────────────────────────────
+      特征：浅灰白页面底 #F2F1F6 + 浅灰实心卡片 #E4E4EA +
+      藏青蓝强调 #4C5B9E + 浅蓝紫 FAB #BFC9F5（深色 + 号）。
+      全部走皮肤令牌通道下发，drawable / 布局零改动。
+    -->
+    <style name="SkinTouchTool" parent="Theme.Material3.Light.NoActionBar">
+        <!-- 基础 MD3 容器（浅灰体系） -->
+        <item name="colorPrimary">#FF4C5B9E</item>
+        <item name="colorPrimaryDark">#FFF2F1F6</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FF4C5B9E</item>
+        <item name="android:colorBackground">#FFF2F1F6</item>
+        <item name="android:windowBackground">@drawable/bg_glass_page</item>
+        <item name="colorSurface">#FFE9E9EF</item>
+        <item name="colorSurfaceContainer">#FFE9E9EF</item>
+        <item name="colorSurfaceContainerHigh">#FFE4E4EA</item>
+        <item name="colorSurfaceContainerHighest">#FFDCDCE3</item>
+        <item name="colorSurfaceContainerLow">#FFEFEFF3</item>
+        <item name="colorSurfaceVariant">#FFEFEFF3</item>
+        <item name="android:statusBarColor">#FFF2F1F6</item>
+        <item name="android:navigationBarColor">#FFF7F7FA</item>
+
+        <item name="skinGlassColorBackground">#FFF2F1F6</item>
+        <item name="skinGlassWindowBackground">@drawable/bg_glass_page</item>
+        <item name="skinGlassSurface">#FFE9E9EF</item>
+        <item name="skinGlassSurfaceContainer">#FFE9E9EF</item>
+        <item name="skinGlassSurfaceContainerHigh">#FFE4E4EA</item>
+        <item name="skinGlassSurfaceContainerHighest">#FFDCDCE3</item>
+        <item name="skinGlassSurfaceContainerLow">#FFEFEFF3</item>
+        <item name="skinGlassSurfaceVariant">#FFEFEFF3</item>
+
+        <!-- TouchTool 色板 55 项（浅灰 + 藏青） -->
+        <item name="skinColorPageA">#FFF2F1F6</item>
+        <item name="skinColorPageB">#FFF2F1F6</item>
+        <item name="skinColorPageC">#FFF0EFF5</item>
+        <item name="skinColorPageTop">#14E4E1F0</item>
+        <item name="skinColorPageTopMid">#08E4E1F0</item>
+        <item name="skinColorPageTopEnd">#00E4E1F0</item>
+        <item name="skinColorPageBottomGlow">#00FFFFFF</item>
+        <item name="skinColorOrbBlueA">#2E4C5B9E</item>
+        <item name="skinColorOrbBlueB">#144C5B9E</item>
+        <item name="skinColorOrbBlueC">#004C5B9E</item>
+        <item name="skinColorOrbPurpleA">#2E8A94C9</item>
+        <item name="skinColorOrbPurpleB">#148A94C9</item>
+        <item name="skinColorOrbPurpleC">#008A94C9</item>
+        <item name="skinColorBarBody">#00F2F1F6</item>
+        <item name="skinColorBarTint">#004C5B9E</item>
+        <item name="skinColorBarHlA">#334C5B9E</item>
+        <item name="skinColorBarHlB">#144C5B9E</item>
+        <item name="skinColorBarHlC">#004C5B9E</item>
+        <item name="skinColorBarLine">#004C5B9E</item>
+        <item name="skinColorNavBody">#FFF7F7FA</item>
+        <item name="skinColorNavHl">#FFE3E6F5</item>
+        <item name="skinColorNavStroke">#FFE1E1E8</item>
+        <item name="skinColorInputBody">#FFE9E9EF</item>
+        <item name="skinColorInputShade">#00000000</item>
+        <item name="skinColorInputStroke">#00E9E9EF</item>
+        <item name="skinColorFabBody">#FFBFC9F5</item>
+        <item name="skinColorFabHlA">#59FFFFFF</item>
+        <item name="skinColorFabHlB">#14FFFFFF</item>
+        <item name="skinColorFabStroke">#00BFC9F5</item>
+        <item name="skinColorFabRipple">#404C5B9E</item>
+        <item name="skinColorFabFg">#FF2B3446</item>
+        <item name="skinColorItemBody">#FFE4E4EA</item>
+        <item name="skinColorItemHlA">#334C5B9E</item>
+        <item name="skinColorItemHlB">#144C5B9E</item>
+        <item name="skinColorItemStroke">#00E4E4EA</item>
+        <item name="skinColorTagBody">#FFDCE2F5</item>
+        <item name="skinColorTagStroke">#FFC9D2EE</item>
+        <item name="skinColorTagText">#FF3A4878</item>
+        <item name="skinColorBtnBody">#FF4C5B9E</item>
+        <item name="skinColorBtnStroke">#FF4C5B9E</item>
+        <item name="skinColorBtnRipple">#33FFFFFF</item>
+        <item name="skinColorBtnText">#FFFFFFFF</item>
+        <item name="skinColorChipOnBody">#FFDCE2F5</item>
+        <item name="skinColorChipOnStroke">#FF4C5B9E</item>
+        <item name="skinColorChipOffBody">#FFE9E9EF</item>
+        <item name="skinColorChipOffStroke">#00E9E9EF</item>
+        <item name="skinColorChipOnText">#FF3A4878</item>
+        <item name="skinColorChipOffText">#FF6B7075</item>
+        <item name="skinColorSwitchTrackOn">#FF5B6FC0</item>
+        <item name="skinColorSwitchTrackOff">#FFC9CDD6</item>
+        <item name="skinColorSwitchThumbOn">#FFFFFFFF</item>
+        <item name="skinColorSwitchThumbOff">#FFF4F5F8</item>
+        <item name="skinColorPanelBody">#FFE4E4EA</item>
+        <item name="skinColorBarTitle">#FF2B3446</item>
+        <item name="skinColorCardRipple">#334C5B9E</item>
+    </style>
+
+    <!--
       默认主题 = 玻璃皮肤。Skin.apply() 用 overrideTheme 把经典那套值盖上去，
       所以「默认值」在这里只写一次，不需要两边同步。
     -->

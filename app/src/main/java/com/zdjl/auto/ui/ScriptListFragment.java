@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.zdjl.auto.R;
+import com.zdjl.auto.ui.FilePickActivity;
 import com.zdjl.auto.util.Prefs;
 import com.zdjl.auto.data.ScriptRepository;
 import com.zdjl.auto.model.Script;
@@ -84,7 +85,16 @@ public class ScriptListFragment extends Fragment {
         searchInput = view.findViewById(R.id.search_input);
         uiPrefs = Prefs.of(requireContext(), Prefs.HOME_UI);
         sortMode = uiPrefs.getInt("sortMode", 1);
-        gridMode = uiPrefs.getBoolean("gridMode", false);
+        gridMode = uiPrefs.getBoolean("gridMode",
+                // v2.37.32 TouchTool 皮肤默认双列任务卡
+                com.zdjl.auto.ui.Skin.current(requireContext())
+                        == com.zdjl.auto.ui.Skin.TOUCHTOOL);
+
+        // v2.37.32 TouchTool 皮肤：主页没有统计卡，整块隐藏
+        if (com.zdjl.auto.ui.Skin.current(requireContext())
+                == com.zdjl.auto.ui.Skin.TOUCHTOOL) {
+            view.findViewById(R.id.stats_card).setVisibility(View.GONE);
+        }
 
         adapter = new ScriptAdapter();
         adapter.setListener(new ScriptAdapter.Listener() {
@@ -147,6 +157,20 @@ public class ScriptListFragment extends Fragment {
         view.findViewById(R.id.sort_btn).setOnClickListener(v ->
                 showSortMenu());
 
+        // v2.37.32 TouchTool 皮肤：顶部左侧「#」分类入口 + 右侧下载入口；
+        // 隐藏文字版「排序」按钮（# 承担其职责）
+        boolean tt = com.zdjl.auto.ui.Skin.current(requireContext())
+                == com.zdjl.auto.ui.Skin.TOUCHTOOL;
+        View hash = view.findViewById(R.id.tt_hash);
+        View download = view.findViewById(R.id.tt_download);
+        if (tt) {
+            view.findViewById(R.id.sort_btn).setVisibility(View.GONE);
+            hash.setVisibility(View.VISIBLE);
+            download.setVisibility(View.VISIBLE);
+            hash.setOnClickListener(v -> showSortMenu());
+            download.setOnClickListener(v -> showImportMenu());
+        }
+
         // v2.24.91 列表/网格切换
         view.findViewById(R.id.grid_toggle).setOnClickListener(v -> {
             gridMode = !gridMode;
@@ -182,6 +206,29 @@ public class ScriptListFragment extends Fragment {
                 });
 
         reload();
+    }
+
+    /** v2.37.32 TouchTool 皮肤「下载」入口：导入菜单。 */
+    private void showImportMenu() {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(
+                requireContext())
+                .setTitle("导入任务")
+                .setItems(new String[]{"从脚本市场导入", "从文件导入"},
+                        (d, w) -> {
+                            if (w == 0 && getActivity() instanceof MainActivity) {
+                                ((MainActivity) getActivity())
+                                        .switchTab(MainActivity.TAB_MARKET);
+                            } else if (w == 1) {
+                                try {
+                                    startActivity(new android.content.Intent(
+                                            requireContext(),
+                                            FilePickActivity.class));
+                                } catch (Exception ignored) {
+                                }
+                            }
+                        })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     /** v2.24.91 网格/列表布局切换（含图标初始状态）。 */

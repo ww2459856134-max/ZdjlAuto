@@ -12,11 +12,11 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="12dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         app:cardCornerRadius="20dp"
         app:cardElevation="0dp"
         app:cardBackgroundColor="@android:color/transparent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar_row"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -100,18 +100,33 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- v2.24.91 搜索 + 排序 + 网格切换 -->
+    <!--
+      v2.37.31 主页布局对齐 TouchTool：顶部先是圆角搜索药丸行
+      （搜索 + 排序 + 视图切换），统计卡片退居其下。
+    -->
     <LinearLayout
         android:id="@+id/toolbar_row"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="12dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        app:layout_constraintTop_toBottomOf="@id/stats_card"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/tt_hash"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:text="#"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:visibility="gone" />
 
         <EditText
             android:id="@+id/search_input"
@@ -148,6 +163,16 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="列表/网格切换"
             android:src="@drawable/ic_md3_grid" />
+
+        <ImageButton
+            android:id="@+id/tt_download"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="导入"
+            android:src="@drawable/ic_md3_download"
+            android:visibility="gone"
+            app:tint="?attr/colorPrimary" />
     </LinearLayout>
 
     <FrameLayout
@@ -211,19 +236,19 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/permission_banner_title"
-                android:textColor="#E65100"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/permission_banner_title"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/permission_banner_desc"
-                android:textColor="#8D6E63"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -263,7 +288,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="@string/record_indicator_text"
-            android:textColor="#1B4FC4"
+            android:textColor="?attr/colorPrimary"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -276,35 +301,28 @@
       surface/elevation 绘制层，改参数只能缩小无法消除。
       这里换成普通 ViewGroup + 自绘圆角背景，只有一层，形态完全可控。
     -->
+    <!--
+      v2.37.31 新建按钮对齐 TouchTool：右下角 56dp 圆角方形纯图标按钮
+      （原为带文字的胶囊）。背景仍走 skinColorFab* 令牌，各皮肤自动配色。
+    -->
     <LinearLayout
         android:id="@+id/fab_create"
-        android:layout_width="wrap_content"
-        android:layout_height="52dp"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:layout_margin="20dp"
         android:background="@drawable/bg_fab_glass"
         android:clickable="true"
         android:focusable="true"
-        android:gravity="center_vertical"
+        android:gravity="center"
         android:orientation="horizontal"
-        android:paddingStart="18dp"
-        android:paddingEnd="20dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
         <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:src="@drawable/ic_md3_add"
             app:tint="?attr/skinColorFabFg" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="@string/create_script"
-            android:textColor="?attr/skinColorFabFg"
-            android:textSize="14sp"
-            android:textStyle="bold" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

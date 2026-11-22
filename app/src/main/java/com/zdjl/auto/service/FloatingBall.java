@@ -3,6 +3,7 @@ package com.zdjl.auto.service;
 import android.annotation.SuppressLint;
 import android.os.Build;
 import android.graphics.PixelFormat;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.WindowManager;
@@ -27,6 +28,10 @@ final class FloatingBall {
     TextView ballBadge;
     boolean ballShown;
 
+    /** v2.37.32 TT 把手方向：true=停靠左侧（箭头朝右 ❯）。 */
+    private boolean dockedLeft = true;
+    private View ballBg;
+
     /** 悬浮球文本刷新节流：最快 80ms 一次，避免高频脚本下频繁跨进程 setText。 */
     private static final long BALL_REFRESH_MIN_MS = 80;
     /** 字段化任务：方法引用每次生成新对象，撤销须用同一实例。 */
@@ -45,6 +50,7 @@ final class FloatingBall {
         ballRoot = LayoutInflater.from(s).inflate(R.layout.overlay_task_ball, null);
         ballText = ballRoot.findViewById(R.id.ball_text);
         ballBadge = ballRoot.findViewById(R.id.ball_badge);
+        ballBg = ballRoot.findViewById(R.id.ball_bg);
 
         int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -61,9 +67,12 @@ final class FloatingBall {
         ballParams.x = 24;
         ballParams.y = 320;
 
-        s.setupDrag(ballRoot, ballParams, s::togglePanel, true);
+        // v2.37.32 TT 把手：吸附动画结束后翻转朝向（贴边侧直角、箭头指向屏幕内）
+        com.zdjl.auto.service.FloatingDrag.setup(s, ballRoot, ballParams,
+                s::togglePanel, true, () -> applyTabSide(computeSide()));
 
         s.windowManager.addView(ballRoot, ballParams);
+        applyTabSide(computeSide());
         // 注意：悬浮球会被 MediaProjection 镜像进截屏，但这不影响图片识别——
         // 截取模板时悬浮球就在屏幕上，执行时位置/内容一致，模板区域无差异。
         // （API 34 无 excludeFromMirroring 公开 API，API 35 才加入，勿再尝试）
@@ -92,6 +101,26 @@ final class FloatingBall {
         s.mainHandler.postDelayed(ballRefreshTask, due);
     }
 
+    /** v2.37.32 判断当前停靠边：true=左半屏。 */
+    private boolean computeSide() {
+        if (ballRoot == null || ballParams == null) {
+            return dockedLeft;
+        }
+        DisplayMetrics dm = s.getResources().getDisplayMetrics();
+        return ballParams.x + ballRoot.getWidth() / 2 <= dm.widthPixels / 2;
+    }
+
+    /** v2.37.32 按停靠边切换把手背景与箭头方向。 */
+    private void applyTabSide(boolean left) {
+        dockedLeft = left;
+        if (ballBg != null) {
+            ballBg.setBackgroundResource(left
+                    ? R.drawable.bg_float_tab_left
+                    : R.drawable.bg_float_tab_right);
+        }
+        refreshNow();
+    }
+
     void refreshNow() {
         lastBallRefreshAt = android.os.SystemClock.uptimeMillis();
         if (ballText == null) {
@@ -103,10 +132,14 @@ final class FloatingBall {
         if (st == EngineState.Status.RUNNING && total > 0 && idx >= 0) {
             int percent = Math.min(100, (int) ((idx + 1) * 100f / total));
             ballText.setText(percent + "%");
+            ballText.setTextSize(12);
         } else if (st == EngineState.Status.PAUSED) {
             ballText.setText("‖");
+            ballText.setTextSize(15);
         } else {
-            ballText.setText("▶");
+            // TT 把手：空闲态显示指向屏幕内的箭头
+            ballText.setText(dockedLeft ? "❯" : "❮");
+            ballText.setTextSize(15);
         }
         int q = EngineState.getQueue().size();
         if (ballBadge != null) {

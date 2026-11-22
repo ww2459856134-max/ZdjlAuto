@@ -62,12 +62,24 @@ public class MainActivity extends AppCompatActivity {
         com.zdjl.auto.service.FloatingService.ensureStartedIfEnabled(this);
 
         navView = findViewById(R.id.bottom_nav);
+        // v2.37.32 TouchTool 皮肤：底部导航对齐为 任务/工具/设置 三项
+        boolean ttNav = com.zdjl.auto.ui.Skin.current(this)
+                == com.zdjl.auto.ui.Skin.TOUCHTOOL;
+        if (ttNav) {
+            navView.getMenu().removeItem(R.id.nav_forum);
+            navView.getMenu().findItem(R.id.nav_scripts).setTitle("任务");
+            navView.getMenu().findItem(R.id.nav_market).setTitle("工具");
+            navView.getMenu().findItem(R.id.nav_mine).setTitle("设置");
+            navView.getMenu().findItem(R.id.nav_market)
+                    .setIcon(R.drawable.ic_md3_grid);
+        }
         navView.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_scripts) {
                 switchTab(TAB_SCRIPTS);
             } else if (id == R.id.nav_market) {
-                switchTab(TAB_MARKET);
+                // TouchTool 皮肤下第二个 Tab 是「工具」宫格
+                switchTab(ttNav ? TAB_FORUM : TAB_MARKET);
             } else if (id == R.id.nav_forum) {
                 switchTab(TAB_FORUM);
             } else if (id == R.id.nav_mine) {
@@ -82,7 +94,12 @@ public class MainActivity extends AppCompatActivity {
                 ? savedInstanceState.getInt(KEY_TAB, TAB_SCRIPTS)
                 : TAB_SCRIPTS;
         switchTab(restoreTab);
-        navView.setSelectedItemId(tabToNavId(restoreTab));
+        // v2.37.32 TouchTool 皮肤下没有「模板」菜单项，恢复时映射到「工具」
+        if (ttNav && restoreTab == TAB_FORUM) {
+            navView.setSelectedItemId(R.id.nav_market);
+        } else {
+            navView.setSelectedItemId(tabToNavId(restoreTab));
+        }
     }
 
     private static final String KEY_TAB = "currentTab";
@@ -126,7 +143,9 @@ public class MainActivity extends AppCompatActivity {
                 menuId = R.id.nav_market;
                 break;
             case TAB_FORUM:
-                menuId = R.id.nav_forum;
+                // v2.37.32 TouchTool 皮肤没有「模板」菜单项，映射到「工具」
+                menuId = Skin.current(this) == Skin.TOUCHTOOL
+                        ? R.id.nav_market : R.id.nav_forum;
                 break;
             case TAB_MINE:
                 menuId = R.id.nav_mine;
@@ -146,6 +165,11 @@ public class MainActivity extends AppCompatActivity {
             case TAB_MARKET:
                 return new MarketFragment();
             case TAB_FORUM:
+                // v2.37.32 TouchTool 皮肤：复用该 Tab 承载「工具」宫格
+                if (com.zdjl.auto.ui.Skin.current(this)
+                        == com.zdjl.auto.ui.Skin.TOUCHTOOL) {
+                    return new ToolsFragment();
+                }
                 return new TemplatesFragment();
             case TAB_MINE:
                 return new MineFragment();
@@ -194,7 +218,7 @@ public class MainActivity extends AppCompatActivity {
             boolean lightIcons = !(getTheme().resolveAttribute(
                     android.R.attr.windowLightStatusBar, tv, true) && tv.data != 0);
             // v2.37.25：自定义背景的照片明暗不可控，玻璃皮肤下统一用浅色图标
-            if (CustomBackground.isEnabled(this) && !Skin.isClassic(this)) {
+            if (CustomBackground.isEnabled(this) && Skin.hasGlassEffects(this)) {
                 lightIcons = false;
             }
             c.setAppearanceLightStatusBars(lightIcons);

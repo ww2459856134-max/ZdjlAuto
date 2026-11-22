@@ -315,7 +315,7 @@ public class MineFragment extends Fragment {
             return;
         }
         TextView value = view.findViewById(R.id.glass_tuning_value);
-        boolean visible = !com.zdjl.auto.ui.Skin.isClassic(requireContext());
+        boolean visible = com.zdjl.auto.ui.Skin.hasGlassEffects(requireContext());
         row.setVisibility(visible ? View.VISIBLE : View.GONE);
         View divider = (View) row.getParent() == null ? null
                 : ((ViewGroup) row.getParent()).getChildAt(
@@ -525,7 +525,7 @@ public class MineFragment extends Fragment {
     }
 
     private void showSkinPicker(View anchor) {
-        String[] items = {"液态玻璃", "经典白底"};
+        String[] items = {"液态玻璃", "经典白底", "TouchTool 深蓝"};
         int current = Skin.current(requireContext());
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle("界面风格")

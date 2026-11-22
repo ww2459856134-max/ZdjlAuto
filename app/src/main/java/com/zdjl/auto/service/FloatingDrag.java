@@ -17,6 +17,15 @@ final class FloatingDrag {
 
     public static void setup(FloatingService s, View root, WindowManager.LayoutParams params,
                            Runnable onClick, boolean snap) {
+        setup(s, root, params, onClick, snap, null);
+    }
+
+    /**
+     * v2.37.32 带「吸附完成」回调的重载：悬浮球需要在贴边动画结束后
+     * 翻转 TT 把手方向。onSnapEnd 为 null 时行为与旧签名完全一致。
+     */
+    public static void setup(FloatingService s, View root, WindowManager.LayoutParams params,
+                           Runnable onClick, boolean snap, Runnable onSnapEnd) {
         // v2.27.0：params 未初始化时不绑定拖拽，防止 NPE 崩溃
         if (root == null || params == null) {
             return;
@@ -57,7 +66,9 @@ final class FloatingDrag {
                 case MotionEvent.ACTION_UP:
                     if (dragged[0]) {
                         if (snap) {
-                            snapToEdge(s, root, params);
+                            snapToEdge(s, root, params, onSnapEnd);
+                        } else if (onSnapEnd != null) {
+                            onSnapEnd.run();
                         }
                     } else if (onClick != null) {
                         onClick.run();
@@ -76,12 +87,25 @@ final class FloatingDrag {
 
     /** 松手后贴边：吸附到较近的左右边缘。 */
     static void snapToEdge(FloatingService s, View root, WindowManager.LayoutParams params) {
+        snapToEdge(s, root, params, null);
+    }
+
+    /** v2.37.32 带完成回调的贴边吸附：动画结束（含目标点已到位）后通知调用方。 */
+    static void snapToEdge(FloatingService s, View root, WindowManager.LayoutParams params,
+            Runnable onEnd) {
         if (root == null) {
             return;
         }
         DisplayMetrics dm = s.getResources().getDisplayMetrics();
         int targetX = params.x + root.getWidth() / 2 <= dm.widthPixels / 2
                 ? 8 : dm.widthPixels - root.getWidth() - 8;
+
+        if (targetX == params.x) {
+            if (onEnd != null) {
+                onEnd.run();
+            }
+            return;
+        }
 
         int from = params.x;
         android.animation.ValueAnimator animator =
@@ -91,6 +115,19 @@ final class FloatingDrag {
             params.x = (int) a.getAnimatedValue();
             s.safeUpdate(root, params);
         });
+        if (onEnd != null) {
+            animator.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator animation) {
+                    onEnd.run();
+                }
+
+                @Override
+                public void onAnimationCancel(android.animation.Animator animation) {
+                    onEnd.run();
+                }
+            });
+        }
         animator.start();
     }
 }

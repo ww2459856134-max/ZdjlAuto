@@ -21,6 +21,9 @@ import java.util.Locale;
 /** 脚本列表适配器。 */
 public class ScriptAdapter extends RecyclerView.Adapter<ScriptAdapter.VH> {
 
+    /** v2.37.32 TouchTool 皮肤：卡片呈现 编辑铅笔 + 启用开关 + 日期角标。 */
+    private boolean ttSkin;
+
     public interface Listener {
         void onOpen(Script script);
 
@@ -75,8 +78,13 @@ public class ScriptAdapter extends RecyclerView.Adapter<ScriptAdapter.VH> {
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        ttSkin = com.zdjl.auto.ui.Skin.current(parent.getContext())
+                == com.zdjl.auto.ui.Skin.TOUCHTOOL;
+        // v2.37.32 TT 皮肤用独立卡片布局（标题行带铅笔+开关、底行带日期+运行），
+        // 不再依赖悬浮叠加，杜绝开关与运行按钮重叠
         View v = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_script, parent, false);
+                .inflate(ttSkin ? R.layout.item_script_tt
+                        : R.layout.item_script, parent, false);
         return new VH(v);
     }
 
@@ -102,6 +110,32 @@ public class ScriptAdapter extends RecyclerView.Adapter<ScriptAdapter.VH> {
                     : " · 无限循环";
         }
         holder.meta.setText(meta);
+
+        // v2.37.32 TouchTool 皮肤：铅笔编辑 + 启用开关 + 右下角日期
+        holder.edit.setVisibility(ttSkin ? View.VISIBLE : View.GONE);
+        holder.edit.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onOpen(s);
+            }
+        });
+        holder.sw.setVisibility(ttSkin ? View.VISIBLE : View.GONE);
+        holder.date.setVisibility(ttSkin ? View.VISIBLE : View.GONE);
+        if (ttSkin) {
+            holder.date.setText(dateFormat.format(new Date(s.getUpdatedAt())));
+            holder.sw.setOnCheckedChangeListener(null);
+            holder.sw.setChecked(s.isEnabled());
+            holder.name.setAlpha(s.isEnabled() ? 1f : 0.45f);
+            holder.sw.setOnCheckedChangeListener((btn, on) -> {
+                s.setEnabled(on);
+                holder.name.setAlpha(on ? 1f : 0.45f);
+                com.zdjl.auto.data.ScriptRepository
+                        .get(btn.getContext()).save(s);
+                android.widget.Toast.makeText(btn.getContext(),
+                        on ? "已启用「" + s.getName() + "」"
+                                : "已停用「" + s.getName() + "」",
+                        android.widget.Toast.LENGTH_SHORT).show();
+            });
+        }
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -150,19 +184,27 @@ public class ScriptAdapter extends RecyclerView.Adapter<ScriptAdapter.VH> {
         final TextView meta;
         final ImageButton run;
         final ImageButton more;
+        /** v2.37.32 TouchTool 卡片：编辑铅笔 / 启用开关 / 日期角标。 */
+        final ImageButton edit;
+        final com.google.android.material.materialswitch.MaterialSwitch sw;
+        final TextView date;
         /** v2.37.29 反馈动画播完还原 play 图标的回调（复用前可取消）。 */
         final Runnable runRestore;
 
-        VH(@NonNull View itemView) {
-            super(itemView);
-            // v2.37.4 单层玻璃卡片底（替换 CardView 自绘白底 + 内层玻璃的两层叠加）
-            GlassCards.applyScript((com.google.android.material.card.MaterialCardView) itemView);
-            name = itemView.findViewById(R.id.script_name);
-            desc = itemView.findViewById(R.id.script_desc);
-            meta = itemView.findViewById(R.id.script_meta);
-            run = itemView.findViewById(R.id.script_run);
-            more = itemView.findViewById(R.id.script_more);
-            runRestore = () -> run.setImageResource(R.drawable.ic_md3_play);
-        }
+
+    VH(@NonNull View itemView) {
+        super(itemView);
+        // v2.37.4 单层玻璃卡片底（替换 CardView 自绘白底 + 内层玻璃的两层叠加）
+        GlassCards.applyScript((com.google.android.material.card.MaterialCardView) itemView);
+        name = itemView.findViewById(R.id.script_name);
+        desc = itemView.findViewById(R.id.script_desc);
+        meta = itemView.findViewById(R.id.script_meta);
+        run = itemView.findViewById(R.id.script_run);
+        more = itemView.findViewById(R.id.script_more);
+        edit = itemView.findViewById(R.id.script_edit);
+        sw = itemView.findViewById(R.id.script_switch);
+        date = itemView.findViewById(R.id.script_date);
+        runRestore = () -> run.setImageResource(R.drawable.ic_md3_play);
+    }
     }
 }

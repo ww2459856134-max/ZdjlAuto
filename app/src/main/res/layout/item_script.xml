@@ -54,6 +54,7 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/script_actions"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
@@ -80,4 +81,44 @@
                 android:src="@drawable/ic_md3_expand" />
         </LinearLayout>
     </LinearLayout>
+
+    <!--
+      v2.37.32 TouchTool 皮肤专用行：编辑铅笔 + 启用开关（右上），
+      日期角标（右下）。默认 gone，仅 TT 皮肤由 ScriptAdapter 打开；
+      其余皮肤布局与 v2.37.31 完全一致。
+    -->
+    <ImageButton
+        android:id="@+id/script_edit"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="52dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="编辑"
+        android:src="@drawable/ic_md3_edit"
+        android:visibility="gone"
+        app:tint="?attr/colorPrimary" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/script_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="6dp"
+        android:scaleX="0.72"
+        android:scaleY="0.72"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/script_date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginBottom="8dp"
+        android:layout_marginEnd="12dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp"
+        android:visibility="gone" />
 </com.google.android.material.card.MaterialCardView>

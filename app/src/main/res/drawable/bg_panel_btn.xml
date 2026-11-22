@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 面板次级按钮：浅灰底 -->
+<!-- 面板次级按钮：TT 风格浅灰底（白卡上的次级按钮） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#0F1F2429" />
-    <corners android:radius="17dp" />
+    <solid android:color="#ECECF1" />
+    <corners android:radius="19dp" />
 </shape>

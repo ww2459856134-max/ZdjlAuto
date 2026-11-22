@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 悬浮球：圆形背景 + 中心文字（▶ / 进度% / ‖），右上角队列角标 -->
+<!--
+  v2.37.32 悬浮球 → TouchTool 风格贴边把手：
+  石墨蓝半圆竖条（贴边侧直角），中心为运行状态（❯ 箭头 / 进度% / ‖），
+  右上角队列角标。贴边方向由 FloatingBall 按吸附结果切换左右两套背景。
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content">
 
     <FrameLayout
         android:id="@+id/ball_bg"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@drawable/bg_floating_ball">
+        android:layout_width="38dp"
+        android:layout_height="52dp"
+        android:background="@drawable/bg_float_tab_left">
 
         <TextView
             android:id="@+id/ball_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="▶"
+            android:text="❯"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
     </FrameLayout>
 

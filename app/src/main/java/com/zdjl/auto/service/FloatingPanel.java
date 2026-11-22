@@ -232,6 +232,17 @@ final class FloatingPanel {
         // 显示面板时 s.panelParams 尚未初始化导致的 NPE 崩溃）
 
         s.panelRoot.findViewById(R.id.btn_panel_close).setOnClickListener(v -> hidePanel());
+        // TT 顶栏左上 ⤢⤡：点一下在常规宽 / 近全屏宽之间切换（按住则随顶栏拖动窗口）
+        s.panelRoot.findViewById(R.id.panel_move).setOnClickListener(v -> {
+            if (s.panelRoot == null || s.panelParams == null) {
+                return;
+            }
+            DisplayMetrics d = s.getResources().getDisplayMetrics();
+            s.panelWide = !s.panelWide;
+            s.panelParams.width = (int) (d.widthPixels * (s.panelWide ? 0.96f : 0.80f));
+            s.safeUpdate(s.panelRoot, s.panelParams);
+            updatePanelHeight();
+        });
         s.btnPanelSearch.setOnClickListener(v -> {
             s.inputSearch.setVisibility(
                     s.inputSearch.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
@@ -273,7 +284,9 @@ final class FloatingPanel {
                 : WindowManager.LayoutParams.TYPE_PHONE;
 
         DisplayMetrics dm = s.getResources().getDisplayMetrics();
-        int panelWidth = (int) (dm.widthPixels * 0.78f);
+        // v2.37.33：TT（点击助手）面板宽度 ~0.80 屏宽（照官方悬浮窗实测比例）
+        s.panelWide = false;
+        int panelWidth = (int) (dm.widthPixels * 0.80f);
 
         s.panelParams = new WindowManager.LayoutParams(
                 panelWidth,

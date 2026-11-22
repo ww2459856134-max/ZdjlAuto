@@ -264,6 +264,14 @@ public final class ScriptEngine {
             }
             return;
         }
+        // v2.37.32 启用开关：任务卡上关掉的脚本，引擎一律拒绝执行
+        if (!script.isEnabled()) {
+            toast("脚本「" + script.getName() + "」已停用，请先在任务卡上开启");
+            if (callback != null) {
+                callback.onFinished(script.getId(), false);
+            }
+            return;
+        }
         this.script = script;
         this.actions = script.getActions();
         this.index = Math.max(0,

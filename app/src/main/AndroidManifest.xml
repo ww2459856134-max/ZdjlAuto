@@ -148,6 +148,28 @@
             android:taskAffinity="com.zdjl.auto.filepick"
             android:theme="@style/Theme.Zdjl.Proxy" />
 
+        <!-- v2.37.32 TouchTool 工具页：屏幕录制 / 模型管理 / 应用信息 / 控件信息 -->
+        <activity
+            android:name=".ui.ScreenRecordActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Zdjl.Proxy" />
+        <service
+            android:name=".ui.ScreenRecordService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <activity
+            android:name=".ui.OcrModelActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Zdjl.Proxy" />
+        <activity
+            android:name=".ui.AppInfoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Zdjl.Proxy" />
+        <activity
+            android:name=".ui.NodeInfoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Zdjl.Proxy" />
+
         <!--
             悬浮球任务管理器：前台服务常驻，承载悬浮球与任务面板。
             targetSdk 34 要求前台服务声明类型，specialUse 需要附带用途说明属性。

@@ -161,6 +161,8 @@ public class FloatingService extends Service {
     int panelMode = MODE_LIST;
     /** 用户拖过右下角缩放把手后，窗口尺寸改为手动控制，不再自适应内容。 */
     boolean userSized;
+    /** v2.37.33 TT 顶栏 ⤢⤡：面板是否处于近全屏宽模式 */
+    boolean panelWide;
     /** 面板暂时收起（屏幕拾取坐标期间）：view 树保留在内存，拾取后原样恢复。 */
     boolean panelStashed;
 
@@ -7753,7 +7755,8 @@ public class FloatingService extends Service {
         icon.setTextSize(14);
         icon.setGravity(Gravity.CENTER);
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(11));
+        // v2.37.33：TT 任务图标为圆角方形（照点击助手列表图标样式）
+        bg.setCornerRadius(dp(10));
         bg.setColor(ICON_COLORS[
                 Math.abs(s.getName() == null ? 0 : s.getName().hashCode())
                         % ICON_COLORS.length]);
@@ -7786,10 +7789,10 @@ public class FloatingService extends Service {
         col.addView(sub);
         row.addView(col);
 
-        // ▶ 排队运行
+        // ▶ 排队运行（TT 藏青，照点击助手配色）
         TextView run = new TextView(this);
         run.setText("▶");
-        run.setTextColor(0xFF3D6BFB);
+        run.setTextColor(0xFF4C5B9E);
         run.setTextSize(14);
         run.setPadding(20, 10, 16, 10);
         run.setOnClickListener(v -> runFromPanel(s));
@@ -8065,7 +8068,7 @@ public class FloatingService extends Service {
         }
         Script target = editScript;
         ScriptEngine.get(this).start(target, null);
-        hidePanel();
+        // v2.37.32：运行后不再自动收起面板，保持打开让用户看到实时进度
     }
 
     private void runFromPanel(Script script) {
@@ -8081,8 +8084,9 @@ public class FloatingService extends Service {
         if (!EngineState.getQueue().isEmpty()) {
             toast("已排队（前面还有 " + EngineState.getQueue().size() + " 个任务）");
         }
-        // 跑起来就收起面板，回到用户正在做的事
-        hidePanel();
+        // v2.37.32：跑起来后保留面板（原「跑起来就收起面板」移除），
+        // 顶部运行进度区/任务列表实时刷新，需要收起时点右上 ✕ 或悬浮球
+        refreshPanelData();
     }
 
     void enterStealth() {

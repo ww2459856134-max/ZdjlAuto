@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 public class DbHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "zdjl_auto.db";
-    private static final int DB_VERSION = 4;
+    private static final int DB_VERSION = 5;
 
     public static final String TABLE_SCRIPT = "script";
     public static final String TABLE_ACTION = "action";
@@ -63,7 +63,8 @@ public class DbHelper extends SQLiteOpenHelper {
                 + "created_at INTEGER NOT NULL,"
                 + "updated_at INTEGER NOT NULL,"
                 + "run_count INTEGER NOT NULL DEFAULT 0,"
-                + "listen TEXT"
+                + "listen TEXT,"
+                + "enabled INTEGER NOT NULL DEFAULT 1"
                 + ")");
 
         db.execSQL("CREATE TABLE " + TABLE_ACTION + " ("
@@ -119,6 +120,11 @@ public class DbHelper extends SQLiteOpenHelper {
         if (oldVersion < 4) {
             db.execSQL("ALTER TABLE " + TABLE_SCRIPT
                     + " ADD COLUMN listen TEXT");
+        }
+        // v5：script 表补 enabled 列——TouchTool 风格任务卡上的启用开关
+        if (oldVersion < 5) {
+            db.execSQL("ALTER TABLE " + TABLE_SCRIPT
+                    + " ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1");
         }
     }
 

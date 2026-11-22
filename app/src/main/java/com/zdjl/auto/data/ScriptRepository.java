@@ -227,6 +227,8 @@ public class ScriptRepository {
             v.put("run_count", script.getRunCount());
             // v2.37.30 脚本级监听钩子
             v.put("listen", script.getListen());
+            // v2.37.32 启用开关（v5 新增列）
+            v.put("enabled", script.isEnabled() ? 1 : 0);
 
             long id = script.getId();
             if (id > 0) {
@@ -364,6 +366,11 @@ public class ScriptRepository {
         int listenIdx = c.getColumnIndex("listen");
         if (listenIdx >= 0 && !c.isNull(listenIdx)) {
             s.setListen(c.getString(listenIdx));
+        }
+        // v2.37.32 启用开关（v5 新增列，旧库缺列时默认 true）
+        int enabledIdx = c.getColumnIndex("enabled");
+        if (enabledIdx >= 0 && !c.isNull(enabledIdx)) {
+            s.setEnabled(c.getInt(enabledIdx) == 1);
         }
         return s;
     }
