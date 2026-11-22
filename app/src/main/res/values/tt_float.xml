@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TouchTool 悬浮窗照搬：attrs + 图标按钮样式（与 TT values/attrs.xml、styles.xml 同名同值）
+-->
+<resources>
+
+    <attr name="iconButtonSize" format="dimension" />
+    <attr name="iconButtonPadding" format="dimension" />
+    <attr name="defaultPadding" format="dimension" />
+    <attr name="iconButton" format="reference" />
+
+    <!-- 与 TouchTool styles.xml Theme.TouchTool.IconButton 一致 -->
+    <style name="Theme.TouchTool.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">?attr/iconButtonSize</item>
+        <item name="android:layout_height">?attr/iconButtonSize</item>
+        <item name="android:padding">?attr/iconButtonPadding</item>
+    </style>
+
+    <!-- 悬浮窗独立 M3 主题（与 TouchTool 主题结构一致，颜色走系统动态取色） -->
+    <style name="Theme.TTFloat" parent="Theme.Material3.Light.NoActionBar">
+        <item name="iconButtonSize">36dp</item>
+        <item name="iconButtonPadding">4dp</item>
+        <item name="defaultPadding">8dp</item>
+        <item name="iconButton">@style/Theme.TouchTool.IconButton</item>
+    </style>
+
+</resources>

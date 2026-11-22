@@ -181,7 +181,12 @@ final class FloatingPanel {
         if (s.panelShown || s.ball.ballRoot == null) {
             return;
         }
-        s.panelRoot = LayoutInflater.from(s).inflate(R.layout.overlay_task_panel, null);
+        // v2.37.35：完全照搬 TouchTool——面板用独立 M3 主题 + 系统动态取色
+        // （TT 主题为 Material3Expressive.DayNight，颜色跟随用户壁纸）
+        s.panelRoot = LayoutInflater.from(
+                com.google.android.material.color.DynamicColors.wrapContextIfAvailable(
+                        s, R.style.Theme_TTFloat)
+        ).inflate(R.layout.overlay_task_panel, null);
 
         s.panelTitle = s.panelRoot.findViewById(R.id.panel_title);
         s.panelBack = s.panelRoot.findViewById(R.id.panel_back);
