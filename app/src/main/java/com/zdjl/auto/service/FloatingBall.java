@@ -25,6 +25,7 @@ final class FloatingBall {
     View ballRoot;
     WindowManager.LayoutParams ballParams;
     TextView ballText;
+    android.widget.ImageView ballArrow;
     TextView ballBadge;
     boolean ballShown;
 
@@ -47,8 +48,15 @@ final class FloatingBall {
         if (ballShown) {
             return;
         }
-        ballRoot = LayoutInflater.from(s).inflate(R.layout.overlay_task_ball, null);
+        // v2.37.40 照抄 TT：把手颜色跟随系统动态取色（TT 主题为
+        // Material3Expressive.DayNight），与点击助手在同一手机上取同一套壁纸配色
+        android.content.Context ttCtx = new android.view.ContextThemeWrapper(
+                s, R.style.Theme_TTFloat);
+        ttCtx = com.google.android.material.color.DynamicColors
+                .wrapContextIfAvailable(ttCtx);
+        ballRoot = LayoutInflater.from(ttCtx).inflate(R.layout.overlay_task_ball, null);
         ballText = ballRoot.findViewById(R.id.ball_text);
+        ballArrow = ballRoot.findViewById(R.id.ball_arrow);
         ballBadge = ballRoot.findViewById(R.id.ball_badge);
         ballBg = ballRoot.findViewById(R.id.ball_bg);
 
@@ -110,13 +118,30 @@ final class FloatingBall {
         return ballParams.x + ballRoot.getWidth() / 2 <= dm.widthPixels / 2;
     }
 
-    /** v2.37.32 按停靠边切换把手背景与箭头方向。 */
+    /** v2.37.40 按停靠边生成 TT PlayFloatView.refreshCorner 同款形状：
+     * 贴边侧 CUT 0、屏幕侧 ROUNDED 10.5dp（collapsed 常量 buttonDpSize/2），
+     * 底色 = 动态取色 colorPrimary。 */
     private void applyTabSide(boolean left) {
         dockedLeft = left;
         if (ballBg != null) {
-            ballBg.setBackgroundResource(left
-                    ? R.drawable.bg_float_tab_left
-                    : R.drawable.bg_float_tab_right);
+            float density = s.getResources().getDisplayMetrics().density;
+            float r = 10.5f * density;
+            android.graphics.drawable.GradientDrawable bg =
+                    new android.graphics.drawable.GradientDrawable();
+            // 顺序：topLeft、topRight、bottomRight、bottomLeft
+            if (left) {
+                bg.setCornerRadii(new float[]{0, 0, r, r, r, r, 0, 0});
+            } else {
+                bg.setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});
+            }
+            try {
+                bg.setColor(com.google.android.material.color.MaterialColors
+                        .getColor(ballBg,
+                                com.google.android.material.R.attr.colorPrimary));
+            } catch (Throwable t) {
+                bg.setColor(0xFF505D9B);
+            }
+            ballBg.setBackground(bg);
         }
         refreshNow();
     }
@@ -129,17 +154,30 @@ final class FloatingBall {
         EngineState.Status st = EngineState.getStatus();
         int total = EngineState.getTotalActions();
         int idx = EngineState.getCurrentIndex();
+        boolean showText = false;
+        int minWidthDp = 24;
         if (st == EngineState.Status.RUNNING && total > 0 && idx >= 0) {
             int percent = Math.min(100, (int) ((idx + 1) * 100f / total));
             ballText.setText(percent + "%");
-            ballText.setTextSize(12);
+            showText = true;
+            minWidthDp = 44;
         } else if (st == EngineState.Status.PAUSED) {
             ballText.setText("‖");
-            ballText.setTextSize(15);
-        } else {
-            // TT 把手：空闲态显示指向屏幕内的箭头（M3 chevron 细线样式）
-            ballText.setText(dockedLeft ? "›" : "‹");
-            ballText.setTextSize(18);
+            showText = true;
+            minWidthDp = 24;
+        }
+        // v2.37.40 TT 把手：空闲态显示指向屏幕内的 M3 chevron，运行态显示进度
+        ballText.setVisibility(showText ? View.VISIBLE : View.GONE);
+        if (ballArrow != null) {
+            ballArrow.setVisibility(showText ? View.GONE : View.VISIBLE);
+            ballArrow.setImageResource(dockedLeft
+                    ? R.drawable.ic_chevron_right_white
+                    : R.drawable.ic_chevron_left_white);
+        }
+        if (ballBg != null) {
+            ballBg.setMinimumWidth((int) (minWidthDp
+                    * s.getResources().getDisplayMetrics().density));
+            ballBg.requestLayout();
         }
         int q = EngineState.getQueue().size();
         if (ballBadge != null) {
