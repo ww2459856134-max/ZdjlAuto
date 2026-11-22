@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 照抄 TouchTool widget_setting_normal.xml（listItemCardViewStyle 在 1.12 无同款，用 filled 卡） -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/card"
+    style="?attr/materialCardViewFilledStyle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="?attr/minTouchTargetSize"
+        android:orientation="horizontal">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/icon"
+            style="@style/Widget.TTSetting.LeadingIcon"
+            android:layout_width="?attr/smallIconButtonSize"
+            android:layout_height="?attr/smallIconButtonSize"
+            android:layout_marginStart="16dp" />
+
+        <LinearLayout
+            android:id="@+id/box"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="?attr/defaultPadding"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/title"
+                style="@style/Widget.TTSetting.LabelText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset" />
+
+            <!-- 标题下与说明上各让 defaultOffset(2dp)：默认行距下两行几乎贴在一起 -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/description"
+                style="@style/Widget.TTSetting.SupportingText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="?attr/defaultOffset" />
+
+        </LinearLayout>
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/arrow"
+            style="@style/Widget.TTSetting.LeadingIcon"
+            android:layout_width="?attr/smallIconButtonSize"
+            android:layout_height="?attr/smallIconButtonSize"
+            android:layout_marginEnd="16dp"
+            android:tint="?attr/colorOnSurfaceVariant"
+            app:srcCompat="@drawable/icon_keyboard_arrow_right" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

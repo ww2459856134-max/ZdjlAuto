@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TouchTool 设置页照搬：widget attrs + 尺寸 attr + M3 主题
+    （对齐 TT values/attrs.xml、themes.xml、styles.xml 的同名定义）
+-->
+<resources>
+
+    <!-- 尺寸（与 TT themes.xml 同值；defaultPadding/iconButtonSize 已在 tt_float.xml） -->
+    <attr name="defaultOffset" format="dimension" />
+    <attr name="halfIconButtonSize" format="dimension" />
+    <attr name="smallIconButtonSize" format="dimension" />
+    <attr name="minTouchTargetSize" format="dimension" />
+
+    <!-- 分组行圆角：top=首行 / middle=中行 / bottom=末行 / single=独行 -->
+    <attr name="rowCorner" format="integer">
+        <enum name="top" value="0" />
+        <enum name="middle" value="1" />
+        <enum name="bottom" value="2" />
+        <enum name="single" value="3" />
+    </attr>
+
+    <!-- SettingWidget 通用 attrs（与 TT 各 widget styleable 同名合并） -->
+    <attr name="swIcon" format="reference" />
+    <attr name="swTitle" format="string" />
+    <attr name="swDescription" format="string" />
+    <attr name="swDescriptionAccent" format="boolean" />
+    <!-- 内部视图 id 透传：外部 findViewById 直接命中 widget 内部的视图 -->
+    <attr name="valueId" format="reference" />
+    <attr name="titleId" format="reference" />
+    <attr name="switchId" format="reference" />
+    <attr name="iconId" format="reference" />
+    <attr name="tintIcon" format="boolean" />
+    <attr name="showArrow" format="boolean" />
+
+    <declare-styleable name="SettingWidget">
+        <attr name="swIcon" />
+        <attr name="swTitle" />
+        <attr name="swDescription" />
+        <attr name="swDescriptionAccent" />
+        <attr name="rowCorner" />
+        <attr name="valueId" />
+        <attr name="titleId" />
+        <attr name="switchId" />
+        <attr name="iconId" />
+        <attr name="tintIcon" />
+        <attr name="showArrow" />
+    </declare-styleable>
+
+    <!-- 与 M3 ListItem 文本规格一致的等价样式（material 1.12 无内置同款） -->
+    <style name="Widget.TTSetting.LabelText" parent="">
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+    </style>
+
+    <!-- material 1.12 无 Corner.LargeIncreased（Expressive），自定义等价 28dp 大圆角 -->
+    <style name="ShapeAppearance.TTSetting.LargeIncreased" parent="">
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <style name="Widget.TTSetting.SupportingText" parent="">
+        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.TTSetting.LeadingIcon" parent="">
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+
+    <!-- 设置页独立主题：M3 DayNight + 动态取色（对齐 TT Material3Expressive.DayNight），
+         尺寸 attr 与 TT 同值 -->
+    <style name="Theme.TTSetting" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="iconButtonSize">36dp</item>
+        <item name="iconButtonPadding">4dp</item>
+        <item name="defaultPadding">8dp</item>
+        <item name="defaultOffset">2dp</item>
+        <item name="halfIconButtonSize">20dp</item>
+        <item name="smallIconButtonSize">24dp</item>
+        <item name="minTouchTargetSize">48dp</item>
+    </style>
+
+</resources>

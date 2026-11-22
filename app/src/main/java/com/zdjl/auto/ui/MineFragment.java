@@ -20,6 +20,7 @@ import com.zdjl.auto.data.ScriptRepository;
 import com.zdjl.auto.model.Script;
 import com.zdjl.auto.service.FloatingService;
 import com.zdjl.auto.util.PermissionUtils;
+import com.zdjl.auto.ui.setting.SettingWidgetHero;
 import com.zdjl.auto.util.TaskRunner;
 
 import java.util.List;
@@ -44,7 +45,14 @@ public class MineFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_mine, container, false);
+        // v2.37.39 照抄 TouchTool 设置页：独立 M3 主题 + 系统动态取色
+        // （TT 主题为 Material3Expressive.DayNight，颜色跟随用户壁纸）
+        android.content.Context ttCtx = new android.view.ContextThemeWrapper(
+                requireContext(), R.style.Theme_TTSetting);
+        ttCtx = com.google.android.material.color.DynamicColors
+                .wrapContextIfAvailable(ttCtx);
+        return inflater.cloneInContext(ttCtx)
+                .inflate(R.layout.fragment_mine, container, false);
     }
 
     @Override
@@ -158,13 +166,7 @@ public class MineFragment extends Fragment {
 
         boolean visible = CustomBackground.available(requireContext());
         row.setVisibility(visible ? View.VISIBLE : View.GONE);
-        // 分割线跟着行一起藏：行是 GONE 时线还留着会多出一道杠
-        View divider = (View) row.getParent() == null ? null
-                : ((ViewGroup) row.getParent()).getChildAt(
-                        ((ViewGroup) row.getParent()).indexOfChild(row) - 1);
-        if (divider != null) {
-            divider.setVisibility(visible ? View.VISIBLE : View.GONE);
-        }
+        // v2.37.39 TT 设置页行卡片之间无分割线，原 divider 联动逻辑移除
         if (visible) {
             row.setOnClickListener(v -> showBackgroundPicker());
             refreshBackgroundRow();
@@ -317,12 +319,7 @@ public class MineFragment extends Fragment {
         TextView value = view.findViewById(R.id.glass_tuning_value);
         boolean visible = com.zdjl.auto.ui.Skin.hasGlassEffects(requireContext());
         row.setVisibility(visible ? View.VISIBLE : View.GONE);
-        View divider = (View) row.getParent() == null ? null
-                : ((ViewGroup) row.getParent()).getChildAt(
-                        ((ViewGroup) row.getParent()).indexOfChild(row) - 1);
-        if (divider != null) {
-            divider.setVisibility(visible ? View.VISIBLE : View.GONE);
-        }
+        // v2.37.39 TT 设置页行卡片之间无分割线，原 divider 联动逻辑移除
         if (!visible) {
             return;
         }
@@ -823,8 +820,14 @@ public class MineFragment extends Fragment {
         boolean acc = PermissionUtils.isAccessibilityEnabled(requireContext());
         boolean overlay = PermissionUtils.canDrawOverlays(requireContext());
 
+        // v2.37.39：Hero 行状态色由 widget 自己管理（主色/第三色容器），
+        // 这里只更新文字；颜色写死会盖掉 M3 动态配色
+        SettingWidgetHero hero = ((SettingWidgetHero) requireView()
+                .findViewById(R.id.row_accessibility));
+        if (hero != null) {
+            hero.setChecked(acc);
+        }
         accessibilityStatus.setText(acc ? "已开启" : "未开启 · 点击开启");
-        accessibilityStatus.setTextColor(acc ? 0xFF2D7DFA : 0xFFD32F2F);
         overlayStatus.setText(overlay ? "已授权" : "未授权 · 点击授权");
         overlayStatus.setTextColor(overlay ? 0xFF2D7DFA : 0xFFD32F2F);
 
