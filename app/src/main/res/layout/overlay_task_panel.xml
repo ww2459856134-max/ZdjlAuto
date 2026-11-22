@@ -29,8 +29,9 @@
         android:orientation="vertical"
         android:paddingHorizontal="?attr/defaultPadding">
 
-        <!-- 顶栏：居中拖动条 + 右上 ✕（与 TT 完全一致）；空白处按住可拖动窗口 -->
-        <FrameLayout
+        <!-- 顶栏：居中拖动条 + 右上 ✕（与 TT 完全一致）；
+             整行滑动超阈值即拦截为窗口拖动（DragTitleBar，照 TT FloatViewParent） -->
+        <com.zdjl.auto.service.DragTitleBar
             android:id="@+id/panel_titlebar"
             android:layout_width="match_parent"
             android:layout_height="?attr/iconButtonSize">
@@ -68,7 +69,7 @@
                 android:textSize="22sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
-        </FrameLayout>
+        </com.zdjl.auto.service.DragTitleBar>
 
         <!-- 白色内容卡（TT：materialCardViewFilledStyle + cardBackgroundColor colorSurface） -->
         <com.google.android.material.card.MaterialCardView

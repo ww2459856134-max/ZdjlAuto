@@ -329,9 +329,9 @@ final class FloatingPanel {
         }
 
         s.windowManager.addView(s.panelRoot, s.panelParams);
-        // 标题栏拖拽与缩放把手绑定（params 已就绪）
-        s.setupDrag(s.panelRoot.findViewById(R.id.panel_titlebar), s.panelParams,
-                null, false);
+        // v2.37.36 顶栏整行拖动：DragTitleBar 拦截手势（照 TT FloatViewParent）
+        ((DragTitleBar) s.panelRoot.findViewById(R.id.panel_titlebar))
+                .bind(s, s.panelParams);
         setupResize(s.panelRoot.findViewById(R.id.resize_handle));
         s.panelShown = true;
 
