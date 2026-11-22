@@ -10,8 +10,8 @@ android {
         applicationId = "com.zdjl.auto"
         minSdk = 24
         targetSdk = 34
-        versionCode = 533
-        versionName = "2.37.36"
+        versionCode = 534
+        versionName = "2.37.37"
         // 只保留真机 ABI（砍 x86 系省 ~37MB；模拟器回退 ML Kit 引擎）
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")

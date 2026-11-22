@@ -5,6 +5,7 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
@@ -19,6 +20,7 @@ public class DragTitleBar extends FrameLayout {
 
     private FloatingService s;
     private WindowManager.LayoutParams params;
+    private View windowRoot;
 
     private float downRawX, downRawY;
     private int downX, downY;
@@ -36,6 +38,9 @@ public class DragTitleBar extends FrameLayout {
     public void bind(FloatingService svc, WindowManager.LayoutParams lp) {
         this.s = svc;
         this.params = lp;
+        // v2.37.37 修复：updateViewLayout 只接受 addView 时的根视图，
+        // 传子视图会抛 IllegalArgumentException（被 safeUpdate 吞掉→拖不动）
+        this.windowRoot = getRootView();
     }
 
     @Override
@@ -78,12 +83,16 @@ public class DragTitleBar extends FrameLayout {
                 DisplayMetrics dm = s.getResources().getDisplayMetrics();
                 int nx = (int) (downX + (ev.getRawX() - downRawX));
                 int ny = (int) (downY + (ev.getRawY() - downRawY));
+                int winW = windowRoot != null ? windowRoot.getWidth()
+                        : getWidth();
+                int winH = windowRoot != null ? windowRoot.getHeight()
+                        : getHeight();
                 params.x = (int) Math.max(0, Math.min(
-                        dm.widthPixels - getWidth(), nx));
+                        dm.widthPixels - winW, nx));
                 params.y = (int) Math.max(0, Math.min(
-                        dm.heightPixels - getHeight() - FloatingDrag.statusBarPad(),
+                        dm.heightPixels - winH - FloatingDrag.statusBarPad(),
                         ny));
-                s.safeUpdate(this, params);
+                s.safeUpdate(windowRoot != null ? windowRoot : this, params);
                 return true;
             }
             case MotionEvent.ACTION_UP:
