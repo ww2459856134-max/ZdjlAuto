@@ -8072,7 +8072,7 @@ public class FloatingService extends Service {
         }
         Script target = editScript;
         ScriptEngine.get(this).start(target, null);
-        // v2.37.32：运行后不再自动收起面板，保持打开让用户看到实时进度
+        // v2.37.49：运行后由 onStateChanged(RUNNING) 自动隐藏面板
     }
 
     private void runFromPanel(Script script) {
@@ -8088,8 +8088,8 @@ public class FloatingService extends Service {
         if (!EngineState.getQueue().isEmpty()) {
             toast("已排队（前面还有 " + EngineState.getQueue().size() + " 个任务）");
         }
-        // v2.37.32：跑起来后保留面板（原「跑起来就收起面板」移除），
-        // 顶部运行进度区/任务列表实时刷新，需要收起时点右上 ✕ 或悬浮球
+        // v2.37.49：跑起来后由 onStateChanged(RUNNING) 自动隐藏面板
+        // （原 v2.37.32「保留面板看进度」已按要求改回「执行即隐藏」）
         refreshPanelData();
     }
 
@@ -8328,6 +8328,11 @@ public class FloatingService extends Service {
                                int actionIndex, int totalActions) {
         updateBall();
         renderRunning();
+        // v2.37.49：任务开始执行时自动隐藏悬浮面板（覆盖所有入口：
+        // 立即执行/队列/分享/定时），执行中不遮挡屏幕；结束不自动弹出
+        if (status == EngineState.Status.RUNNING && panelShown) {
+            hidePanel();
+        }
     }
 
     private void onScriptFinished(long scriptId, boolean completed) {
