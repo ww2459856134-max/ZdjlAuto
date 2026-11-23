@@ -803,6 +803,11 @@ public class ZdjlAccessibilityService extends AccessibilityService {
      * 拾取用多窗口根列表（v2.17.1）：MIUI/HyperOS 等桌面焦点窗口树可能残缺
      * （childCount=0），只取一个窗口会漏控件；遍历除输入法与自身外的全部窗口。
      */
+    /** v2.37.41：开放窗口根列表给 NodePickView（照 TT NodeInfo.getWindows()）。 */
+    public List<AccessibilityNodeInfo> getPickRoots() {
+        return pickRoots();
+    }
+
     private List<AccessibilityNodeInfo> pickRoots() {
         List<AccessibilityNodeInfo> out = new ArrayList<>();
         List<AccessibilityWindowInfo> wins = null;

@@ -2078,7 +2078,7 @@ public class FloatingService extends Service {
     final java.util.List<android.graphics.Rect> pickIgnoreRects =
             new ArrayList<>();
     /** 布局分析高亮区域（null=普通红框模式）。 */
-    private java.util.List<android.graphics.Rect> pickAnalysisRects;
+    java.util.List<android.graphics.Rect> pickAnalysisRects;
     /** 当前布局分析模式（0=关闭）。 */
     int pickAnalysisMode = 0;
     /** 布局分析实时计数 [全部, 可点击, 叶子, 可输入]（拾取层刷新循环更新）。 */
@@ -2086,7 +2086,7 @@ public class FloatingService extends Service {
     /** 布局分析快照（v2.18.5）：打开分析面板那一刻冻结的页面控件，分析期间不重读。 */
     java.util.List<ZdjlAccessibilityService.NodeSnap> pickSnapshot;
     /** 布局分析高亮颜色（照官方按模式区分）。 */
-    private int pickAnalysisColor = 0xFF26C6DA;
+    int pickAnalysisColor = 0xFF26C6DA;
 
     /** 全屏自绘拾取层：红框标出有特征的控件，点选命中后画绿框。 */
     class NodeRectOverlay extends View {
@@ -2400,7 +2400,7 @@ public class FloatingService extends Service {
     final android.graphics.Rect pickFeatRect = new android.graphics.Rect();
 
     /** 命中瞬间冻结节点全部特征：文字（含祖先/子树标签）、描述、ID、类名、包名、深度、区域。 */
-    private void capturePickFeatures(android.view.accessibility.AccessibilityNodeInfo node) {
+    void capturePickFeatures(android.view.accessibility.AccessibilityNodeInfo node) {
         pickFeatText = null;
         pickFeatDesc = null;
         pickFeatId = null;

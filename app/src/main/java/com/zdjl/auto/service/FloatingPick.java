@@ -1,6 +1,7 @@
 package com.zdjl.auto.service;
 
 import android.app.AlertDialog;
+import android.graphics.Bitmap;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.TextUtils;
@@ -16,8 +17,9 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.zdjl.auto.R;
+
 import com.zdjl.auto.model.Action;
+import com.zdjl.auto.R;
 import com.zdjl.auto.util.Prefs;
 import android.view.MotionEvent;
 import android.view.WindowManager;
@@ -835,9 +837,7 @@ void startNodePick() {
     s.removeNodeConfigOverlayOnly();
     s.stashPanel();
 
-    // v2.18.8：进入拾取模式立刻预采样布局分析快照。此刻焦点还在目标应用，
-    // 控件树可读；等点「布局分析」再采样时面板悬浮窗已抢到焦点，
-    // MIUI 会把非焦点窗口的子树藏起来，每次只能读到系统栏那 12 个节点。
+    // v2.18.8：进入拾取模式立刻预采样布局分析快照（确认菜单「布局分析」要用）
     s.pickSnapshot = null;
     s.pickAnalysisCounts = null;
     final ZdjlAccessibilityService snapSvc = service;
@@ -854,96 +854,51 @@ void startNodePick() {
     }
     }, "pick-snap").start();
 
-    FrameLayout root = new FrameLayout(s);
-    root.setBackgroundColor(0x26000000);
+    // v2.37.41：照抄 TT NodePicker——独立 M3 主题 + 动态取色的拾取层
+    android.content.Context ttCtx = new android.view.ContextThemeWrapper(
+            s, R.style.Theme_TTFloat);
+    ttCtx = com.google.android.material.color.DynamicColors.wrapContextIfAvailable(
+            ttCtx);
+    final NodePickView pick = new NodePickView(s, ttCtx);
+    s.nodePickOverlay = null;
+    s.nodePickDiag = null;
 
-    LinearLayout tipBar = new LinearLayout(s);
-    tipBar.setOrientation(LinearLayout.HORIZONTAL);
-    tipBar.setGravity(Gravity.CENTER_VERTICAL);
-    tipBar.setPadding(s.dp(16), s.dp(10), s.dp(8), s.dp(10));
-    GradientDrawable tipBg = new GradientDrawable();
-    tipBg.setColor(0xE6222A2E);
-    tipBg.setCornerRadii(new float[]{0, 0, 0, 0, s.dp(12), s.dp(12), s.dp(12), s.dp(12)});
-    tipBar.setBackground(tipBg);
-
-    TextView tip = new TextView(s);
-    tip.setText("点击红框标出的控件");
-    tip.setTextColor(0xFFFFFFFF);
-    tip.setTextSize(13);
-    LinearLayout.LayoutParams tipLp = new LinearLayout.LayoutParams(
-            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-    tip.setLayoutParams(tipLp);
-    tipBar.addView(tip);
-    // v2.24.13：「忽略」按钮已移入确认菜单（只忽略选中的控件框）
-    // v2.24.11：顶部「取消」已移入确认菜单（「退出拾取」），顶栏只留提示文字
-    // 提示条要避开状态栏：窗口已强制全屏（含状态栏），顶部内容需下移
-    tipBar.setPadding(s.dp(16), s.getStatusBarHeight() + s.dp(10), s.dp(8), s.dp(10));
-    LinearLayout topBox = new LinearLayout(s);
-    topBox.setOrientation(LinearLayout.VERTICAL);
-    topBox.addView(tipBar, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT));
-    s.nodePickDiag = new TextView(s);
-    s.nodePickDiag.setTextColor(0xFF9ADBB2);
-    s.nodePickDiag.setTextSize(10);
-    s.nodePickDiag.setPadding(s.dp(16), s.dp(2), s.dp(16), s.dp(10));
-    s.nodePickDiag.setText("诊断 初始化…");
-    topBox.addView(s.nodePickDiag, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT));
-    root.addView(topBox, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT));
-
-    s.nodePickOverlay = s.new NodeRectOverlay();
-    root.addView(s.nodePickOverlay, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT));
-
-    final float[] down = new float[2];
-    root.setOnTouchListener((v, event) -> {
-        switch (event.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN:
-                down[0] = event.getRawX();
-                down[1] = event.getRawY();
-                return true;
-            case MotionEvent.ACTION_UP:
-                float dx = event.getRawX() - down[0];
-                float dy = event.getRawY() - down[1];
-                if (Math.abs(dx) > 24 || Math.abs(dy) > 24) {
-                    return true;
-                }
-                s.onNodePickTouched((int) event.getRawX(), (int) event.getRawY());
-                return true;
-            default:
-                return true;
-        }
-    });
-
-    int type2 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-            ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            : WindowManager.LayoutParams.TYPE_PHONE;
-    // 显式按「整块物理屏」的尺寸布局（含状态栏与导航栏区域）：
-    // 部分 ROM（MIUI/HyperOS）默认会把悬浮窗压在状态栏之下，
-    // 导致画布 (0,0) 对应屏幕 (0,状态栏高)，红框整体偏移一个状态栏。
-    // 注意 Service 的 displayMetrics 是扣除系统栏的可用区域，
-    // 必须用 getRealSize 取物理屏全尺寸，否则底部导航栏区域盖不住。
-    int[] real = s.getRealScreenSize();
+    // v2.31.4 无障碍覆盖层：层级在状态栏之上，可直接点选/滑动状态栏
     WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-            real[0],
-            real[1],
-            type2,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                     | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                     | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             android.graphics.PixelFormat.TRANSLUCENT);
-    lp.gravity = Gravity.TOP | Gravity.START;
+    // 对齐 TouchTool：允许延伸进刘海/状态栏切槽
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        lp.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams
+                        .LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
     }
-    s.windowManager.addView(root, lp);
-    s.nodePickRoot = root;
+    lp.gravity = Gravity.TOP | Gravity.START;
+
+    // 先截屏再上屏（TT 的 screenInfo 在展示前冻结）：底图不含拾取层自身
+    new Thread(() -> {
+        Bitmap pre = null;
+        try {
+            pre = ScreenCapture.freshCapture(s);
+        } catch (Exception e) {
+            android.util.Log.w("ZdjlIgnored", "NodePick capture: " + e);
+        }
+        final Bitmap shot = pre;
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            pick.setShot(shot);
+            try {
+                s.pickWm().addView(pick, lp);
+                s.nodePickRoot = pick;
+            } catch (Exception e) {
+                s.toast("拾取层启动失败：" + e);
+                android.util.Log.w("ZdjlIgnored", "NodePick addView: " + e);
+            }
+        });
+    }, "nodepick-shot").start();
 }
 }
