@@ -44,28 +44,12 @@ void startCoordinatePick(Action.ActionType type) {
     FrameLayout root = new FrameLayout(s);
     root.setBackgroundColor(0x26000000);
 
-    // 顶部提示条 + 取消
-    LinearLayout tipBar = new LinearLayout(s);
-    tipBar.setOrientation(LinearLayout.HORIZONTAL);
-    tipBar.setGravity(Gravity.CENTER_VERTICAL);
-    tipBar.setPadding(s.dp(16), s.dp(10), s.dp(8), s.dp(10));
-    GradientDrawable tipBg = new GradientDrawable();
-    tipBg.setColor(0xE6222A2E);
-    tipBg.setCornerRadii(new float[]{0, 0, 0, 0, s.dp(12), s.dp(12), s.dp(12), s.dp(12)});
-    tipBar.setBackground(tipBg);
-
-    s.pickTipText = new TextView(s);
-    s.pickTipText.setText(s.pickMultiMode
-            ? "依次点选多个位置：＋加入该点 ←撤销 ✓完成"
-            : type == Action.ActionType.SWIPE
-            ? "按住拖动选起点，松手定格；✓确认 ←重选；状态栏从屏幕内拖入"
-            : "按住拖动选点，松手定格；✓确认 ←重选；状态栏从屏幕内拖入");
-    s.pickTipText.setTextColor(0xFFFFFFFF);
-    s.pickTipText.setTextSize(13);
-    LinearLayout.LayoutParams tipLp = new LinearLayout.LayoutParams(
-            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-    s.pickTipText.setLayoutParams(tipLp);
-    tipBar.addView(s.pickTipText);
+    // v2.37.46：点击拾取取消顶部提示条——仅保留右上角悬浮「取消」小按钮（唯一退出入口）
+    s.pickTipText = null;
+    FrameLayout tipBar = new FrameLayout(s);
+    FrameLayout.LayoutParams tipLp = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+    tipLp.topMargin = s.getStatusBarHeight() + s.dp(6);
 
     // v2.33.5 多点拾取去掉顶部「取消」按钮：✓ 空点列时视为取消退出
     if (!s.pickMultiMode) {
@@ -73,18 +57,22 @@ void startCoordinatePick(Action.ActionType type) {
         cancel.setText("取消");
         cancel.setTextColor(0xFF3DDC84);
         cancel.setTextSize(13);
-        cancel.setPadding(s.dp(16), s.dp(8), s.dp(8), s.dp(8));
+        GradientDrawable cancelBg = new GradientDrawable();
+        cancelBg.setColor(0x99222A2E);
+        cancelBg.setCornerRadius(s.dp(14));
+        cancel.setBackground(cancelBg);
+        cancel.setPadding(s.dp(14), s.dp(7), s.dp(14), s.dp(7));
+        FrameLayout.LayoutParams cancelLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        cancelLp.gravity = Gravity.TOP | Gravity.END;
+        cancelLp.rightMargin = s.dp(12);
         cancel.setOnClickListener(v -> s.cancelPick());
-        tipBar.addView(cancel);
+        tipBar.addView(cancel, cancelLp);
     }
 
-    // v2.33.5 多点拾取去掉顶部「取消」按钮：✓ 空点列时视为取消退出
-    // v2.33.6 多点拾取整个顶部提示条取消：底部 ← 即为取消/关闭拾取
-    if (!s.pickMultiMode) {
-        root.addView(tipBar, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT));
-    }
+    root.addView(tipBar, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT));
 
     s.pickMarkLayer = new FrameLayout(s);
     root.addView(s.pickMarkLayer, new FrameLayout.LayoutParams(

@@ -6558,7 +6558,7 @@ public class FloatingService extends Service {
             // 表单模式下滑动需要取第二个点；对话框模式每次只取一个点
             boolean needSecond = pickType == Action.ActionType.SWIPE && !pickForDialog;
             if (needSecond) {
-                pickTipText.setText("再点击屏幕拾取滑动终点");
+                if (pickTipText != null) pickTipText.setText("再点击屏幕拾取滑动终点"); // v2.37.46 提示条已取消
                 return;
             }
             finishPick(-1, -1);
