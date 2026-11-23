@@ -857,20 +857,8 @@ void startNodePick() {
     FrameLayout root = new FrameLayout(s);
     root.setBackgroundColor(0x26000000);
 
-    // v2.37.44：取消节点拾取顶部提示条（「点击红框标出的控件」）
-    LinearLayout topBox = new LinearLayout(s);
-    topBox.setOrientation(LinearLayout.VERTICAL);
-    s.nodePickDiag = new TextView(s);
-    s.nodePickDiag.setTextColor(0xFF9ADBB2);
-    s.nodePickDiag.setTextSize(10);
-    s.nodePickDiag.setPadding(s.dp(16), s.getStatusBarHeight() + s.dp(10), s.dp(16), s.dp(10));
-    s.nodePickDiag.setText("诊断 初始化…");
-    topBox.addView(s.nodePickDiag, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT));
-    root.addView(topBox, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT));
+    // v2.37.45：节点拾取顶部提示条与诊断行均取消（nodePickDiag 保持 null，FloatingService 已判空）
+    s.nodePickDiag = null;
 
     s.nodePickOverlay = s.new NodeRectOverlay();
     root.addView(s.nodePickOverlay, new FrameLayout.LayoutParams(
