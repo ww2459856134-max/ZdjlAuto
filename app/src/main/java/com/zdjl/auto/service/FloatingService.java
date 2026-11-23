@@ -6779,6 +6779,10 @@ public class FloatingService extends Service {
                 sb.append(tok);
             }
             ptsTextCache = sb.toString();
+            // v2.37.48 修复：fillConfigParams 重建对话框时会把 ptsTextCache 清空
+            // 回退到 a.getText()（旧坐标），导致行内拾取结果丢失、面板不更新。
+            // 与多点拾取一致改用 dlgMultiPts 暂存（fillConfigParams 优先消费它）
+            dlgMultiPts = sb.toString();
             final int doneIdx = pickRowIndex;
             pickRowIndex = -1;
             removePickLayer();
