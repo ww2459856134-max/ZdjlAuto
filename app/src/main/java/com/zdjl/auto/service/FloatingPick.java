@@ -43,241 +43,13 @@ void startCoordinatePick(Action.ActionType type) {
     s.pickPlaced = false;
     s.stashPanel();
 
-    FrameLayout root = new FrameLayout(s);
-    root.setBackgroundColor(0x26000000);
-
-    // 顶部提示条 + 取消
-    LinearLayout tipBar = new LinearLayout(s);
-    tipBar.setOrientation(LinearLayout.HORIZONTAL);
-    tipBar.setGravity(Gravity.CENTER_VERTICAL);
-    tipBar.setPadding(s.dp(16), s.dp(10), s.dp(8), s.dp(10));
-    GradientDrawable tipBg = new GradientDrawable();
-    tipBg.setColor(0xE6222A2E);
-    tipBg.setCornerRadii(new float[]{0, 0, 0, 0, s.dp(12), s.dp(12), s.dp(12), s.dp(12)});
-    tipBar.setBackground(tipBg);
-
-    s.pickTipText = new TextView(s);
-    s.pickTipText.setText(s.pickMultiMode
-            ? "依次点选多个位置：＋加入该点 ←撤销 ✓完成"
-            : type == Action.ActionType.SWIPE
-            ? "按住拖动选起点，松手定格；✓确认 ←重选；状态栏从屏幕内拖入"
-            : "按住拖动选点，松手定格；✓确认 ←重选；状态栏从屏幕内拖入");
-    s.pickTipText.setTextColor(0xFFFFFFFF);
-    s.pickTipText.setTextSize(13);
-    LinearLayout.LayoutParams tipLp = new LinearLayout.LayoutParams(
-            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-    s.pickTipText.setLayoutParams(tipLp);
-    tipBar.addView(s.pickTipText);
-
-    // v2.33.5 多点拾取去掉顶部「取消」按钮：✓ 空点列时视为取消退出
-    if (!s.pickMultiMode) {
-        TextView cancel = new TextView(s);
-        cancel.setText("取消");
-        cancel.setTextColor(0xFF3DDC84);
-        cancel.setTextSize(13);
-        cancel.setPadding(s.dp(16), s.dp(8), s.dp(8), s.dp(8));
-        cancel.setOnClickListener(v -> s.cancelPick());
-        tipBar.addView(cancel);
-    }
-
-    // v2.33.5 多点拾取去掉顶部「取消」按钮：✓ 空点列时视为取消退出
-    // v2.33.6 多点拾取整个顶部提示条取消：底部 ← 即为取消/关闭拾取
-    if (!s.pickMultiMode) {
-        root.addView(tipBar, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT));
-    }
-
-    s.pickMarkLayer = new FrameLayout(s);
-    root.addView(s.pickMarkLayer, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT));
-
-    // v2.32.0 实时预览拆成三个独立元素：白点/竖线精确对准坐标，
-    // 气泡单独钳制在屏幕内避免边缘被裁
-    s.pickLiveDot = new View(s);
-    GradientDrawable dotBg = new GradientDrawable();
-    dotBg.setShape(GradientDrawable.OVAL);
-    dotBg.setColor(0xFFFFFFFF);
-    s.pickLiveDot.setBackground(dotBg);
-    s.pickMarkLayer.addView(s.pickLiveDot, new FrameLayout.LayoutParams(
-            s.dp(10), s.dp(10)));
-    s.pickLiveLine = new View(s);
-    s.pickLiveLine.setBackgroundColor(0xB3C6D8FF);
-    s.pickMarkLayer.addView(s.pickLiveLine, new FrameLayout.LayoutParams(
-            s.dp(3), s.dp(90)));
-    s.pickLiveBubble = new TextView(s);
-    s.pickLiveBubble.setTextColor(0xFF1F2933);
-    s.pickLiveBubble.setTextSize(34);
-    s.pickLiveBubble.setGravity(Gravity.CENTER);
-    s.pickLiveBubble.setPadding(s.dp(18), s.dp(10), s.dp(18), s.dp(10));
-    GradientDrawable bubBg = new GradientDrawable();
-    bubBg.setCornerRadius(s.dp(30));
-    bubBg.setColor(0xE6E8EBF0);
-    s.pickLiveBubble.setBackground(bubBg);
-    s.pickMarkLayer.addView(s.pickLiveBubble,
-            new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT));
-    s.hideLivePick();
-
-    // v2.30.7 底部确认栏：← 重选 / ✓ 确认
-    s.pickConfirmBar = new LinearLayout(s);
-    s.pickConfirmBar.setOrientation(LinearLayout.HORIZONTAL);
-    s.pickConfirmBar.setGravity(Gravity.CENTER);
-    FrameLayout.LayoutParams cbLp = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM);
-    cbLp.setMargins(0, 0, 0, s.dp(28));
-    root.addView(s.pickConfirmBar, cbLp);
-    TextView redo = new TextView(s);
-    redo.setText("←");
-    redo.setTextColor(0xFFFFFFFF);
-    redo.setTextSize(20);
-    redo.setGravity(Gravity.CENTER);
-    GradientDrawable redoBg = new GradientDrawable();
-    redoBg.setShape(GradientDrawable.OVAL);
-    redoBg.setColor(0x99222A2E);
-    redo.setBackground(redoBg);
-    redo.setOnClickListener(v -> {
-        // v2.33.6 多点模式：← 改为取消拾取并关闭拾取界面
-        if (s.pickMultiMode) {
-            s.cancelPick();
-            return;
-        }
-        s.pickConfirmBar.setVisibility(View.GONE);
-    });
-    LinearLayout.LayoutParams redoLp = new LinearLayout.LayoutParams(
-            s.dp(52), s.dp(52));
-    redoLp.setMargins(s.dp(28), 0, 0, 0);
-    s.pickConfirmBar.addView(redo, redoLp);
-    // v2.33.2 多点模式专用：把当前指针位置加入点列
-    if (s.pickMultiMode) {
-        TextView plus = new TextView(s);
-        plus.setText("＋");
-        plus.setTextColor(0xFFFFFFFF);
-        plus.setTextSize(22);
-        plus.setGravity(Gravity.CENTER);
-        GradientDrawable plusBg = new GradientDrawable();
-        plusBg.setShape(GradientDrawable.OVAL);
-        plusBg.setColor(0xFF26A69A);
-        plus.setBackground(plusBg);
-        plus.setOnClickListener(v -> {
-            if (!s.pickPlaced) {
-                s.toast("请先拖动放置取点指针");
-                return;
-            }
-            s.pickMultiList.add(new int[]{s.pickPendX, s.pickPendY});
-            s.addPickMark(s.pickPendX, s.pickPendY);
-            s.pickConfirmBar.setVisibility(View.GONE);
-            s.pickPlaced = false;
-            s.hideLivePick();
-            s.toast("已加入第 " + s.pickMultiList.size() + " 点 ("
-                    + s.pickPendX + "," + s.pickPendY + ")");
-        });
-        LinearLayout.LayoutParams plusLp = new LinearLayout.LayoutParams(
-                s.dp(52), s.dp(52));
-        s.pickConfirmBar.addView(plus, plusLp);
-    }
-    TextView ok = new TextView(s);
-    ok.setText("✓");
-    ok.setTextColor(0xFFFFFFFF);
-    ok.setTextSize(20);
-    ok.setGravity(Gravity.CENTER);
-    GradientDrawable okBg = new GradientDrawable();
-    okBg.setShape(GradientDrawable.OVAL);
-    okBg.setColor(0xFF3D6BFB);
-    ok.setBackground(okBg);
-    ok.setOnClickListener(v -> {
-        // v2.33.2 多点模式：完成 → 多点坐标写回对话框
-        if (s.pickMultiMode) {
-            if (s.pickMultiList.isEmpty()) {
-                // v2.33.5 顶部「取消」已移除：空点列点 ✓ 视为取消退出
-                s.toast("未拾取任何点，已退出多点拾取");
-                s.cancelPick();
-                return;
-            }
-            s.finishMultiPick();
-            return;
-        }
-        s.pickConfirmBar.setVisibility(View.GONE);
-        s.hideLivePick();
-        s.onPickTouched(s.pickPendX, s.pickPendY);
-    });
-    LinearLayout.LayoutParams okLp = new LinearLayout.LayoutParams(
-            s.dp(52), s.dp(52));
-    okLp.setMargins(s.dp(24), 0, s.dp(28), 0);
-    s.pickConfirmBar.addView(ok, okLp);
-    s.pickConfirmBar.setVisibility(View.GONE);
-    // v2.33.6 多点模式底部三键（←取消 ＋加点 ✓完成）全程可见
-    if (s.pickMultiMode) {
-        s.pickConfirmBar.setVisibility(View.VISIBLE);
-    }
-
-    final float[] down = new float[2];
-    root.setOnTouchListener((v, event) -> {
-        // v2.31.3 参考 TouchTool：点选后，在屏幕任意位置滑动按增量
-        // 调整指针（相对移动，指针不跳到手指）；原地点击重选
-        switch (event.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN:
-                s.pickConfirmBar.setVisibility(View.GONE);
-                s.pickLastX = s.pickAbsX(event, root);
-                s.pickLastY = s.pickAbsY(event, root);
-                s.pickMoved = false;
-                if (!s.pickPlaced) {
-                    // v2.33.2 多点模式保留已加入的点标记，仅单点模式重选时清除
-                    if (!s.pickMultiMode) {
-                        for (int i = s.pickMarkLayer.getChildCount() - 1;
-                                i >= 0; i--) {
-                            View c = s.pickMarkLayer.getChildAt(i);
-                            if ("mark".equals(c.getTag())) {
-                                s.pickMarkLayer.removeView(c);
-                            }
-                        }
-                    }
-                    s.pickCurX = (int) s.pickAbsX(event, root);
-                    s.pickCurY = (int) s.pickAbsY(event, root);
-                    s.pickPlaced = true;
-                    s.updateLivePick(s.pickCurX, s.pickCurY);
-                }
-                return true;
-            case MotionEvent.ACTION_MOVE:
-                float dx = s.pickAbsX(event, root) - s.pickLastX;
-                float dy = s.pickAbsY(event, root) - s.pickLastY;
-                if (dx == 0 && dy == 0) {
-                    return true;
-                }
-                s.pickMoved = true;
-                s.pickLastX = s.pickAbsX(event, root);
-                s.pickLastY = s.pickAbsY(event, root);
-                if (s.pickPlaced) {
-                    // 相对调整：指针按滑动增量移动
-                    int[] scr = s.screenSize();
-                    s.pickCurX = Math.max(0, Math.min(
-                            (int) (s.pickCurX + dx), scr[0] - 1));
-                    s.pickCurY = Math.max(0, Math.min(
-                            (int) (s.pickCurY + dy), scr[1] - 1));
-                    s.updateLivePick(s.pickCurX, s.pickCurY);
-                }
-                return true;
-            case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
-                if (s.pickPlaced && !s.pickMoved) {
-                    // 原地点击：重选（清除指针重新点选）
-                    s.pickPlaced = false;
-                    s.hideLivePick();
-                    s.pickConfirmBar.setVisibility(View.GONE);
-                    return true;
-                }
-                if (s.pickPlaced) {
-                    s.pickConfirmBar.setVisibility(View.VISIBLE);
-                }
-                return true;
-            default:
-                return true;
-        }
-    });
+    // v2.37.42：照抄 TT PointPicker——独立 M3 主题 + 动态取色的坐标拾取层
+    android.content.Context ttCtx = new android.view.ContextThemeWrapper(
+            s, R.style.Theme_TTFloat);
+    ttCtx = com.google.android.material.color.DynamicColors.wrapContextIfAvailable(
+            ttCtx);
+    final PointPickView pick = new PointPickView(s, ttCtx, s.pickMultiMode);
+    s.pickTipText = null;
 
     // v2.31.4 无障碍覆盖层：层级在状态栏之上，可直接点选/滑动状态栏
     WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
@@ -288,7 +60,6 @@ void startCoordinatePick(Action.ActionType type) {
                     | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                     | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             android.graphics.PixelFormat.TRANSLUCENT);
-    // v2.31.8 对齐 TouchTool：允许延伸进刘海/状态栏切槽，才能收到该区域触摸
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         lp.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams
@@ -296,10 +67,27 @@ void startCoordinatePick(Action.ActionType type) {
     }
     lp.gravity = Gravity.TOP | Gravity.START;
 
-    // v2.31.4 TYPE_ACCESSIBILITY_OVERLAY 必须用无障碍服务的 token 添加
-    android.view.WindowManager addWm = s.pickWm();
-    addWm.addView(root, lp);
-    s.pickRoot = root;
+    // 先截屏再上屏（TT 的 screenInfo 在展示前冻结）：底图不含拾取层自身
+    new Thread(() -> {
+        Bitmap pre = null;
+        try {
+            pre = ScreenCapture.freshCapture(s);
+        } catch (Exception e) {
+            android.util.Log.w("ZdjlIgnored", "PointPick capture: " + e);
+        }
+        final Bitmap shot = pre;
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            pick.setShot(shot);
+            try {
+                android.view.WindowManager addWm = s.pickWm();
+                addWm.addView(pick, lp);
+                s.pickRoot = pick;
+            } catch (Exception e) {
+                s.toast("拾取层启动失败：" + e);
+                android.util.Log.w("ZdjlIgnored", "PointPick addView: " + e);
+            }
+        });
+    }, "pointpick-shot").start();
 }
 
 void showPickAnalysis() {
