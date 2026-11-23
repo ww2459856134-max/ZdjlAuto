@@ -5,13 +5,21 @@ plugins {
 android {
     namespace = "com.zdjl.auto"
     compileSdk = 34
+    // v2.37.55 图片匹配 native 核心（match_core.cpp，OpenMP+向量化）
+    ndkVersion = "26.3.11579264"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
 
     defaultConfig {
         applicationId = "com.zdjl.auto"
         minSdk = 24
         targetSdk = 34
-        versionCode = 551
-        versionName = "2.37.54"
+        versionCode = 552
+        versionName = "2.37.55"
         // 只保留真机 ABI（砍 x86 系省 ~37MB；模拟器回退 ML Kit 引擎）
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")

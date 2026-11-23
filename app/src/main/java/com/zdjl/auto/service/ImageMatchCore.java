@@ -229,26 +229,56 @@ public final class ImageMatchCore {
         double[] topNcc = new double[5];
         int[] topX = new int[5];
         int[] topY = new int[5];
-        for (int sy = 0; sy <= maxSY; sy++) {
-            for (int sx = 0; sx <= maxSX; sx++) {
-                double ncc = naiveNcc(sG, sw, tG, cw, ch, cn, ctMean, ctStd, sx, sy);
-                if (ncc > bestNcc) {
-                    bestNcc = ncc;
-                    bestSX = sx;
-                    bestSY = sy;
-                }
+        // v2.37.55 native 优先：粗扫整段循环进 C（OpenMP 并行），失败走 Java
+        if (MatchNative.ok) {
+            double[] r = MatchNative.nccScan(sG, sw, tG, cw, ch, ctMean,
+                    ctStd, maxSX, maxSY, 0.0);
+            bestNcc = r[0];
+            bestSX = (int) r[1];
+            bestSY = (int) r[2];
+            int cnCnt = (int) r[3];
+            for (int i = 0; i < cnCnt; i++) {
+                double ncc = r[4 + i * 3];
+                int sx = (int) r[5 + i * 3];
+                int sy = (int) r[6 + i * 3];
                 if (ncc > topNcc[4]) {
-                    for (int i = 0; i < 5; i++) {
-                        if (ncc > topNcc[i]) {
-                            for (int j = 4; j > i; j--) {
+                    for (int k = 0; k < 5; k++) {
+                        if (ncc > topNcc[k]) {
+                            for (int j = 4; j > k; j--) {
                                 topNcc[j] = topNcc[j - 1];
                                 topX[j] = topX[j - 1];
                                 topY[j] = topY[j - 1];
                             }
-                            topNcc[i] = ncc;
-                            topX[i] = sx;
-                            topY[i] = sy;
+                            topNcc[k] = ncc;
+                            topX[k] = sx;
+                            topY[k] = sy;
                             break;
+                        }
+                    }
+                }
+            }
+        } else {
+            for (int sy = 0; sy <= maxSY; sy++) {
+                for (int sx = 0; sx <= maxSX; sx++) {
+                    double ncc = naiveNcc(sG, sw, tG, cw, ch, cn, ctMean, ctStd, sx, sy);
+                    if (ncc > bestNcc) {
+                        bestNcc = ncc;
+                        bestSX = sx;
+                        bestSY = sy;
+                    }
+                    if (ncc > topNcc[4]) {
+                        for (int i = 0; i < 5; i++) {
+                            if (ncc > topNcc[i]) {
+                                for (int j = 4; j > i; j--) {
+                                    topNcc[j] = topNcc[j - 1];
+                                    topX[j] = topX[j - 1];
+                                    topY[j] = topY[j - 1];
+                                }
+                                topNcc[i] = ncc;
+                                topX[i] = sx;
+                                topY[i] = sy;
+                                break;
+                            }
                         }
                     }
                 }
@@ -289,17 +319,34 @@ public final class ImageMatchCore {
                 mStd = mv > 0 ? Math.sqrt(mv) : 0;
             }
         }
-        for (int py = y0; py <= y1; py++) {
-            for (int px = x0; px <= x1; px++) {
-                double ncc = tMask != null && validN > 0 && mStd > 0
-                        ? naiveNccMasked(sGray, w, tGray, tw, th,
-                                mMean, mStd, px, py, tMask, validN)
-                        : naiveNcc(sGray, w, tGray, tw, th, tn, tMean, tStd,
-                                px, py);
-                if (ncc > finalNcc) {
-                    finalNcc = ncc;
-                    fineX = px;
-                    fineY = py;
+        // v2.37.55 native 优先：精扫整段循环进 C
+        if (MatchNative.ok) {
+            double[] r;
+            if (tMask != null && validN > 0 && mStd > 0) {
+                r = MatchNative.nccFineMasked(sGray, w, tGray, tw, th,
+                        mMean, mStd, x0, x1, y0, y1, tMask, validN,
+                        finalNcc, fineX, fineY);
+            } else {
+                r = MatchNative.nccFine(sGray, w, tGray, tw, th,
+                        tMean, tStd, x0, x1, y0, y1,
+                        finalNcc, fineX, fineY);
+            }
+            finalNcc = r[0];
+            fineX = (int) r[1];
+            fineY = (int) r[2];
+        } else {
+            for (int py = y0; py <= y1; py++) {
+                for (int px = x0; px <= x1; px++) {
+                    double ncc = tMask != null && validN > 0 && mStd > 0
+                            ? naiveNccMasked(sGray, w, tGray, tw, th,
+                                    mMean, mStd, px, py, tMask, validN)
+                            : naiveNcc(sGray, w, tGray, tw, th, tn, tMean, tStd,
+                                    px, py);
+                    if (ncc > finalNcc) {
+                        finalNcc = ncc;
+                        fineX = px;
+                        fineY = py;
+                    }
                 }
             }
         }
@@ -454,18 +501,21 @@ public final class ImageMatchCore {
         int candN = 0;
         int maxSX = sw - cw;
         int maxSY = sh - ch;
-        for (int sy = 0; sy <= maxSY; sy++) {
-            for (int sx = 0; sx <= maxSX; sx++) {
-                double ncc = naiveNcc(sG, sw, tG, cw, ch, cn, ctMean, ctStd, sx, sy);
-                if (ncc < coarseCut) {
-                    continue;
-                }
-                // 邻域内有更高分峰就跳过（连片去重）
+        // v2.37.55 native 优先：粗扫候选收集进 C，Java 只做邻域去重
+        if (MatchNative.ok) {
+            double[] r = MatchNative.nccScan(sG, sw, tG, cw, ch, ctMean,
+                    ctStd, maxSX, maxSY, coarseCut);
+            int cnCnt = (int) r[3];
+            for (int i = 0; i < cnCnt; i++) {
+                double ncc = r[4 + i * 3];
+                int sx = (int) r[5 + i * 3];
+                int sy = (int) r[6 + i * 3];
+                // 邻域内有更高分峰就跳过（连片去重，逻辑同 Java 路径）
                 boolean dominated = false;
-                for (int i = 0; i < candN; i++) {
-                    if (Math.abs(candX[i] - sx) <= peakR
-                            && Math.abs(candY[i] - sy) <= peakR
-                            && candNccBits[i] > Double.doubleToLongBits(ncc)) {
+                for (int k = 0; k < candN; k++) {
+                    if (Math.abs(candX[k] - sx) <= peakR
+                            && Math.abs(candY[k] - sy) <= peakR
+                            && candNccBits[k] > Double.doubleToLongBits(ncc)) {
                         dominated = true;
                         break;
                     }
@@ -473,13 +523,12 @@ public final class ImageMatchCore {
                 if (dominated) {
                     continue;
                 }
-                // 移除被我支配的旧候选
-                for (int i = candN - 1; i >= 0; i--) {
-                    if (Math.abs(candX[i] - sx) <= peakR
-                            && Math.abs(candY[i] - sy) <= peakR) {
-                        candNccBits[i] = candNccBits[candN - 1];
-                        candX[i] = candX[candN - 1];
-                        candY[i] = candY[candN - 1];
+                for (int k = candN - 1; k >= 0; k--) {
+                    if (Math.abs(candX[k] - sx) <= peakR
+                            && Math.abs(candY[k] - sy) <= peakR) {
+                        candNccBits[k] = candNccBits[candN - 1];
+                        candX[k] = candX[candN - 1];
+                        candY[k] = candY[candN - 1];
                         candN--;
                     }
                 }
@@ -492,6 +541,47 @@ public final class ImageMatchCore {
                 candX[candN] = sx;
                 candY[candN] = sy;
                 candN++;
+            }
+        } else {
+            for (int sy = 0; sy <= maxSY; sy++) {
+                for (int sx = 0; sx <= maxSX; sx++) {
+                    double ncc = naiveNcc(sG, sw, tG, cw, ch, cn, ctMean, ctStd, sx, sy);
+                    if (ncc < coarseCut) {
+                        continue;
+                    }
+                    // 邻域内有更高分峰就跳过（连片去重）
+                    boolean dominated = false;
+                    for (int i = 0; i < candN; i++) {
+                        if (Math.abs(candX[i] - sx) <= peakR
+                                && Math.abs(candY[i] - sy) <= peakR
+                                && candNccBits[i] > Double.doubleToLongBits(ncc)) {
+                            dominated = true;
+                            break;
+                        }
+                    }
+                    if (dominated) {
+                        continue;
+                    }
+                    // 移除被我支配的旧候选
+                    for (int i = candN - 1; i >= 0; i--) {
+                        if (Math.abs(candX[i] - sx) <= peakR
+                                && Math.abs(candY[i] - sy) <= peakR) {
+                            candNccBits[i] = candNccBits[candN - 1];
+                            candX[i] = candX[candN - 1];
+                            candY[i] = candY[candN - 1];
+                            candN--;
+                        }
+                    }
+                    if (candN == candX.length) {
+                        candNccBits = java.util.Arrays.copyOf(candNccBits, candN + 32);
+                        candX = java.util.Arrays.copyOf(candX, candN + 32);
+                        candY = java.util.Arrays.copyOf(candY, candN + 32);
+                    }
+                    candNccBits[candN] = Double.doubleToLongBits(ncc);
+                    candX[candN] = sx;
+                    candY[candN] = sy;
+                    candN++;
+                }
             }
         }
         if (candN == 0) {
@@ -537,17 +627,33 @@ public final class ImageMatchCore {
                     mStd = mv > 0 ? Math.sqrt(mv) : 0;
                 }
             }
-            for (int py = y0; py <= y1; py++) {
-                for (int px = x0; px <= x1; px++) {
-                    double ncc = tMask != null && validN > 0 && mStd > 0
-                            ? naiveNccMasked(sGray, w, tGray, tw, th,
-                                    mMean, mStd, px, py, tMask, validN)
-                            : naiveNcc(sGray, w, tGray, tw, th, tn,
-                                    tMean, tStd, px, py);
-                    if (ncc > best) {
-                        best = ncc;
-                        bx = px;
-                        by = py;
+            // v2.37.55 native 优先：每候选精扫整段进 C
+            if (MatchNative.ok) {
+                double[] r;
+                if (tMask != null && validN > 0 && mStd > 0) {
+                    r = MatchNative.nccFineMasked(sGray, w, tGray, tw, th,
+                            mMean, mStd, x0, x1, y0, y1, tMask, validN,
+                            best, bx, by);
+                } else {
+                    r = MatchNative.nccFine(sGray, w, tGray, tw, th,
+                            tMean, tStd, x0, x1, y0, y1, best, bx, by);
+                }
+                best = r[0];
+                bx = (int) r[1];
+                by = (int) r[2];
+            } else {
+                for (int py = y0; py <= y1; py++) {
+                    for (int px = x0; px <= x1; px++) {
+                        double ncc = tMask != null && validN > 0 && mStd > 0
+                                ? naiveNccMasked(sGray, w, tGray, tw, th,
+                                        mMean, mStd, px, py, tMask, validN)
+                                : naiveNcc(sGray, w, tGray, tw, th, tn,
+                                        tMean, tStd, px, py);
+                        if (ncc > best) {
+                            best = ncc;
+                            bx = px;
+                            by = py;
+                        }
                     }
                 }
             }
