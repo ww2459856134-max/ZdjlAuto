@@ -361,7 +361,13 @@ class ImagePickView extends FrameLayout {
             }
         }
 
-        if (shot != null) canvas.drawBitmap(shot, 0, 0, bitmapPaint);
+        // v2.37.52：底图拉伸铺满窗口（画布坐标→快照坐标 = 线性比例，
+        // 与 rectToShotCoords 的比例换算严格闭环）。录屏模式快照常为
+        // 内容区尺寸（≠物理屏），1:1 绘制会画不满导致"截取没反应"
+        if (shot != null) {
+            canvas.drawBitmap(shot, null,
+                    new RectF(0, 0, getWidth(), getHeight()), bitmapPaint);
+        }
 
         canvas.saveLayer(0, 0, getWidth(), getHeight(), bitmapPaint);
         super.dispatchDraw(canvas);

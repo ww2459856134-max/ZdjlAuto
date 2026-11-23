@@ -3271,7 +3271,7 @@ public class FloatingService extends Service {
                     return; // 拾取已退出
                 }
                 if (fr == null) {
-                    if (++imgPickWaitTurns <= 10) {
+                    if (++imgPickWaitTurns <= 4) {
                         mainHandler.postDelayed(imgPickCaptureTask, 250);
                     } else {
                         String err = ScreenCapture.lastCaptureError;
