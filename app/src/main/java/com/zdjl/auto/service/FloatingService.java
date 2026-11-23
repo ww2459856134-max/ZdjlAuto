@@ -3077,9 +3077,9 @@ public class FloatingService extends Service {
 
     /** 图片拾取层状态。 */
     private View imgPickRoot;
-    private RectPickOverlay imgPickOverlay;
+    private ImagePickView imgPickOverlay;
     private android.graphics.Bitmap imgPickShot;
-    private android.graphics.Rect imgPickRect;
+    android.graphics.Rect imgPickRect;
     /** 快照显示矩阵（快照坐标→画布坐标）；裁剪时取逆变换精确映射，防窗口拉伸错位。 */
     private android.graphics.Matrix imgPickShotMatrix;
     private int imgPickMode = MODE_PICK_TEMPLATE;
@@ -3294,71 +3294,12 @@ public class FloatingService extends Service {
         imgPickShot = shot;
         FrameLayout root = new FrameLayout(this);
 
-        ImageView shotView = new ImageView(this);
-        shotView.setImageBitmap(shot);
-        // MATRIX + 显式缩放矩阵：显示仍是铺满拉伸（等效 FIT_XY），但矩阵被记录，
-        // 裁剪时用逆变换精确映射回快照坐标——不假设「画布尺寸=快照尺寸」，
-        // 窗口 frame 被系统（MIUI/HyperOS 安全区等）调整时不会错位
-        shotView.setScaleType(ImageView.ScaleType.MATRIX);
-        root.addView(shotView, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT));
-        root.post(() -> syncPickShotMatrix(shotView, shot));
-
-        imgPickOverlay = new RectPickOverlay(this);
+        // v2.37.51 照搬 TouchTool ImagePicker：底图 1:1 自绘 + 拖块选框 +
+        // 上下半屏慢速微调 + 放大镜 + 按钮组跟随框（← ✓ ⛶）
+        imgPickOverlay = new ImagePickView(this, shot);
         root.addView(imgPickOverlay, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
-
-        // 顶部提示改为一次性 toast：常驻提示条会挡住屏幕上部内容（用户要求移除）
-        toast(imgPickMode == MODE_PICK_TEMPLATE
-                ? "拖拽框选目标；拖角改大小，框内拖动微调，⤢ 放大" : "拖拽框选匹配区域");
-
-        // 底部操作条（仿自动精灵）：圆形按钮 ← 取消 / ↻ 重截屏 / ✓ 确定 / ⤢ 放大微调
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER);
-        bar.setPadding(dp(12), dp(12), dp(12), dp(12));
-
-        TextView backBtn = pickCircleBtn("←", 0xFF5B6FD4);
-        backBtn.setOnClickListener(v -> cancelImagePick());
-        bar.addView(backBtn, circleBtnLp());
-        bar.addView(pickCircleGap());
-
-        TextView retake = pickCircleBtn("↻", 0xFF5B6FD4);
-        retake.setOnClickListener(v -> {
-            // 移除当前层重新截屏（屏幕可能已变化），面板保持收纳状态
-            removeImagePickLayer();
-            mainHandler.postDelayed(imgPickCaptureTask, 260);
-        });
-        bar.addView(retake, circleBtnLp());
-        bar.addView(pickCircleGap());
-
-        TextView ok = pickCircleBtn("✓", 0xFF4C7FE0);
-        ok.setOnClickListener(v -> {
-            if (imgPickOverlay != null && imgPickOverlay.inZoom()) {
-                imgPickOverlay.toggleZoom(); // 放大模式先退出放大
-                return;
-            }
-            confirmImagePick();
-        });
-        bar.addView(ok, circleBtnLp());
-        bar.addView(pickCircleGap());
-
-        TextView zoomBtn = pickCircleBtn("⤢", 0xFF5B6FD4);
-        zoomBtn.setOnClickListener(v -> {
-            if (imgPickOverlay != null) {
-                imgPickOverlay.toggleZoom();
-            }
-        });
-        bar.addView(zoomBtn, circleBtnLp());
-
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        barLp.bottomMargin = dp(28);
-        root.addView(bar, barLp);
 
         int type2 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -3485,7 +3426,7 @@ public class FloatingService extends Service {
     }
 
     /** 确定：模板模式裁剪存盘回填；区域模式回填 dlgRegion。 */
-    private void confirmImagePick() {
+    void confirmImagePick() {
         android.graphics.Rect r = imgPickRect;
         if (r == null || r.width() < 16 || r.height() < 16) {
             toast("请先拖拽框选一块区域");
@@ -3598,7 +3539,7 @@ public class FloatingService extends Service {
     }
 
     /** 取消：移除拾取层并回到配置对话框。 */
-    private void cancelImagePick() {
+    void cancelImagePick() {
         removeImagePickLayer();
         unstashPanel();
         if (panelRoot != null && configAction != null) {
