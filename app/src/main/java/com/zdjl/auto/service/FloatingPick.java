@@ -44,35 +44,8 @@ void startCoordinatePick(Action.ActionType type) {
     FrameLayout root = new FrameLayout(s);
     root.setBackgroundColor(0x26000000);
 
-    // v2.37.46：点击拾取取消顶部提示条——仅保留右上角悬浮「取消」小按钮（唯一退出入口）
-    s.pickTipText = null;
-    FrameLayout tipBar = new FrameLayout(s);
-    FrameLayout.LayoutParams tipLp = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
-    tipLp.topMargin = s.getStatusBarHeight() + s.dp(6);
+    // v2.37.47：点击拾取顶部提示条与「取消」均取消——取消按钮移至底部（与 ←/✓ 同风格圆钮）
 
-    // v2.33.5 多点拾取去掉顶部「取消」按钮：✓ 空点列时视为取消退出
-    if (!s.pickMultiMode) {
-        TextView cancel = new TextView(s);
-        cancel.setText("取消");
-        cancel.setTextColor(0xFF3DDC84);
-        cancel.setTextSize(13);
-        GradientDrawable cancelBg = new GradientDrawable();
-        cancelBg.setColor(0x99222A2E);
-        cancelBg.setCornerRadius(s.dp(14));
-        cancel.setBackground(cancelBg);
-        cancel.setPadding(s.dp(14), s.dp(7), s.dp(14), s.dp(7));
-        FrameLayout.LayoutParams cancelLp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
-        cancelLp.gravity = Gravity.TOP | Gravity.END;
-        cancelLp.rightMargin = s.dp(12);
-        cancel.setOnClickListener(v -> s.cancelPick());
-        tipBar.addView(cancel, cancelLp);
-    }
-
-    root.addView(tipBar, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT));
 
     s.pickMarkLayer = new FrameLayout(s);
     root.addView(s.pickMarkLayer, new FrameLayout.LayoutParams(
@@ -117,6 +90,23 @@ void startCoordinatePick(Action.ActionType type) {
             Gravity.BOTTOM);
     cbLp.setMargins(0, 0, 0, s.dp(28));
     root.addView(s.pickConfirmBar, cbLp);
+    // v2.37.47：非多点模式底部左侧常驻「取消」圆钮（原顶部取消移入底部，与 ←/✓ 同风格）
+    if (!s.pickMultiMode) {
+        TextView pickCancel = new TextView(s);
+        pickCancel.setText("✕");
+        pickCancel.setTextColor(0xFFFFFFFF);
+        pickCancel.setTextSize(20);
+        pickCancel.setGravity(Gravity.CENTER);
+        GradientDrawable pickCancelBg = new GradientDrawable();
+        pickCancelBg.setShape(GradientDrawable.OVAL);
+        pickCancelBg.setColor(0xFFE53935);
+        pickCancel.setBackground(pickCancelBg);
+        pickCancel.setOnClickListener(v -> s.cancelPick());
+        FrameLayout.LayoutParams cancelLp = new FrameLayout.LayoutParams(
+                s.dp(52), s.dp(52), Gravity.BOTTOM | Gravity.START);
+        cancelLp.setMargins(s.dp(28), 0, 0, s.dp(28));
+        root.addView(pickCancel, cancelLp);
+    }
     TextView redo = new TextView(s);
     redo.setText("←");
     redo.setTextColor(0xFFFFFFFF);
