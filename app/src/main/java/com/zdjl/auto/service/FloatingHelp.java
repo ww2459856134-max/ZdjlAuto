@@ -22,6 +22,43 @@ final class FloatingHelp {
         this.s = s;
     }
 
+    /** v2.37.50 按当前配置节点类型路由到对应帮助弹窗（顶栏图标按钮共用）。 */
+    void openHelpForCurrent() {
+        Action a = s.configAction;
+        if (a == null) return;
+        switch (a.getType()) {
+            case SHELL_CLICK: showShellClickHelp(); break;
+            case MULTI_CLICK: showMultiClickHelp(); break;
+            case SET_VAR: case LIST_OP: case DICT_OP: case CALC:
+            case VAR_SNAPSHOT: case WAIT_COND: showVarHelp(); break;
+            case CLICK: case LONG_CLICK: case SWIPE:
+                showClickHelp(); break;
+            default: showNodeHelp(a.getType()); break;
+        }
+    }
+
+    /** v2.37.50 节点配置面板右上角的「?」圆形图标按钮。 */
+    TextView makeHelpIconBtn() {
+        TextView btn = new TextView(s);
+        btn.setText("?");
+        btn.setTextColor(0xFF3D6BFB);
+        btn.setTextSize(14);
+        btn.setTypeface(null, android.graphics.Typeface.BOLD);
+        btn.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable bg =
+                new android.graphics.drawable.GradientDrawable();
+        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        bg.setColor(0x143D6BFB);
+        btn.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                s.dp(28), s.dp(28));
+        btn.setLayoutParams(lp);
+        btn.setClickable(true);
+        btn.setContentDescription("使用说明");
+        btn.setOnClickListener(v -> openHelpForCurrent());
+        return btn;
+    }
+
     /** v2.35.1 使用说明按钮：按当前配置节点类型路由到对应帮助弹窗。 */
     TextView makeHelpBtnRow() {
         TextView btn = new TextView(s);
@@ -38,19 +75,7 @@ final class FloatingHelp {
         lp.topMargin = s.dp(8);
         btn.setLayoutParams(lp);
         btn.setTag("help");
-        Action a = s.configAction;
-        btn.setOnClickListener(v -> {
-            if (a == null) return;
-            switch (a.getType()) {
-                case SHELL_CLICK: showShellClickHelp(); break;
-                case MULTI_CLICK: showMultiClickHelp(); break;
-                case SET_VAR: case LIST_OP: case DICT_OP: case CALC:
-                case VAR_SNAPSHOT: case WAIT_COND: showVarHelp(); break;
-                case CLICK: case LONG_CLICK: case SWIPE:
-                    showClickHelp(); break;
-                default: showNodeHelp(a.getType()); break;
-            }
-        });
+        btn.setOnClickListener(v -> openHelpForCurrent());
         return btn;
     }
 

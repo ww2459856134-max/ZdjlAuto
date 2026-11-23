@@ -854,6 +854,8 @@ public class FloatingService extends Service {
 
     // v2.35.94 架构#1：帮助对话框簇迁至 FloatingHelp，以下为一行委托
     TextView makeHelpBtnRow() { return help.makeHelpBtnRow(); }
+    TextView makeHelpIconBtn() { return help.makeHelpIconBtn(); } // v2.37.50 顶栏「?」图标按钮
+    void openHelpForCurrent() { help.openHelpForCurrent(); } // v2.37.50 帮助路由
     void showHelpDialog(String title, String text) { help.showHelpDialog(title, text); }
     void showShellClickHelp() { help.showShellClickHelp(); }
     void showMultiClickHelp() { help.showMultiClickHelp(); }

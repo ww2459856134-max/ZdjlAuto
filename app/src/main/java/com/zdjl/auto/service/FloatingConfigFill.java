@@ -517,7 +517,6 @@ class FloatingConfigFill {
             s.cfgParamBox.addView(mcPvRow);
             s.cfgParamBox.addView(s.makeHintTextDark(
                     "每行=一根手指。「按」=原地点击，「滑」=按住滑到终点。错峰=每指随机延迟 0~50ms 按下；分组=手指分批依次按下，组内同时。"));
-            s.cfgParamBox.addView(s.makeHelpBtnRow());
     }
 
     private void fillClickSwipe(Action a) {
@@ -823,22 +822,7 @@ class FloatingConfigFill {
                 s.cfgDy = s.makeNumEdit(a.getNodeActDelayMax());
                 offRow.addView(s.wrapWeight(s.cfgDy));
                 s.cfgParamBox.addView(offRow);
-                // v2.33.9 使用说明按钮（样式同输入节点 v2.29.9）：弹窗说明
-                TextView clickHelpBtn = new TextView(s);
-                clickHelpBtn.setText("使用说明");
-                clickHelpBtn.setTextColor(0xFF3D6BFB);
-                clickHelpBtn.setTextSize(12);
-                clickHelpBtn.setTypeface(null, android.graphics.Typeface.BOLD);
-                clickHelpBtn.setGravity(Gravity.CENTER);
-                clickHelpBtn.setHeight(s.dp(30));
-                clickHelpBtn.setBackground(s.boxBg());
-                LinearLayout.LayoutParams chLp = new LinearLayout.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                        s.dp(30));
-                chLp.topMargin = s.dp(8);
-                clickHelpBtn.setLayoutParams(chLp);
-                clickHelpBtn.setOnClickListener(v -> { if (a.getType() == Action.ActionType.SHELL_CLICK) s.showShellClickHelp(); else s.showClickHelp(); });
-                s.cfgParamBox.addView(clickHelpBtn);
+                // v2.37.50：使用说明已移至标题右上角「?」图标按钮
             }
             if (a.getType() == Action.ActionType.LONG_CLICK) {
                 // v2.32.2 长按时长支持 {{变量}}（text 存表达式，优先于 duration）
@@ -1338,7 +1322,6 @@ class FloatingConfigFill {
                 s.cfgParamBox.addView(s.makeHintText(
                         "执行时把变量值写入文件（覆盖）；相对路径存于应用专属目录 Android/data/com.zdjl.auto/files/。"));
             }
-            s.cfgParamBox.addView(s.makeHelpBtnRow());
     }
 
     private void fillFindNode(Action a) {
@@ -2535,7 +2518,6 @@ class FloatingConfigFill {
                             + "超时未出现也继续（不打断脚本，可用条件跳转判断）。"
                             + "比固定等待更快也更稳定——等待图片比「等待+图片识别」"
                             + "组合省一个节点。"));
-            s.cfgParamBox.addView(s.makeHelpBtnRow());
     }
 
     private void fillFileExcel(Action a) {
@@ -3467,7 +3449,6 @@ class FloatingConfigFill {
             s.cfgParamBox.addView(s.makeHintText(
                     "导出=全部变量写 JSON；从文件恢复=逐个写回；导出部分=只写名单内变量；"
                     + "剪贴板导入恢复=读取剪贴板 JSON 写回；定时快照=运行期间每隔 N 秒自动导出，脚本停止自动结束。"));
-            s.cfgParamBox.addView(s.makeHelpBtnRow());
     }
 
     private void fillShellCmd(Action a) {
@@ -3682,7 +3663,6 @@ class FloatingConfigFill {
                             + "· 字典增强v2.35.6：长度/是否为空/包含键/包含值/"
                             + "拼接（键处填另一字典变量名）/清空字典（原地）\n"
                             + "全部支持 {{变量}} 插值。"));
-            s.cfgParamBox.addView(s.makeHelpBtnRow());
     }
 
     private void fillMultiTouch(Action a) {

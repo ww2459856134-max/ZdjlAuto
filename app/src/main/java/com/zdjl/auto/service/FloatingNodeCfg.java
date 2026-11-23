@@ -1405,7 +1405,18 @@ void buildNodeConfigDialog() {
     title.setTextSize(15);
     title.setGravity(Gravity.CENTER);
     title.setPadding(0, 0, 0, s.dp(10));
-    card.addView(title);
+    // v2.37.50：「使用说明」从参数区行按钮改为标题右上角「?」圆形图标按钮
+    android.widget.FrameLayout titleBar = new android.widget.FrameLayout(s);
+    FrameLayout.LayoutParams titleLp = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT);
+    titleLp.rightMargin = s.dp(36); // 给右上角图标让位，标题视觉仍居中
+    titleBar.addView(title, titleLp);
+    FrameLayout.LayoutParams helpLp = new FrameLayout.LayoutParams(
+            s.dp(28), s.dp(28), Gravity.TOP | Gravity.END);
+    helpLp.topMargin = s.dp(-2);
+    titleBar.addView(s.makeHelpIconBtn(), helpLp);
+    card.addView(titleBar);
 
     // v2.22.6：「执行条件」行已移除，入口并入「监听动作」窗口（功能类似合并）
 
@@ -1520,17 +1531,7 @@ void buildNodeConfigDialog() {
     ok.setLayoutParams(okLp);
     ok.setOnClickListener(v -> confirmNodeConfig());
     btnRow.addView(ok);
-    // v2.35.11 所有节点都有使用说明；面板已自带（tag=help）的跳过
-    boolean hasHelp = false;
-    for (int i = 0; i < s.cfgParamBox.getChildCount(); i++) {
-        if ("help".equals(s.cfgParamBox.getChildAt(i).getTag())) {
-            hasHelp = true;
-            break;
-        }
-    }
-    if (!hasHelp) {
-        s.cfgParamBox.addView(s.makeHelpBtnRow());
-    }
+    // v2.37.50：使用说明已移至标题右上角「?」图标按钮，参数区不再加行按钮
 
     card.addView(btnRow);
     s.addCardToOverlay(root, card, null, 0);
