@@ -470,7 +470,7 @@ public class FloatingService extends Service {
     EditText cfgMultiPick;
     /** 「多目标处理」选项文案，下标即策略值。 */
     static final String[] MULTI_MODES =
-            {"点第一个（默认）", "点最后一个", "点第 N 个", "全部点击", "自选多个"};
+            {"第一个（默认）", "最后一个", "第 N 个", "全部命中", "自选多个"};
     /** 预处理滤镜暂存（v2.8.0）。 */
     Integer dlgFilterDenoise;
     Integer dlgFilterContrast;

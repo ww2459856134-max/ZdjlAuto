@@ -2391,7 +2391,7 @@ class FloatingConfigFill {
 
             s.cfgParamBox.addView(s.makeHintText(
                     "执行时每 300ms 截屏一次，在区域内找与目标颜色相近的像素点"
-                            + "（三通道差值都不超过容差即命中）；「全部点击」按从上到下"
+                            + "（三通道差值都不超过容差即命中）；「全部命中」按从上到下"
                             + "顺序最多点 50 处。取色请选目标主体的大面积纯色（避开边缘"
                             + "过渡像素），容差建议 20~50；容差越小要求颜色越精确，"
                             + "拾取色在下一帧可能因画面噪声找不到。「测试识别」立即按"
@@ -3953,8 +3953,8 @@ class FloatingConfigFill {
             int on = a.getNodeIndex() > 0 ? a.getNodeIndex() : 1;
             LinearLayout fMultiRow = s.makeConfigRow("多目标处理");
             TextView fMultiBtn = new TextView(s);
-            String[] oMultiNames = {"点第一个（默认）", "点最后一个",
-                    "点第 N 个", "全部依次点击"};
+            String[] oMultiNames = {"第一个（默认）", "最后一个",
+                    "第 N 个", "全部依次执行"};
             fMultiBtn.setText(oMultiNames[om] + (om == 2 ? "（第 " + on + " 个）" : ""));
             fMultiBtn.setTextColor(0xDE000000);
             fMultiBtn.setTextSize(12);
