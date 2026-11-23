@@ -2045,25 +2045,8 @@ class FloatingConfigFill {
                 gTrig.addView(pickRow);
             }
 
-            // 场景门控（长段说明收进 ⓘ）
-            LinearLayout gpRow = s.makeConfigRow("限定界面(包名关键字)");
-            s.cfgGatePkg = s.makeTextEdit(s.dlgGatePkg != null ? s.dlgGatePkg : "");
-            s.cfgGatePkg.setHint("如 tencent.mobileqq（空=不限）");
-            gpRow.addView(s.wrapWeight(s.cfgGatePkg));
-            TextView gpPick = new TextView(s);
-            gpPick.setText("选取");
-            gpPick.setTextColor(0xFF3D6BFB);
-            gpPick.setTextSize(12);
-            gpPick.setGravity(Gravity.CENTER);
-            gpPick.setBackground(s.boxBg());
-            gpPick.setPadding(s.dp(14), s.dp(7), s.dp(14), s.dp(7));
-            gpPick.setOnClickListener(v -> s.showAppPickerDialog(1));
-            gpRow.addView(gpPick);
-            gpRow.addView(s.makeHelpBtn(
-                    "限定界面：运行时前台应用包名含此关键字才开始匹配，"
-                            + "否则等待切屏——防止其它应用弹窗里的同款图标被误命中。\n\n"
-                            + "点「选取」可直接从已安装应用中选，自动填入包名。"));
-            gTrig.addView(gpRow);
+            // v2.37.53：图片识别面板取消「限定界面」行（已设置的门控值仍在
+            // dlgGatePkg 中无损保留并随确认写回，只是不再显示/编辑）
 
             // 匹配成功后执行
             int na = s.dlgNodeAction != null ? s.dlgNodeAction : 0;
