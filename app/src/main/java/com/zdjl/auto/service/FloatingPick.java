@@ -857,36 +857,13 @@ void startNodePick() {
     FrameLayout root = new FrameLayout(s);
     root.setBackgroundColor(0x26000000);
 
-    LinearLayout tipBar = new LinearLayout(s);
-    tipBar.setOrientation(LinearLayout.HORIZONTAL);
-    tipBar.setGravity(Gravity.CENTER_VERTICAL);
-    tipBar.setPadding(s.dp(16), s.dp(10), s.dp(8), s.dp(10));
-    GradientDrawable tipBg = new GradientDrawable();
-    tipBg.setColor(0xE6222A2E);
-    tipBg.setCornerRadii(new float[]{0, 0, 0, 0, s.dp(12), s.dp(12), s.dp(12), s.dp(12)});
-    tipBar.setBackground(tipBg);
-
-    TextView tip = new TextView(s);
-    tip.setText("点击红框标出的控件");
-    tip.setTextColor(0xFFFFFFFF);
-    tip.setTextSize(13);
-    LinearLayout.LayoutParams tipLp = new LinearLayout.LayoutParams(
-            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-    tip.setLayoutParams(tipLp);
-    tipBar.addView(tip);
-    // v2.24.13：「忽略」按钮已移入确认菜单（只忽略选中的控件框）
-    // v2.24.11：顶部「取消」已移入确认菜单（「退出拾取」），顶栏只留提示文字
-    // 提示条要避开状态栏：窗口已强制全屏（含状态栏），顶部内容需下移
-    tipBar.setPadding(s.dp(16), s.getStatusBarHeight() + s.dp(10), s.dp(8), s.dp(10));
+    // v2.37.44：取消节点拾取顶部提示条（「点击红框标出的控件」）
     LinearLayout topBox = new LinearLayout(s);
     topBox.setOrientation(LinearLayout.VERTICAL);
-    topBox.addView(tipBar, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT));
     s.nodePickDiag = new TextView(s);
     s.nodePickDiag.setTextColor(0xFF9ADBB2);
     s.nodePickDiag.setTextSize(10);
-    s.nodePickDiag.setPadding(s.dp(16), s.dp(2), s.dp(16), s.dp(10));
+    s.nodePickDiag.setPadding(s.dp(16), s.getStatusBarHeight() + s.dp(10), s.dp(16), s.dp(10));
     s.nodePickDiag.setText("诊断 初始化…");
     topBox.addView(s.nodePickDiag, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
