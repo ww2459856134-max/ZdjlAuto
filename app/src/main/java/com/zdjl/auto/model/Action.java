@@ -1036,6 +1036,7 @@ public class Action {
         o.put("tplExtra", tplExtra == null ? "" : tplExtra);
         o.put("imgWaitGone", imgWaitGone);
         o.put("imgRandOffset", imgRandOffset);
+        o.put("imgQuiet", imgQuiet);
         o.put("imgMatchMode", imgMatchMode);
         o.put("imgGatePkg", imgGatePkg == null ? "" : imgGatePkg);
         o.put("imgTplScales", imgTplScales);
@@ -1148,6 +1149,7 @@ public class Action {
         a.tplExtra = tplExtra.isEmpty() ? null : tplExtra;
         a.imgWaitGone = o.optBoolean("imgWaitGone", false);
         a.imgRandOffset = o.optBoolean("imgRandOffset", false);
+        a.imgQuiet = o.optBoolean("imgQuiet", false);
         a.imgMatchMode = o.optInt("imgMatchMode", 0);
         String imgGatePkg = o.optString("imgGatePkg", "");
         a.imgGatePkg = imgGatePkg.isEmpty() ? null : imgGatePkg;
@@ -1249,6 +1251,7 @@ public class Action {
         a.tplExtra = tplExtra;
         a.imgWaitGone = imgWaitGone;
         a.imgRandOffset = imgRandOffset;
+        a.imgQuiet = imgQuiet;
         a.imgMatchMode = imgMatchMode;
         a.imgGatePkg = imgGatePkg;
         a.imgTplScales = imgTplScales;
