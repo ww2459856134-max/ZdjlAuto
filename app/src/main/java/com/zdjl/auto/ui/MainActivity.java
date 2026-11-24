@@ -15,6 +15,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.widget.NestedScrollView;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -37,6 +38,9 @@ public class MainActivity extends AppCompatActivity {
     public static final int TAB_MINE = 3;
 
     private PillBottomNav navView;
+
+    /** v2.37.70 底栏底部悬空基准（随样式变化：经典 0，液态玻璃/悬浮导航 12dp），applyNavStyle 更新。 */
+    private int navBaseBottomMargin = 0;
 
     private final Fragment[] fragments = new Fragment[4];
     private int currentTab = -1;
@@ -77,8 +81,8 @@ public class MainActivity extends AppCompatActivity {
             navView.getMenu().findItem(R.id.nav_market)
                     .setIcon(R.drawable.ic_pill_grid);
         }
-        // v2.37.67 自绘胶囊导航：菜单增删/改名后重建条目（其它皮肤原样重建）
-        navView.rebuildItems();
+        // v2.37.67 自绘胶囊导航：v2.37.70 起按设置的底栏样式应用（含重建条目）
+        applyNavStyle();
         navView.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_scripts) {
@@ -193,9 +197,52 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
+     * v2.37.70 按设置的底栏样式（经典毛玻璃/液态玻璃/Miuix 悬浮导航）应用外观：
+     * 尺寸、边距、背景、选中色、是否带文字全部在这里切换，切换样式后重建条目。
+     */
+    private void applyNavStyle() {
+        if (navView == null) {
+            return;
+        }
+        int d = Math.round(getResources().getDisplayMetrics().density);
+        int style = BottomNavStyle.get(this);
+        ConstraintLayout.LayoutParams lp =
+                (ConstraintLayout.LayoutParams) navView.getLayoutParams();
+        if (style == BottomNavStyle.CLASSIC) {
+            navView.setMode(BottomNavStyle.CLASSIC);
+            navView.setBackgroundResource(R.drawable.bg_glass_nav);
+            lp.width = 0;
+            lp.height = 80 * d;
+            lp.leftMargin = 0;
+            lp.rightMargin = 0;
+            navBaseBottomMargin = 0;
+        } else if (style == BottomNavStyle.LIQUID) {
+            navView.setMode(BottomNavStyle.LIQUID);
+            navView.setBackgroundResource(R.drawable.bg_glass_nav_pill);
+            lp.width = 0;
+            lp.height = 64 * d;
+            lp.leftMargin = 24 * d;
+            lp.rightMargin = 24 * d;
+            navBaseBottomMargin = 12 * d;
+        } else {
+            navView.setMode(BottomNavStyle.MIUIX);
+            navView.setBackgroundResource(R.drawable.bg_glass_nav_pill);
+            lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            lp.height = 52 * d;
+            lp.leftMargin = 0;
+            lp.rightMargin = 0;
+            navBaseBottomMargin = 12 * d;
+        }
+        navView.setLayoutParams(lp);
+        navView.rebuildItems();
+        ViewCompat.requestApplyInsets(navView);
+        applyNavClearance();
+    }
+
+    /**
      * v2.37.69 胶囊底栏悬浮在内容之上后，给当前页的滚动列表垫底部让位空间：
-     * clipToPadding=false + paddingBottom = 原 padding + 胶囊52dp + 悬空12dp + 手势条高度。
-     * 这样列表最后一项能完整滚出胶囊区域，其余内容则从半透明胶囊底下穿过。
+     * clipToPadding=false + paddingBottom = 原 padding + 让位高度 + 手势条高度。
+     * 让位高度随底栏样式变化（见 {@link BottomNavStyle#clearanceDp}）。
      */
     private void applyNavClearance() {
         getSupportFragmentManager().executePendingTransactions();
@@ -220,8 +267,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void applyClearanceTo(final View v) {
         final int density = Math.round(getResources().getDisplayMetrics().density);
-        // 胶囊 52dp + 底部悬空 12dp
-        final int clearance = 64 * density;
+        final int clearance = BottomNavStyle.clearanceDp(BottomNavStyle.get(this)) * density;
         final int basePad = v.getPaddingBottom();
         ((ViewGroup) v).setClipToPadding(false);
         ViewCompat.setOnApplyWindowInsetsListener(v, (vv, insets) -> {
@@ -277,20 +323,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * v2.37.7 内边距处理（v2.37.66 改悬浮胶囊后调整）：
-     * 底部——导航栏改为 XGesture 式悬浮胶囊，不再贴底；
-     * 在 XML 里 12dp 悬空间距的基础上叠加手势条高度到底部 margin；
+     * v2.37.7 内边距处理（v2.37.70 改为按底栏样式悬空）：
+     * 底部——导航栏底部 margin = 样式悬空基准 + 手势条高度；
      * 顶部——把状态栏高度垫给根布局，避免工具栏被状态栏压住。
      */
     private void applyBottomInset() {
         final PillBottomNav nav = findViewById(R.id.bottom_nav);
         if (nav != null) {
-            final int baseBottomMargin =
-                    ((ViewGroup.MarginLayoutParams) nav.getLayoutParams()).bottomMargin;
             ViewCompat.setOnApplyWindowInsetsListener(nav, (v, insets) -> {
                 int navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-                lp.bottomMargin = baseBottomMargin + navBar;
+                lp.bottomMargin = navBaseBottomMargin + navBar;
                 v.setLayoutParams(lp);
                 return insets;
             });

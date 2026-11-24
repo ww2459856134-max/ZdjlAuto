@@ -251,6 +251,19 @@
             app:tintIcon="false"
             app:valueId="@+id/bg_image_value" />
 
+        <!-- v2.37.70 底栏样式三档：经典毛玻璃 / 液态玻璃 / Miuix 悬浮导航 -->
+        <com.zdjl.auto.ui.setting.SettingWidgetNormal
+            android:id="@+id/row_nav_style"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="middle"
+            app:swDescription="经典毛玻璃 / 液态玻璃 / Miuix 悬浮导航"
+            app:swIcon="@drawable/icon_settings"
+            app:swTitle="底栏样式"
+            app:valueId="@+id/nav_style_value" />
+
         <com.zdjl.auto.ui.setting.SettingWidgetNormal
             android:id="@+id/row_glass_tuning"
             android:layout_width="match_parent"

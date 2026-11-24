@@ -106,6 +106,7 @@ public class MineFragment extends Fragment {
 
         view.findViewById(R.id.row_help).setOnClickListener(v -> showHelp());
         setupSkinRow(view);
+        setupNavStyleRow(view);
         setupBackgroundRow(view);
         setupGlassTuningRow(view);
         setupCrashRow(view);
@@ -539,6 +540,39 @@ public class MineFragment extends Fragment {
                 })
                 .setNegativeButton("取消", null)
                 .show();
+    }
+
+    /**
+     * v2.37.70 底栏样式三档（对齐 XGesture 交互与外观设置）：
+     * 经典毛玻璃 / 液态玻璃 / Miuix 悬浮导航。切换后 Activity 重建生效。
+     */
+    private void setupNavStyleRow(View view) {
+        TextView value = view.findViewById(R.id.nav_style_value);
+        if (value != null) {
+            value.setText(BottomNavStyle.NAMES[BottomNavStyle.get(requireContext())]);
+        }
+        view.findViewById(R.id.row_nav_style).setOnClickListener(v -> {
+            int cur = BottomNavStyle.get(requireContext());
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("底栏样式")
+                    .setSingleChoiceItems(BottomNavStyle.NAMES, cur, (d, which) -> {
+                        d.dismiss();
+                        if (which == cur || !isAdded()) {
+                            return;
+                        }
+                        BottomNavStyle.set(requireContext(), which);
+                        if (value != null) {
+                            value.setText(BottomNavStyle.NAMES[which]);
+                        }
+                        Toast.makeText(requireContext(), "底栏样式：" + BottomNavStyle.NAMES[which],
+                                Toast.LENGTH_SHORT).show();
+                        if (getActivity() != null) {
+                            getActivity().recreate();
+                        }
+                    })
+                    .setNegativeButton("取消", null)
+                    .show();
+        });
     }
     /** 悬浮球任务管理器开关。 */
     private void setupFloatingSwitch(View view) {

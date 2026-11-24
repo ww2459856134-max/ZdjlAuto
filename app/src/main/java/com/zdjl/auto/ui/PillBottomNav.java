@@ -8,9 +8,11 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
+import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +48,9 @@ public class PillBottomNav extends LinearLayout {
     private int selectedId = 0;
     private int colorActive;
     private int colorInactive;
+    // v2.37.70 三档样式：0 经典毛玻璃（带文字+蓝色高亮） 1 液态玻璃（带文字+深色） 2 Miuix 悬浮导航（纯图标）
+    private int mode = 2;
+    private boolean showLabels = false;
 
     public PillBottomNav(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -74,6 +79,21 @@ public class PillBottomNav extends LinearLayout {
         }
     }
 
+    /** 三档样式（见 {@link BottomNavStyle}），切换后需 rebuildItems() 重建条目。 */
+    public void setMode(int m) {
+        mode = m;
+        if (m == BottomNavStyle.CLASSIC) {
+            showLabels = true;
+            colorActive = 0xFF1B4FC4; // 经典毛玻璃：蓝色高亮，还原旧版观感
+        } else if (m == BottomNavStyle.LIQUID) {
+            showLabels = true;
+            colorActive = 0xFF1B1B1F;
+        } else {
+            showLabels = false;
+            colorActive = 0xFF1B1B1F;
+        }
+    }
+
     /** 供皮肤切换后（菜单项被增删/改名/换图标）重建条目。 */
     public void rebuildItems() {
         removeAllViews();
@@ -97,8 +117,43 @@ public class PillBottomNav extends LinearLayout {
         Context ctx = getContext();
         LinearLayout it = new LinearLayout(ctx);
         it.setGravity(Gravity.CENTER);
-        LayoutParams lp = new LayoutParams(dp(54), LayoutParams.MATCH_PARENT);
-        it.setLayoutParams(lp);
+        if (showLabels) {
+            // 通栏样式：各项等分宽度，图标 + 文字两行
+            LayoutParams lp = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
+            it.setLayoutParams(lp);
+
+            ImageView icon = new ImageView(ctx);
+            LayoutParams ilp = new LayoutParams(dp(24), dp(24));
+            icon.setLayoutParams(ilp);
+            Drawable d = item.getIcon();
+            if (d != null) {
+                icon.setImageDrawable(d.mutate());
+            }
+            it.addView(icon);
+
+            TextView label = new TextView(ctx);
+            label.setText(item.getTitle());
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            label.setMaxLines(1);
+            LayoutParams tlp = new LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tlp.topMargin = dp(2);
+            label.setLayoutParams(tlp);
+            it.addView(label);
+        } else {
+            // 悬浮导航：纯图标，固定 54dp 宽居中
+            LayoutParams lp = new LayoutParams(dp(54), LayoutParams.MATCH_PARENT);
+            it.setLayoutParams(lp);
+
+            ImageView icon = new ImageView(ctx);
+            LayoutParams ilp = new LayoutParams(dp(24), dp(24));
+            icon.setLayoutParams(ilp);
+            Drawable d = item.getIcon();
+            if (d != null) {
+                icon.setImageDrawable(d.mutate());
+            }
+            it.addView(icon);
+        }
         // 按压反馈：无边界 ripple
         TypedValue tv = new TypedValue();
         ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true);
@@ -106,15 +161,6 @@ public class PillBottomNav extends LinearLayout {
             it.setBackgroundResource(tv.resourceId);
         }
         it.setTag(item.getItemId());
-
-        ImageView icon = new ImageView(ctx);
-        LayoutParams ilp = new LayoutParams(dp(24), dp(24));
-        icon.setLayoutParams(ilp);
-        Drawable d = item.getIcon();
-        if (d != null) {
-            icon.setImageDrawable(d.mutate());
-        }
-        it.addView(icon);
 
         it.setOnClickListener(v -> select(item.getItemId(), true));
         return it;
