@@ -96,6 +96,8 @@ public class PillBottomNav extends LinearLayout {
         super(context, attrs);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
+        // ViewGroup 默认跳过 onDraw，玻璃 backdrop（模糊+胶囊框）全靠 onDraw 画
+        setWillNotDraw(false);
         setPadding(dp(6), 0, dp(6), 0);
 
         colorActive = 0xFF1B1B1F;
