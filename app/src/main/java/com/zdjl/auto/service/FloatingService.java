@@ -7027,6 +7027,12 @@ public class FloatingService extends Service {
         pw.addView(pwT);
         pw.setPadding(0, 0, 0, dp(3));
         pw.setOnClickListener(v -> showPreWaitEditor(a));
+        // v2.37.63：竖向 LinearLayout 子视图默认宽度 MATCH_PARENT，
+        // 「等待」行会铺满整行导致点旁边文字也弹出延迟编辑器——收紧为包裹内容
+        LinearLayout.LayoutParams pwLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        pw.setLayoutParams(pwLp);
         col.addView(pw);
 
         TextView type = new TextView(this);
