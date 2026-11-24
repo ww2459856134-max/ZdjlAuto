@@ -4746,19 +4746,11 @@ public final class ScriptEngine {
             // S-A2：变量可能含账号/API Key，Keystore AES/GCM 加密落盘
             if (!com.zdjl.auto.util.VarCipher.write(varsFile(), o.toString())) {
                 android.util.Log.w("ZdjlIgnored", "vars 加密写盘失败");
-                // 健壮性加固：写失败要"喊一声"而不是装没事——常见原因是
-                // 存储空间满。5 分钟最多提示一次，避免循环脚本刷屏。
-                long now = System.currentTimeMillis();
-                if (now - lastVarsSaveWarnAt > 5 * 60_000L) {
-                    lastVarsSaveWarnAt = now;
-                    toastLong("变量保存失败：请检查手机存储空间是否已满");
-                }
+                // v2.37.59：按用户要求取消「变量保存失败」toast，仅留日志
             }
         });
     }
 
-    /** 上次"变量保存失败"提示时间（限频用）。 */
-    private volatile long lastVarsSaveWarnAt;
 
     // ------------------------------------------------ 健壮性：心跳自检
 
