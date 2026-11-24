@@ -1,7 +1,6 @@
 package com.zdjl.auto.ui;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -9,25 +8,22 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
-import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * v2.37.67 XGesture 式悬浮胶囊底部导航（照搬其视觉规格）：
+ * v2.37.68 XGesture 式悬浮胶囊底部导航（紧凑版，照搬其悬浮球旁的胶囊样式）：
  *
- * <p>XGesture 用的是 Miuix Compose GlassNavigationBar（悬浮胶囊：图标+文字居中、
- * 选中深色/未选中灰色、无胶囊指示器）。Material 的 BottomNavigationView 自带
- * 80dp 高度和固定内距，套胶囊外壳会显胖，所以这里完全自绘：
+ * <p>对照截图：胶囊窄幅居中悬浮（不撑满屏宽）、内部纯图标无文字、
+ * 图标为细线描边风格（tabler），选中深黑/未选中灰、无指示器。
  *
  * <ul>
- *   <li>胶囊高 56dp，四个 tab 均分宽度，每项图标 24dp + 文字 12sp 竖排居中</li>
- *   <li>选中 #1B1B1F（近黑），未选中 #79747E（灰），无指示器、无蓝色高亮</li>
+ *   <li>胶囊高 52dp，每项固定 54dp 宽、图标 24dp 居中，胶囊整体 wrap_content 居中</li>
+ *   <li>选中 #1B1B1F（近黑），未选中 #79747E（灰），按压有无边界 ripple</li>
  *   <li>菜单数据仍来自 res/menu/bottom_nav_menu.xml，支持运行期
  *       removeItem/setTitle/setIcon 后调用 {@link #rebuildItems()} 重建</li>
  * </ul>
@@ -39,6 +35,11 @@ public class PillBottomNav extends LinearLayout {
         boolean onNavigationItemSelected(MenuItem item);
     }
 
+    /** 延迟持有的 Menu（PopupMenu 内部 MenuBuilder），便于皮肤切换时改菜单。 */
+    private static final class MenuHolder {
+        android.view.Menu menu;
+    }
+
     private final MenuHolder menuHolder;
     private final List<Integer> itemIds = new ArrayList<>();
     private OnItemSelectedListener listener;
@@ -46,15 +47,12 @@ public class PillBottomNav extends LinearLayout {
     private int colorActive;
     private int colorInactive;
 
-    /** 延迟持有的 Menu（PopupMenu 内部 MenuBuilder），便于皮肤切换时改菜单。 */
-    private static final class MenuHolder {
-        android.view.Menu menu;
-    }
-
     public PillBottomNav(Context context, AttributeSet attrs) {
         super(context, attrs);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
+        // 胶囊左右内侧留一点空隙，图标不至于贴圆角边
+        setPadding(dp(6), 0, dp(6), 0);
 
         colorActive = 0xFF1B1B1F;
         colorInactive = 0xFF79747E;
@@ -62,12 +60,8 @@ public class PillBottomNav extends LinearLayout {
         // 读 app:menu 属性（复用 Material 已声明的同名 attr，不重复定义 format）
         int menuRes = 0;
         if (attrs != null) {
-            TypedValue tv = new TypedValue();
-            // 手动解析 app:menu：命名空间下 attr 名为 "menu"
             for (int i = 0; i < attrs.getAttributeCount(); i++) {
-                String name = attrs.getAttributeName(i);
-                if ("menu".equals(name)) {
-                    tv.data = 0;
+                if ("menu".equals(attrs.getAttributeName(i))) {
                     menuRes = attrs.getAttributeResourceValue(i, 0);
                 }
             }
@@ -102,12 +96,9 @@ public class PillBottomNav extends LinearLayout {
     private View buildItemView(final MenuItem item) {
         Context ctx = getContext();
         LinearLayout it = new LinearLayout(ctx);
-        it.setOrientation(VERTICAL);
         it.setGravity(Gravity.CENTER);
-        LayoutParams lp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMargins(0, dp(4), 0, dp(4));
+        LayoutParams lp = new LayoutParams(dp(54), LayoutParams.MATCH_PARENT);
         it.setLayoutParams(lp);
-        it.setPadding(0, dp(2), 0, dp(2));
         // 按压反馈：无边界 ripple
         TypedValue tv = new TypedValue();
         ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true);
@@ -125,16 +116,6 @@ public class PillBottomNav extends LinearLayout {
         }
         it.addView(icon);
 
-        TextView label = new TextView(ctx);
-        label.setText(item.getTitle());
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        label.setMaxLines(1);
-        LayoutParams tlp = new LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlp.topMargin = dp(2);
-        label.setLayoutParams(tlp);
-        it.addView(label);
-
         it.setOnClickListener(v -> select(item.getItemId(), true));
         return it;
     }
@@ -145,12 +126,9 @@ public class PillBottomNav extends LinearLayout {
         for (int i = 0; i < getChildCount(); i++) {
             View v = getChildAt(i);
             boolean sel = v.getTag() instanceof Integer && (Integer) v.getTag() == id;
-            ViewGroup box = (ViewGroup) v;
-            ImageView icon = (ImageView) box.getChildAt(0);
-            TextView label = (TextView) box.getChildAt(1);
+            ImageView icon = (ImageView) ((LinearLayout) v).getChildAt(0);
             int c = sel ? colorActive : colorInactive;
             icon.setColorFilter(c, PorterDuff.Mode.SRC_IN);
-            label.setTextColor(c);
         }
         if (fire && listener != null) {
             MenuItem item = menuHolder.menu != null ? menuHolder.menu.findItem(id) : null;

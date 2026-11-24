@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
             navView.getMenu().findItem(R.id.nav_market).setTitle("工具");
             navView.getMenu().findItem(R.id.nav_mine).setTitle("设置");
             navView.getMenu().findItem(R.id.nav_market)
-                    .setIcon(R.drawable.ic_md3_grid);
+                    .setIcon(R.drawable.ic_pill_grid);
         }
         // v2.37.67 自绘胶囊导航：菜单增删/改名后重建条目（其它皮肤原样重建）
         navView.rebuildItems();

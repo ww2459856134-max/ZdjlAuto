@@ -2,18 +2,18 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_scripts"
-        android:icon="@drawable/ic_md3_agenda"
+        android:icon="@drawable/ic_pill_clipboard"
         android:title="@string/nav_scripts" />
     <item
         android:id="@+id/nav_market"
-        android:icon="@drawable/ic_md3_search"
+        android:icon="@drawable/ic_pill_search"
         android:title="@string/nav_market" />
     <item
         android:id="@+id/nav_forum"
-        android:icon="@drawable/ic_md3_edit"
+        android:icon="@drawable/ic_pill_pencil"
         android:title="@string/nav_templates" />
     <item
         android:id="@+id/nav_mine"
-        android:icon="@drawable/ic_md3_person"
+        android:icon="@drawable/ic_pill_user"
         android:title="@string/nav_mine" />
 </menu>

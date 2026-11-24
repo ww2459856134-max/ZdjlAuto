@@ -59,20 +59,17 @@
             app:layout_constraintEnd_toEndOf="parent" />
 
         <!--
-          v2.37.67 照搬 XGesture 底部栏：悬浮胶囊——左右各留 24dp、
-          底部悬空（代码里再叠加手势条高度），全圆角胶囊背景，
-          图标+文字居中、选中深黑/未选中灰、无指示器。
-          v2.37.67 改为自绘 PillBottomNav（Material BNV 内部 80dp 高太胖，不像）。
+          v2.37.68 照搬 XGesture 悬浮胶囊底栏（紧凑版）：
+          窄幅居中悬浮（wrap_content + 水平居中约束），高 52dp，纯图标无文字，
+          细线描边图标，选中深黑/未选中灰，底部悬空 12dp + 手势条高度。
         -->
         <com.zdjl.auto.ui.PillBottomNav
             android:id="@+id/bottom_nav"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_marginStart="24dp"
-            android:layout_marginEnd="24dp"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
             android:layout_marginBottom="12dp"
             android:background="@drawable/bg_glass_nav_pill"
-            android:elevation="12dp"
+            android:elevation="8dp"
             app:menu="@menu/bottom_nav_menu"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
