@@ -7438,6 +7438,14 @@ public class FloatingService extends Service {
         }
         List<Action> acts = editScript.getActions();
         List<Integer> sel = new ArrayList<>(batchSel);
+        // v2.37.64：过滤越界索引（拖动排序/并发编辑后 batchSel 可能指向已不存在的行）
+        sel.removeIf(i -> i < 0 || i >= acts.size());
+        if (sel.isEmpty()) {
+            toast("勾选的节点已失效，请重新勾选");
+            batchSel.clear();
+            renderEditNodes();
+            return;
+        }
         java.util.Collections.sort(sel);
         switch (key) {
             case "copy": {
@@ -7455,8 +7463,16 @@ public class FloatingService extends Service {
                 break;
             }
             case "del": {
-                for (int i = sel.size() - 1; i >= 0; i--) {
-                    acts.remove(sel.get(i));
+                try {
+                    for (int i = sel.size() - 1; i >= 0; i--) {
+                        acts.remove((int) sel.get(i));
+                    }
+                } catch (Throwable t) {
+                    // G18: 留痕 + 明确报错，不再静默无反应
+                    android.util.Log.w("ZdjlIgnored",
+                            "batch del failed: " + t);
+                    toast("批量删除失败：" + t.getClass().getSimpleName());
+                    return;
                 }
                 persistEditScript("已删除 " + sel.size() + " 个节点");
                 batchMode = false;
