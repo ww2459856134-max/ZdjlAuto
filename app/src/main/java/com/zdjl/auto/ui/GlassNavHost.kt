@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +25,16 @@ object NavBridge {
     /** 点击回调（Java 侧可传入的简单接口）。 */
     interface OnNavItemClick {
         fun invoke(idx: Int)
+    }
+
+    /**
+     * v2.37.75 修复底栏消失：Java 侧只把 ComposeView 设为 VISIBLE，
+     * 但从未 setContent——Compose 内容是空的，整条底栏不渲染。
+     * 在这里统一绑定组合内容。
+     */
+    @JvmStatic
+    fun bind(view: androidx.compose.ui.platform.ComposeView) {
+        view.setContent { MiuixGlassNav() }
     }
 
     internal val selState = mutableIntStateOf(0)

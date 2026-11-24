@@ -248,6 +248,8 @@ public class MainActivity extends AppCompatActivity {
             navBaseBottomMargin = 12 * d;
             pill.setVisibility(View.GONE);
             composeView.setVisibility(View.VISIBLE);
+            // v2.37.75 修复：之前从未 setContent，ComposeView 是空壳，底栏整条消失
+            NavBridge.bind(composeView);
             syncNavBridgeItems(ttNav);
         }
         host.setLayoutParams(lp);
