@@ -6891,33 +6891,47 @@ public class FloatingService extends Service {
     private int dragRowH;
 
     void attachNodeDrag(View handle, View row) {
+        // v2.37.65 照点击助手（ItemTouchHelper）交互重写：
+        // 触摸滑过 8dp 才正式起拖；拖起卡片微放大；相邻行按实际高度实时让位；
+        // 拖到列表可视区上下边缘时父 ScrollView 自动滚动（速度随超出量变化）；
+        // 松手卡片回弹原尺寸并落库重建
+        final float[] downRawY = new float[1];
+        final boolean[] dragging = new boolean[1];
         handle.setOnTouchListener((v, ev) -> {
             switch (ev.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    dragRow = row;
+                    downRawY[0] = ev.getRawY();
                     dragLastRawY = ev.getRawY();
-                    dragRowH = row.getHeight() > 0 ? row.getHeight() : dp(56);
-                    dragOrder.clear();
-                    for (int i = 0; i < editNodesList.getChildCount(); i++) {
-                        View child = editNodesList.getChildAt(i);
-                        // 批量操作条不是节点行，不参与排序（否则索引错位越界）
-                        if ("batch_bar".equals(child.getTag())) {
-                            continue;
-                        }
-                        dragOrder.add(child);
-                    }
+                    dragging[0] = false;
+                    dragRow = null;
                     editNodesList.requestDisallowInterceptTouchEvent(true);
-                    row.setElevation(dp(6));
-                    row.setAlpha(0.9f);
                     return true;
 
                 case MotionEvent.ACTION_MOVE: {
-                    if (dragRow != row) {
-                        return true;
+                    if (!dragging[0]) {
+                        // 起拖阈值：位移超过 8dp 才算拖动，普通点按不进入排序态
+                        if (Math.abs(ev.getRawY() - downRawY[0]) < dp(8)) {
+                            return true;
+                        }
+                        dragging[0] = true;
+                        dragRow = row;
+                        dragRowH = row.getHeight() > 0 ? row.getHeight() : dp(56);
+                        dragOrder.clear();
+                        for (int i = 0; i < editNodesList.getChildCount(); i++) {
+                            View child = editNodesList.getChildAt(i);
+                            // 批量操作条不是节点行，不参与排序（否则索引错位越界）
+                            if ("batch_bar".equals(child.getTag())) {
+                                continue;
+                            }
+                            dragOrder.add(child);
+                        }
+                        row.setElevation(dp(6));
+                        row.animate().scaleX(1.02f).scaleY(1.02f)
+                                .setDuration(100).start();
                     }
                     float dy = ev.getRawY() - dragLastRawY;
                     dragLastRawY = ev.getRawY();
-                    // 钳制不拖出列表上下边界
+                    // 钳制不拖出内容区上下边界（配合自动滚动可达任意位置）
                     if (row.getTop() + dy < 0) {
                         dy = -row.getTop();
                     }
@@ -6926,6 +6940,8 @@ public class FloatingService extends Service {
                     }
                     row.offsetTopAndBottom(Math.round(dy));
 
+                    // 相邻行实时让位：按被拖行实际高度+上下边距位移（行高不一致也对齐）
+                    int shift = dragRowH + dp(10);
                     int pos = dragOrder.indexOf(row);
                     List<Action> acts = editScript.getActions();
                     if (pos > 0) {
@@ -6934,7 +6950,7 @@ public class FloatingService extends Service {
                                 < above.getTop() + above.getHeight() * 0.5f) {
                             java.util.Collections.swap(dragOrder, pos, pos - 1);
                             java.util.Collections.swap(acts, pos, pos - 1);
-                            above.offsetTopAndBottom(dragRowH);
+                            above.offsetTopAndBottom(shift);
                         }
                     }
                     if (pos < dragOrder.size() - 1) {
@@ -6943,7 +6959,31 @@ public class FloatingService extends Service {
                                 > below.getTop() + below.getHeight() * 0.5f) {
                             java.util.Collections.swap(dragOrder, pos, pos + 1);
                             java.util.Collections.swap(acts, pos, pos + 1);
-                            below.offsetTopAndBottom(-dragRowH);
+                            below.offsetTopAndBottom(-shift);
+                        }
+                    }
+
+                    // 边缘自动滚动：拖到可视区边缘时滚动父 ScrollView
+                    android.view.ViewParent p = editNodesList.getParent();
+                    while (p != null
+                            && !(p instanceof android.widget.ScrollView)) {
+                        p = p.getParent();
+                    }
+                    if (p != null) {
+                        android.widget.ScrollView sv =
+                                (android.widget.ScrollView) p;
+                        int[] loc = new int[2];
+                        row.getLocationInWindow(loc);
+                        int[] sloc = new int[2];
+                        sv.getLocationInWindow(sloc);
+                        int top = sloc[1] + dp(56);
+                        int bottom = sloc[1] + sv.getHeight() - dp(56);
+                        if (loc[1] < top) {
+                            sv.scrollBy(0, -Math.min(dp(14),
+                                    top - loc[1]));
+                        } else if (loc[1] + row.getHeight() > bottom) {
+                            sv.scrollBy(0, Math.min(dp(14),
+                                    loc[1] + row.getHeight() - bottom));
                         }
                     }
                     return true;
@@ -6951,13 +6991,15 @@ public class FloatingService extends Service {
 
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL: {
-                    if (dragRow == row) {
+                    if (dragging[0] && dragRow == row) {
                         dragRow = null;
                         row.setElevation(0);
-                        row.setAlpha(1f);
+                        row.setScaleX(1f);
+                        row.setScaleY(1f);
                         persistEditScript("已调整顺序", false);
                         renderEditNodes();
                     }
+                    dragging[0] = false;
                     return true;
                 }
             }
