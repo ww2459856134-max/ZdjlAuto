@@ -38,6 +38,8 @@ public class ScriptAdapter extends RecyclerView.Adapter<ScriptAdapter.VH> {
     private final List<Script> data = new ArrayList<>();
     /** v2.24.91 置顶脚本 id 集合（展示 ⭐ 标）。 */
     private final java.util.Set<Long> pinnedIds = new java.util.HashSet<>();
+    /** v2.37.78 目标样式卡：处于展开态的脚本 id（复用不串态）。 */
+    private final java.util.Set<Long> expandedIds = new java.util.HashSet<>();
     private Listener listener;
     private final SimpleDateFormat dateFormat =
             new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault());
@@ -135,6 +137,12 @@ public class ScriptAdapter extends RecyclerView.Adapter<ScriptAdapter.VH> {
                                 : "已停用「" + s.getName() + "」",
                         android.widget.Toast.LENGTH_SHORT).show();
             });
+            // v2.37.78 目标样式卡：按记忆恢复展开态（复用防串态）
+            boolean expanded = expandedIds.contains(s.getId());
+            if (holder.actions != null) {
+                holder.actions.setVisibility(expanded ? View.VISIBLE : View.GONE);
+            }
+            holder.more.setRotation(expanded ? 90f : 0f);
         }
 
         holder.itemView.setOnClickListener(v -> {
@@ -162,8 +170,21 @@ public class ScriptAdapter extends RecyclerView.Adapter<ScriptAdapter.VH> {
         });
 
         holder.more.setOnClickListener(v -> {
-            if (listener != null) {
-                // v2.36.18「更多」改为唤起长按浮起预览（传入整卡，替代旧弹窗）
+            if (listener == null) {
+                return;
+            }
+            if (ttSkin && holder.actions != null) {
+                // v2.37.78 目标样式卡：箭头切换展开/收起（旋转 90°）
+                boolean expand = holder.actions.getVisibility() != View.VISIBLE;
+                holder.actions.setVisibility(expand ? View.VISIBLE : View.GONE);
+                v.animate().rotation(expand ? 90f : 0f).setDuration(150).start();
+                if (expand) {
+                    expandedIds.add(s.getId());
+                } else {
+                    expandedIds.remove(s.getId());
+                }
+            } else {
+                // 非 TT 皮肤保持旧「更多」行为
                 listener.onMore(s, v);
             }
         });
@@ -188,6 +209,10 @@ public class ScriptAdapter extends RecyclerView.Adapter<ScriptAdapter.VH> {
         final ImageButton edit;
         final com.google.android.material.materialswitch.MaterialSwitch sw;
         final TextView date;
+        /** v2.37.78 目标样式卡：图标方块（仅 TT 布局有）。 */
+        final View iconFrame;
+        /** v2.37.78 目标样式卡：展开操作区（仅 TT 布局有）。 */
+        final View actions;
         /** v2.37.29 反馈动画播完还原 play 图标的回调（复用前可取消）。 */
         final Runnable runRestore;
 
@@ -204,6 +229,8 @@ public class ScriptAdapter extends RecyclerView.Adapter<ScriptAdapter.VH> {
         edit = itemView.findViewById(R.id.script_edit);
         sw = itemView.findViewById(R.id.script_switch);
         date = itemView.findViewById(R.id.script_date);
+        iconFrame = itemView.findViewById(R.id.script_icon_frame);
+        actions = itemView.findViewById(R.id.script_actions);
         runRestore = () -> run.setImageResource(R.drawable.ic_md3_play);
     }
     }

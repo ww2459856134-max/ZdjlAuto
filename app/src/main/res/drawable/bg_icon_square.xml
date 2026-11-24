@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 任务卡左侧图标方块（对齐目标样式：浅灰圆角方块） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#E9E6EF" />
+    <corners android:radius="14dp" />
+</shape>
