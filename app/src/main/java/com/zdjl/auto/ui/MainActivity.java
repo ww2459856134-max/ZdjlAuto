@@ -142,14 +142,45 @@ public class MainActivity extends AppCompatActivity {
         if (fragments[tab] == null) {
             fragments[tab] = createFragment(tab);
         }
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, fragments[tab])
-                .commit();
+        // v2.37.77 快速切换卡顿修复：replace 每次销毁并重建整棵视图树
+        // （inflate + RecyclerView 全量重绑），改为 add + show/hide 复用已建页面
+        androidx.fragment.app.FragmentTransaction tx = getSupportFragmentManager().beginTransaction();
+        java.util.List<Fragment> ours = new java.util.ArrayList<>();
+        for (Fragment f : fragments) {
+            if (f != null) {
+                ours.add(f);
+            }
+        }
+        // 进程重建后 FragmentManager 里可能残留系统恢复的旧实例，先移除
+        for (Fragment f : new java.util.ArrayList<>(getSupportFragmentManager().getFragments())) {
+            if (!ours.contains(f)) {
+                tx.remove(f);
+            }
+        }
+        for (int i = 0; i < fragments.length; i++) {
+            Fragment f = fragments[i];
+            if (f == null) {
+                continue;
+            }
+            if (i == tab) {
+                if (f.isAdded()) {
+                    tx.show(f);
+                } else {
+                    tx.add(R.id.fragment_container, f);
+                }
+            } else if (f.isAdded() && !f.isHidden()) {
+                tx.hide(f);
+            }
+        }
+        tx.commit();
         currentTab = tab;
 
-        // v2.37.69 胶囊悬浮在内容之上（对齐 XGesture：内容从胶囊底下穿过）
-        applyNavClearance();
+        // v2.37.69 胶囊悬浮在内容之上（对齐 XGesture：内容从胶囊底下穿过）。
+        // v2.37.77 让位改 post 异步，不再 executePendingTransactions 同步阻塞主线程
+        View container = findViewById(R.id.fragment_container);
+        if (container != null) {
+            container.post(this::applyNavClearance);
+        }
 
         // v2.37.74 同步 Compose 玻璃导航选中态
         boolean tt = com.zdjl.auto.ui.Skin.current(this)
@@ -353,7 +384,8 @@ public class MainActivity extends AppCompatActivity {
      * 让位高度随底栏样式变化（见 {@link BottomNavStyle#clearanceDp}）。
      */
     private void applyNavClearance() {
-        getSupportFragmentManager().executePendingTransactions();
+        // v2.37.77：去掉 executePendingTransactions（切换卡顿来源之一）；
+        // 调用方已用 container.post 保证事务完成后执行
         View root = findViewById(R.id.fragment_container);
         if (root instanceof ViewGroup) {
             applyClearanceRecursive((ViewGroup) root);
@@ -374,10 +406,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void applyClearanceTo(final View v) {
+        // v2.37.77 防重复叠加：以前每次切 tab 都会重设 insets 监听，
+        // basePad 取的是已含上次让位的 padding，越切越大。
+        // tag 存已应用的让位 dp；样式切换让位变化时允许重设
         final int density = Math.round(getResources().getDisplayMetrics().density);
-        final int clearance = BottomNavStyle.clearanceDp(BottomNavStyle.get(this)) * density;
+        final int clearanceDp = BottomNavStyle.clearanceDp(BottomNavStyle.get(this));
+        if (Integer.valueOf(clearanceDp).equals(v.getTag(R.id.fragment_container))) {
+            ViewCompat.requestApplyInsets(v);
+            return;
+        }
+        final int clearance = clearanceDp * density;
         final int basePad = v.getPaddingBottom();
         ((ViewGroup) v).setClipToPadding(false);
+        v.setTag(R.id.fragment_container, clearanceDp);
         ViewCompat.setOnApplyWindowInsetsListener(v, (vv, insets) -> {
             int navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
             vv.setPadding(vv.getPaddingLeft(), vv.getPaddingTop(),
