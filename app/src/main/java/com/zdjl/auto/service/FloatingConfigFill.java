@@ -2012,8 +2012,14 @@ class FloatingConfigFill {
                 roBtn.setText(s.dlgRandOffset ? "开" : "关");
             });
             trRow.addView(roBtn);
-            // v2.37.56 诊断显示开关（关=静默执行，不再弹帧检查窗/诊断条/toast）
-            trRow.addView(s.makeInlineLabel("诊断显示", 12));
+            gTrig.addView(trRow);
+
+            // v2.37.57 诊断显示开关独占一行（与等待消失/随机偏移同排会挤出屏幕）
+            LinearLayout diagRow = new LinearLayout(s);
+            diagRow.setOrientation(LinearLayout.HORIZONTAL);
+            diagRow.setGravity(Gravity.CENTER_VERTICAL);
+            diagRow.setPadding(0, s.dp(4), 0, s.dp(8));
+            diagRow.addView(s.makeInlineLabel("诊断显示", 0));
             TextView diagBtn = s.makeToggleBtn(s.dlgShowDiag, "开", "关");
             LinearLayout.LayoutParams dgLp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -2024,8 +2030,17 @@ class FloatingConfigFill {
                 s.dlgShowDiag = !s.dlgShowDiag;
                 diagBtn.setText(s.dlgShowDiag ? "开" : "关");
             });
-            trRow.addView(diagBtn);
-            gTrig.addView(trRow);
+            diagRow.addView(diagBtn);
+            TextView diagHint = new TextView(s);
+            diagHint.setText("关=执行时不弹命中提示/红框/准星");
+            diagHint.setTextColor(0x8A000000);
+            diagHint.setTextSize(10);
+            LinearLayout.LayoutParams dhLp = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            dhLp.leftMargin = s.dp(10);
+            diagHint.setLayoutParams(dhLp);
+            diagRow.addView(diagHint);
+            gTrig.addView(diagRow);
 
             // 多目标处理：识别到多个相同图片时怎么处理
             int mm = s.dlgMultiMode != null ? s.dlgMultiMode : 0;
