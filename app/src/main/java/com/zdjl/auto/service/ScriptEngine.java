@@ -4155,7 +4155,7 @@ public final class ScriptEngine {
                     return;
                 }
                 String res = applyNodeAction(action, ct, service);
-                toast("控件识别「" + brief(value) + "」" + res + "（缓存）");
+                // v2.37.60：取消命中提示 toast（用户要求）
                 if (nodeJumpTo != null) {
                     int t = nodeJumpTo;
                     nodeJumpTo = null;
@@ -4275,7 +4275,7 @@ public final class ScriptEngine {
                     return;
                 }
                 String res = applyNodeAction(action, target, service);
-                toast("控件识别「" + brief(value) + "」" + res);
+                // v2.37.60：取消命中提示 toast（用户要求）
                 // v2.24.39：跳转类节点动作（跳转节点/点击后跳节点）改写执行位置
                 if (nodeJumpTo != null) {
                     int t = nodeJumpTo;
