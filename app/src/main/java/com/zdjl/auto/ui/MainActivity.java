@@ -16,7 +16,6 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.zdjl.auto.R;
 
 /**
@@ -32,7 +31,7 @@ public class MainActivity extends AppCompatActivity {
     public static final int TAB_FORUM = 2;
     public static final int TAB_MINE = 3;
 
-    private BottomNavigationView navView;
+    private PillBottomNav navView;
 
     private final Fragment[] fragments = new Fragment[4];
     private int currentTab = -1;
@@ -73,6 +72,8 @@ public class MainActivity extends AppCompatActivity {
             navView.getMenu().findItem(R.id.nav_market)
                     .setIcon(R.drawable.ic_md3_grid);
         }
+        // v2.37.67 自绘胶囊导航：菜单增删/改名后重建条目（其它皮肤原样重建）
+        navView.rebuildItems();
         navView.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_scripts) {
@@ -233,7 +234,7 @@ public class MainActivity extends AppCompatActivity {
      * 顶部——把状态栏高度垫给根布局，避免工具栏被状态栏压住。
      */
     private void applyBottomInset() {
-        final BottomNavigationView nav = findViewById(R.id.bottom_nav);
+        final PillBottomNav nav = findViewById(R.id.bottom_nav);
         if (nav != null) {
             final int baseBottomMargin =
                     ((ViewGroup.MarginLayoutParams) nav.getLayoutParams()).bottomMargin;
