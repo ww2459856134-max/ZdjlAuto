@@ -6970,8 +6970,14 @@ public class FloatingService extends Service {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(8, 14, 8, 14);
+        row.setPadding(dp(8), dp(14), dp(8), dp(14));
         row.setBackground(touchRipple());
+        // v2.37.61：节点行上下留白隔开（原为 0 边距挤在一起）
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        rowLp.setMargins(0, dp(5), 0, dp(5));
+        row.setLayoutParams(rowLp);
 
         TextView order = new TextView(this);
         order.setText(String.valueOf(index + 1));
