@@ -5051,6 +5051,7 @@ public final class ScriptEngine {
         imgRq.matchMode = action.getImgMatchMode();
         imgRq.gatePkg = action.getImgGatePkg();
         imgRq.tplScales = action.isImgTplScales();
+        imgRq.quiet = action.isImgQuiet();
         ImageFindEngine.find(imgRq);
     }
 

@@ -85,6 +85,8 @@ public final class ImageFindEngine {
         public String gatePkg;
         /** v2.24.64 多分辨率模板集：自动生成 0.75x/1.5x 副本参与匹配。 */
         public boolean tplScales;
+        /** v2.37.56 诊断静默：true=不弹帧检查窗/诊断条/toast/命中准星（diag 图仍存盘）。 */
+        public boolean quiet;
 
         /** 多尺度档位：0.8~1.2 每 0.1 一档。 */
         static final double[] MULTI_SCALES = {0.8, 0.9, 1.0, 1.1, 1.2};
@@ -357,9 +359,11 @@ public final class ImageFindEngine {
                         EventBus.post(new AppEvents.HideImageDiag());
                         return;
                     }
-                    EventBus.post(new AppEvents.ImageDiag("图片已消失 ✓"));
-                    toast(rq, "图片识别「" + TemplateStore.name(rq.tplPath)
-                            + "」已消失，条件达成", false);
+                    if (!rq.quiet) {
+                        EventBus.post(new AppEvents.ImageDiag("图片已消失 ✓"));
+                        toast(rq, "图片识别「" + TemplateStore.name(rq.tplPath)
+                                + "」已消失，条件达成", false);
+                    }
                     rq.main.postDelayed(rq.onDone, 300);
                 });
                 return;
@@ -557,8 +561,11 @@ public final class ImageFindEngine {
                     + (rq.filters.active()
                             ? "  滤镜:" + rq.filters : "")
                     + "\n候选: " + ImageMatcher.lastTopCandidates;
-            EventBus.post(new AppEvents.ShowFrameInspect(hitFrame, r.x, r.y, r.w, r.h,
-                    hitTpl(), inspectInfo));
+            // v2.37.56 诊断显示=关时跳过可视化，diag 图仍存盘
+            if (!rq.quiet) {
+                EventBus.post(new AppEvents.ShowFrameInspect(hitFrame, r.x, r.y, r.w, r.h,
+                        hitTpl(), inspectInfo));
+            }
             String tag = "hit_s" + r.score + "_x" + r.centerX()
                     + "_y" + r.centerY();
             TaskRunner.io(() -> ImageDiag.save(rq.appContext, hitFrame, hitTpl(),
@@ -571,11 +578,13 @@ public final class ImageFindEngine {
             }
 
             String res = applyAction(r);
-            String msg = "图片识别 命中 " + r.score + " 分 → " + res;
-            EventBus.post(new AppEvents.ImageDiag(msg));
-            rq.main.postDelayed(FloatingService::hideImageDiag, 1800);
-            toast(rq, "图片识别「" + TemplateStore.name(rq.tplPath) + "」命中 "
-                    + r.score + " 分 " + res, false);
+            if (!rq.quiet) {
+                String msg = "图片识别 命中 " + r.score + " 分 → " + res;
+                EventBus.post(new AppEvents.ImageDiag(msg));
+                rq.main.postDelayed(FloatingService::hideImageDiag, 1800);
+                toast(rq, "图片识别「" + TemplateStore.name(rq.tplPath) + "」命中 "
+                        + r.score + " 分 " + res, false);
+            }
             rq.main.postDelayed(rq.onDone, 300);
         }
 
@@ -592,35 +601,44 @@ public final class ImageFindEngine {
                 return;
             }
             String res = applyAction(rs[i]);
-            EventBus.post(new AppEvents.ImageDiag("图片识别 多目标 "
-                    + (i + 1) + "/" + rs.length + " → " + res));
+            if (!rq.quiet) {
+                EventBus.post(new AppEvents.ImageDiag("图片识别 多目标 "
+                        + (i + 1) + "/" + rs.length + " → " + res));
+            }
             if (i + 1 < rs.length) {
                 rq.main.postDelayed(() -> applyAll(rs, i + 1), 150);
                 return;
             }
-            String msg = "图片识别 多目标已执行 " + rs.length + " 处";
-            EventBus.post(new AppEvents.ImageDiag(msg));
-            rq.main.postDelayed(FloatingService::hideImageDiag, 1800);
-            toast(rq, "图片识别「" + TemplateStore.name(rq.tplPath)
-                    + "」已执行 " + rs.length + " 处点击", false);
+            if (!rq.quiet) {
+                String msg = "图片识别 多目标已执行 " + rs.length + " 处";
+                EventBus.post(new AppEvents.ImageDiag(msg));
+                rq.main.postDelayed(FloatingService::hideImageDiag, 1800);
+                toast(rq, "图片识别「" + TemplateStore.name(rq.tplPath)
+                        + "」已执行 " + rs.length + " 处点击", false);
+            }
             rq.main.postDelayed(rq.onDone, 300);
         }
 
         /** 超时收尾：帧检查窗 + 存证 + 明确原因 + onDone。 */
         private void finishWithDiag(String msg, boolean withBest) {
-            EventBus.post(new AppEvents.ImageDiag(msg));
-            rq.main.postDelayed(FloatingService::hideImageDiag, 3200);
-            toast(rq, msg + "（已存诊断图 diag 目录与相册）", true);
+            boolean show = !rq.quiet;
+            if (show) {
+                EventBus.post(new AppEvents.ImageDiag(msg));
+                rq.main.postDelayed(FloatingService::hideImageDiag, 3200);
+                toast(rq, msg + "（已存诊断图 diag 目录与相册）", true);
+            }
             Bitmap diagFrame = ScreenCapture.lastFrameCopy();
             String inspectInfo = "超时 最高" + ImageMatcher.lastBestScore
                     + "/阈值" + rq.similarity + "  帧"
                     + ImageMatcher.lastScreenW + "x" + ImageMatcher.lastScreenH
                     + "\n候选: " + ImageMatcher.lastTopCandidates;
-            EventBus.post(new AppEvents.ShowFrameInspect(diagFrame,
-                    ImageMatcher.lastBestX, ImageMatcher.lastBestY,
-                    ImageMatcher.lastBestX >= 0 ? ImageMatcher.lastBestW : 0,
-                    ImageMatcher.lastBestX >= 0 ? ImageMatcher.lastBestH : 0,
-                    tpl(), inspectInfo));
+            if (show) {
+                EventBus.post(new AppEvents.ShowFrameInspect(diagFrame,
+                        ImageMatcher.lastBestX, ImageMatcher.lastBestY,
+                        ImageMatcher.lastBestX >= 0 ? ImageMatcher.lastBestW : 0,
+                        ImageMatcher.lastBestX >= 0 ? ImageMatcher.lastBestH : 0,
+                        tpl(), inspectInfo));
+            }
             String tag = "timeout_s" + ImageMatcher.lastBestScore;
             Rect best = withBest && ImageMatcher.lastBestX >= 0
                     ? new Rect(ImageMatcher.lastBestX, ImageMatcher.lastBestY,
@@ -681,7 +699,9 @@ public final class ImageFindEngine {
                                     + "（可能被其它悬浮窗拦截）", true);
                         }
                     });
-                    EventBus.post(new AppEvents.HitMark(gx, gy));
+                    if (!rq.quiet) {
+                        EventBus.post(new AppEvents.HitMark(gx, gy));
+                    }
                     return "已点击(" + gx + "," + gy + ")";
                 }
             }

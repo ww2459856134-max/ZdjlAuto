@@ -360,6 +360,7 @@ void applyFindImageParams(Action a) {
         a.setTplExtra(s.tplExtraCount() > 0 ? s.dlgTplExtra : null);
         a.setImgWaitGone(s.dlgWaitGone);
         a.setImgRandOffset(s.dlgRandOffset);
+        a.setImgQuiet(!s.dlgShowDiag);
         if (s.cfgGatePkg != null) {
             s.dlgGatePkg = s.cfgGatePkg.getText().toString().trim();
         }
@@ -1693,6 +1694,7 @@ void resetNodeDlgState(Action a) {
         s.dlgTplExtra = a.getTplExtra();
         s.dlgWaitGone = a.isImgWaitGone();
         s.dlgRandOffset = a.isImgRandOffset();
+        s.dlgShowDiag = !a.isImgQuiet();
         s.dlgMatchMode = a.getImgMatchMode();
         s.dlgGatePkg = a.getImgGatePkg();
         s.dlgTplScales = a.isImgTplScales();

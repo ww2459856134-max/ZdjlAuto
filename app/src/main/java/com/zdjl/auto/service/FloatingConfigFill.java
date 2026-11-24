@@ -2012,6 +2012,19 @@ class FloatingConfigFill {
                 roBtn.setText(s.dlgRandOffset ? "开" : "关");
             });
             trRow.addView(roBtn);
+            // v2.37.56 诊断显示开关（关=静默执行，不再弹帧检查窗/诊断条/toast）
+            trRow.addView(s.makeInlineLabel("诊断显示", 12));
+            TextView diagBtn = s.makeToggleBtn(s.dlgShowDiag, "开", "关");
+            LinearLayout.LayoutParams dgLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            dgLp.leftMargin = s.dp(4);
+            diagBtn.setLayoutParams(dgLp);
+            diagBtn.setOnClickListener(v -> {
+                s.dlgShowDiag = !s.dlgShowDiag;
+                diagBtn.setText(s.dlgShowDiag ? "开" : "关");
+            });
+            trRow.addView(diagBtn);
             gTrig.addView(trRow);
 
             // 多目标处理：识别到多个相同图片时怎么处理

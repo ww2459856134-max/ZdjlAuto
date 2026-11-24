@@ -489,6 +489,8 @@ public class FloatingService extends Service {
     /** v2.24.51 等待消失 / 命中随机偏移 暂存。 */
     boolean dlgWaitGone;
     boolean dlgRandOffset;
+    /** v2.37.56 诊断显示暂存（true=显示，写回时取反存 imgQuiet）。 */
+    boolean dlgShowDiag = true;
     /** v2.24.56 匹配算法（0=NCC 1=分块投票）与场景门控暂存。 */
     int dlgMatchMode;
     String dlgGatePkg;

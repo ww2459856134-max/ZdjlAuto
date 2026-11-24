@@ -555,6 +555,8 @@ public class Action {
     private String tplExtra;
     /** v2.24.51 等待消失：命中视为「还在」，未命中才算成功（如等加载圈消失）。 */
     private boolean imgWaitGone;
+    /** v2.37.56 诊断显示开关：false（默认）=命中/超时弹帧检查窗+诊断条+toast；true=静默执行（仍存 diag 诊断图到磁盘）。 */
+    private boolean imgQuiet;
     /** v2.24.51 命中随机偏移：点击点在命中矩形内随机取，更像真人。 */
     private boolean imgRandOffset;
     /** v2.24.56 匹配算法：0=普通 NCC（默认），1=分块投票（抗遮挡）。 */
@@ -1832,6 +1834,14 @@ public class Action {
 
     public boolean isImgWaitGone() {
         return imgWaitGone;
+    }
+
+    public boolean isImgQuiet() {
+        return imgQuiet;
+    }
+
+    public void setImgQuiet(boolean imgQuiet) {
+        this.imgQuiet = imgQuiet;
     }
 
     public boolean isImgTplScales() {
