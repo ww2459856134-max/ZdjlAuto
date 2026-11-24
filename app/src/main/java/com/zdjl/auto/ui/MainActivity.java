@@ -210,7 +210,7 @@ public class MainActivity extends AppCompatActivity {
                 (ConstraintLayout.LayoutParams) navView.getLayoutParams();
         if (style == BottomNavStyle.CLASSIC) {
             navView.setMode(BottomNavStyle.CLASSIC);
-            navView.setBackgroundResource(R.drawable.bg_glass_nav);
+            navView.setGlassFrame(R.drawable.bg_glass_nav);
             lp.width = 0;
             lp.height = 80 * d;
             lp.leftMargin = 0;
@@ -218,7 +218,7 @@ public class MainActivity extends AppCompatActivity {
             navBaseBottomMargin = 0;
         } else if (style == BottomNavStyle.LIQUID) {
             navView.setMode(BottomNavStyle.LIQUID);
-            navView.setBackgroundResource(R.drawable.bg_glass_nav_pill);
+            navView.setGlassFrame(R.drawable.bg_glass_nav_pill);
             lp.width = 0;
             lp.height = 64 * d;
             lp.leftMargin = 24 * d;
@@ -226,7 +226,7 @@ public class MainActivity extends AppCompatActivity {
             navBaseBottomMargin = 12 * d;
         } else {
             navView.setMode(BottomNavStyle.MIUIX);
-            navView.setBackgroundResource(R.drawable.bg_glass_nav_pill);
+            navView.setGlassFrame(R.drawable.bg_glass_nav_pill);
             lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
             lp.height = 52 * d;
             lp.leftMargin = 0;

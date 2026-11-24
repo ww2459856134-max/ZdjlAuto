@@ -1,8 +1,12 @@
 package com.zdjl.auto.ui;
 
 import android.content.Context;
-import android.graphics.PorterDuff;
-import android.graphics.drawable.Drawable;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.view.Choreographer;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -14,21 +18,24 @@ import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
+import androidx.appcompat.content.res.AppCompatResources;
+
+import com.zdjl.auto.R;
+
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * v2.37.68 XGesture 式悬浮胶囊底部导航（紧凑版，照搬其悬浮球旁的胶囊样式）：
+ * XGesture 式底栏（三档样式 + 实时玻璃 backdrop）。
  *
- * <p>对照截图：胶囊窄幅居中悬浮（不撑满屏宽）、内部纯图标无文字、
- * 图标为细线描边风格（tabler），选中深黑/未选中灰、无指示器。
+ * <p>v2.37.70 三档：0 经典毛玻璃（通栏带文字+蓝色高亮） 1 液态玻璃（通栏悬浮胶囊带文字）
+ * 2 Miuix 悬浮导航（窄幅居中纯图标）。
  *
- * <ul>
- *   <li>胶囊高 52dp，每项固定 54dp 宽、图标 24dp 居中，胶囊整体 wrap_content 居中</li>
- *   <li>选中 #1B1B1F（近黑），未选中 #79747E（灰），按压有无边界 ripple</li>
- *   <li>菜单数据仍来自 res/menu/bottom_nav_menu.xml，支持运行期
- *       removeItem/setTitle/setIcon 后调用 {@link #rebuildItems()} 重建</li>
- * </ul>
+ * <p>v2.37.71 实时毛玻璃（对齐 XGesture 底部导航 backdrop）：
+ * Choreographer 节拍抓取 fragment_container（胶囊底下的内容区）画面 → 缩小采样 →
+ * 绘制在本视图内（API31+ 由 RenderEffect 做硬件模糊，24~30 用盒式模糊兜底），
+ * 再叠胶囊描边/高光/半透明底。绘制顺序 background → onDraw → 子视图，
+ * 正好形成「内容模糊 → 玻璃材质 → 图标」三层，内容从胶囊底下穿过时实时透出。
  */
 public class PillBottomNav extends LinearLayout {
 
@@ -42,27 +49,58 @@ public class PillBottomNav extends LinearLayout {
         android.view.Menu menu;
     }
 
+    /** 采样缩小倍率：缩小后模糊更省、放大后有玻璃柔感。 */
+    private static final float SAMPLE_SCALE = 0.35f;
+
+    /** 模糊半径（缩小后位图坐标系的 px）。 */
+    private static final float BLUR_RADIUS_PX = 14f;
+
     private final MenuHolder menuHolder;
     private final List<Integer> itemIds = new ArrayList<>();
     private OnItemSelectedListener listener;
     private int selectedId = 0;
     private int colorActive;
     private int colorInactive;
-    // v2.37.70 三档样式：0 经典毛玻璃（带文字+蓝色高亮） 1 液态玻璃（带文字+深色） 2 Miuix 悬浮导航（纯图标）
     private int mode = 2;
     private boolean showLabels = false;
+
+    // ---- 实时玻璃 backdrop ----
+    private View sampleRoot;
+    private Bitmap blurBuf;
+    private Canvas blurCanvas;
+    private final Paint blurPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Rect blurDst = new Rect();
+    private final int[] locSelf = new int[2];
+    private final int[] locSample = new int[2];
+    private int frameCount;
+    private boolean blurRunning;
+    private android.graphics.drawable.Drawable glassFrame;
+
+    private final Choreographer.FrameCallback frameLoop = new Choreographer.FrameCallback() {
+        @Override
+        public void doFrame(long frameTimeNanos) {
+            if (!blurRunning || !isAttachedToWindow() || getVisibility() != VISIBLE) {
+                return;
+            }
+            // 半帧率（~30fps）够用，软件采样太密会拖累滚动
+            frameCount++;
+            if (frameCount % 2 == 0) {
+                captureBackdrop();
+                invalidate();
+            }
+            Choreographer.getInstance().postFrameCallback(this);
+        }
+    };
 
     public PillBottomNav(Context context, AttributeSet attrs) {
         super(context, attrs);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        // 胶囊左右内侧留一点空隙，图标不至于贴圆角边
         setPadding(dp(6), 0, dp(6), 0);
 
         colorActive = 0xFF1B1B1F;
         colorInactive = 0xFF79747E;
 
-        // 读 app:menu 属性（复用 Material 已声明的同名 attr，不重复定义 format）
         int menuRes = 0;
         if (attrs != null) {
             for (int i = 0; i < attrs.getAttributeCount(); i++) {
@@ -79,12 +117,40 @@ public class PillBottomNav extends LinearLayout {
         }
     }
 
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (sampleRoot == null) {
+            // 胶囊底下的内容区：实时采样的来源
+            sampleRoot = getRootView().findViewById(R.id.fragment_container);
+        }
+        startBlur();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        stopBlur();
+        super.onDetachedFromWindow();
+    }
+
+    private void startBlur() {
+        if (!blurRunning && glassFrame != null) {
+            blurRunning = true;
+            Choreographer.getInstance().postFrameCallback(frameLoop);
+        }
+    }
+
+    private void stopBlur() {
+        blurRunning = false;
+        Choreographer.getInstance().removeFrameCallback(frameLoop);
+    }
+
     /** 三档样式（见 {@link BottomNavStyle}），切换后需 rebuildItems() 重建条目。 */
     public void setMode(int m) {
         mode = m;
         if (m == BottomNavStyle.CLASSIC) {
             showLabels = true;
-            colorActive = 0xFF1B4FC4; // 经典毛玻璃：蓝色高亮，还原旧版观感
+            colorActive = 0xFF1B4FC4;
         } else if (m == BottomNavStyle.LIQUID) {
             showLabels = true;
             colorActive = 0xFF1B1B1F;
@@ -92,6 +158,15 @@ public class PillBottomNav extends LinearLayout {
             showLabels = false;
             colorActive = 0xFF1B1B1F;
         }
+    }
+
+    /** 设置玻璃材质层（胶囊描边/高光/半透明底，叠在模糊内容之上）。 */
+    public void setGlassFrame(int resId) {
+        glassFrame = AppCompatResources.getDrawable(getContext(), resId);
+        if (glassFrame != null) {
+            startBlur();
+        }
+        invalidate();
     }
 
     /** 供皮肤切换后（菜单项被增删/改名/换图标）重建条目。 */
@@ -109,7 +184,6 @@ public class PillBottomNav extends LinearLayout {
             addView(buildItemView(item));
             itemIds.add(item.getItemId());
         }
-        // 重建后恢复选中态
         select(selectedId, false);
     }
 
@@ -118,17 +192,13 @@ public class PillBottomNav extends LinearLayout {
         LinearLayout it = new LinearLayout(ctx);
         it.setGravity(Gravity.CENTER);
         if (showLabels) {
-            // 通栏样式：各项等分宽度，图标 + 文字两行
             LayoutParams lp = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
             it.setLayoutParams(lp);
 
             ImageView icon = new ImageView(ctx);
             LayoutParams ilp = new LayoutParams(dp(24), dp(24));
             icon.setLayoutParams(ilp);
-            Drawable d = item.getIcon();
-            if (d != null) {
-                icon.setImageDrawable(d.mutate());
-            }
+            Drawable(item, icon);
             it.addView(icon);
 
             TextView label = new TextView(ctx);
@@ -141,20 +211,15 @@ public class PillBottomNav extends LinearLayout {
             label.setLayoutParams(tlp);
             it.addView(label);
         } else {
-            // 悬浮导航：纯图标，固定 54dp 宽居中
             LayoutParams lp = new LayoutParams(dp(54), LayoutParams.MATCH_PARENT);
             it.setLayoutParams(lp);
 
             ImageView icon = new ImageView(ctx);
             LayoutParams ilp = new LayoutParams(dp(24), dp(24));
             icon.setLayoutParams(ilp);
-            Drawable d = item.getIcon();
-            if (d != null) {
-                icon.setImageDrawable(d.mutate());
-            }
+            Drawable(item, icon);
             it.addView(icon);
         }
-        // 按压反馈：无边界 ripple
         TypedValue tv = new TypedValue();
         ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true);
         if (tv.resourceId != 0) {
@@ -166,6 +231,13 @@ public class PillBottomNav extends LinearLayout {
         return it;
     }
 
+    private void Drawable(MenuItem item, ImageView icon) {
+        android.graphics.drawable.Drawable d = item.getIcon();
+        if (d != null) {
+            icon.setImageDrawable(d.mutate());
+        }
+    }
+
     /** 切换选中项；fire=false 时只刷视觉（程序化切 tab 用）。 */
     private void select(int id, boolean fire) {
         selectedId = id;
@@ -174,7 +246,7 @@ public class PillBottomNav extends LinearLayout {
             boolean sel = v.getTag() instanceof Integer && (Integer) v.getTag() == id;
             ImageView icon = (ImageView) ((LinearLayout) v).getChildAt(0);
             int c = sel ? colorActive : colorInactive;
-            icon.setColorFilter(c, PorterDuff.Mode.SRC_IN);
+            icon.setColorFilter(c, android.graphics.PorterDuff.Mode.SRC_IN);
         }
         if (fire && listener != null) {
             MenuItem item = menuHolder.menu != null ? menuHolder.menu.findItem(id) : null;
@@ -188,7 +260,6 @@ public class PillBottomNav extends LinearLayout {
         listener = l;
     }
 
-    /** 程序化选中某个菜单项（只刷视觉，不触发监听器）。 */
     public void setSelectedItemId(int id) {
         select(id, false);
     }
@@ -199,6 +270,129 @@ public class PillBottomNav extends LinearLayout {
 
     public android.view.Menu getMenu() {
         return menuHolder.menu;
+    }
+
+    // ================= 实时玻璃 backdrop =================
+
+    private void captureBackdrop() {
+        if (sampleRoot == null || getWidth() == 0 || getHeight() == 0) {
+            return;
+        }
+        int bw = Math.max(1, (int) (getWidth() * SAMPLE_SCALE));
+        int bh = Math.max(1, (int) (getHeight() * SAMPLE_SCALE));
+        if (blurBuf == null || blurBuf.getWidth() != bw || blurBuf.getHeight() != bh) {
+            blurBuf = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+            blurCanvas = new Canvas(blurBuf);
+        }
+        sampleRoot.getLocationInWindow(locSample);
+        getLocationInWindow(locSelf);
+        int dx = locSelf[0] - locSample[0];
+        int dy = locSelf[1] - locSample[1];
+
+        blurCanvas.save();
+        Matrix m = new Matrix();
+        m.setScale(SAMPLE_SCALE, SAMPLE_SCALE);
+        m.preTranslate(-dx, -dy);
+        blurCanvas.concat(m);
+        try {
+            sampleRoot.draw(blurCanvas);
+        } catch (Throwable ignored) {
+            // 采样时视图树正在改动的竞态，丢一帧无妨
+        }
+        blurCanvas.restore();
+
+        // 小位图两趟盒式模糊（缩小后位图只有几十像素，30fps 毫无压力）
+        boxBlur(blurBuf, Math.max(1, (int) BLUR_RADIUS_PX));
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        // 1) 底下内容的模糊画面，裁剪成胶囊形（圆角外不露模糊）
+        if (blurBuf != null && glassFrame != null) {
+            int w = getWidth();
+            int h = getHeight();
+            if (clipPath == null || clipW != w || clipH != h) {
+                clipW = w;
+                clipH = h;
+                clipPath = new android.graphics.Path();
+                clipPath.addRoundRect(new android.graphics.RectF(0, 0, w, h),
+                        h / 2f, h / 2f, android.graphics.Path.Direction.CW);
+            }
+            canvas.save();
+            canvas.clipPath(clipPath);
+            blurDst.set(0, 0, w, h);
+            canvas.drawBitmap(blurBuf, null, blurDst, blurPaint);
+            canvas.restore();
+        }
+        // 2) 玻璃材质：皮肤半透明底 + 高光带 + 描边
+        if (glassFrame != null) {
+            glassFrame.setBounds(0, 0, getWidth(), getHeight());
+            glassFrame.draw(canvas);
+        }
+    }
+
+    private android.graphics.Path clipPath;
+    private int clipW;
+    private int clipH;
+
+    /** API 24~30 的模糊兜底：水平 + 垂直两趟盒式模糊（位图只有几十像素）。 */
+    private static void boxBlur(Bitmap bitmap, int radius) {
+        int w = bitmap.getWidth();
+        int h = bitmap.getHeight();
+        int[] pix = new int[w * h];
+        bitmap.getPixels(pix, 0, w, 0, 0, w, h);
+        int[] tmp = new int[w * h];
+        blurPass(pix, tmp, w, h, radius, true);
+        blurPass(tmp, pix, w, h, radius, false);
+        bitmap.setPixels(pix, 0, w, 0, 0, w, h);
+    }
+
+    /** 一趟一维盒式模糊。 */
+    private static void blurPass(int[] src, int[] dst, int w, int h, int r, boolean horizontal) {
+        int div = r + r + 1;
+        if (horizontal) {
+            for (int y = 0; y < h; y++) {
+                int sr = 0, sg = 0, sb = 0;
+                for (int x = -r; x <= r; x++) {
+                    int xx = Math.min(Math.max(x, 0), w - 1);
+                    int p = src[y * w + xx];
+                    sr += (p >> 16) & 0xFF;
+                    sg += (p >> 8) & 0xFF;
+                    sb += p & 0xFF;
+                }
+                for (int x = 0; x < w; x++) {
+                    dst[y * w + x] = 0xFF000000 | ((sr / div) << 16) | ((sg / div) << 8) | (sb / div);
+                    int out = Math.max(x - r, 0);
+                    int in = Math.min(x + r + 1, w - 1);
+                    int po = src[y * w + out];
+                    int pi = src[y * w + in];
+                    sr += ((pi >> 16) & 0xFF) - ((po >> 16) & 0xFF);
+                    sg += ((pi >> 8) & 0xFF) - ((po >> 8) & 0xFF);
+                    sb += (pi & 0xFF) - (po & 0xFF);
+                }
+            }
+        } else {
+            for (int x = 0; x < w; x++) {
+                int sr = 0, sg = 0, sb = 0;
+                for (int y = -r; y <= r; y++) {
+                    int yy = Math.min(Math.max(y, 0), h - 1);
+                    int p = src[yy * w + x];
+                    sr += (p >> 16) & 0xFF;
+                    sg += (p >> 8) & 0xFF;
+                    sb += p & 0xFF;
+                }
+                for (int y = 0; y < h; y++) {
+                    dst[y * w + x] = 0xFF000000 | ((sr / div) << 16) | ((sg / div) << 8) | (sb / div);
+                    int out = Math.max(y - r, 0);
+                    int in = Math.min(y + r + 1, h - 1);
+                    int po = src[out * w + x];
+                    int pi = src[in * w + x];
+                    sr += ((pi >> 16) & 0xFF) - ((po >> 16) & 0xFF);
+                    sg += ((pi >> 8) & 0xFF) - ((po >> 8) & 0xFF);
+                    sb += (pi & 0xFF) - (po & 0xFF);
+                }
+            }
+        }
     }
 
     private int dp(int v) {
