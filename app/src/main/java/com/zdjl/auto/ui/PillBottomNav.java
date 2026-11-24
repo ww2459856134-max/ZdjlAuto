@@ -79,7 +79,12 @@ public class PillBottomNav extends LinearLayout {
     private final Choreographer.FrameCallback frameLoop = new Choreographer.FrameCallback() {
         @Override
         public void doFrame(long frameTimeNanos) {
-            if (!blurRunning || !isAttachedToWindow() || getVisibility() != VISIBLE) {
+            if (!blurRunning || getVisibility() != VISIBLE) {
+                return;
+            }
+            if (!isAttachedToWindow()) {
+                // 还没 attach：跳过本帧但保持循环，attach 后自动恢复采样
+                Choreographer.getInstance().postFrameCallback(this);
                 return;
             }
             // 半帧率（~30fps）够用，软件采样太密会拖累滚动
@@ -126,6 +131,9 @@ public class PillBottomNav extends LinearLayout {
             // 胶囊底下的内容区：实时采样的来源
             sampleRoot = getRootView().findViewById(R.id.fragment_container);
         }
+        // 强制重启采样循环：setGlassFrame 可能在 attach 前就把 blurRunning 置 true，
+        // 旧循环在那时的空转里死掉过，不重启的话玻璃 backdrop 永远不出现
+        stopBlur();
         startBlur();
     }
 
