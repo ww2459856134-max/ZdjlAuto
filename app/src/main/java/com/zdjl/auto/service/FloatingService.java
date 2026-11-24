@@ -6970,13 +6970,23 @@ public class FloatingService extends Service {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(8), dp(14), dp(8), dp(14));
-        row.setBackground(touchRipple());
+        row.setPadding(dp(10), dp(12), dp(10), dp(12));
+        // v2.37.62：节点行照点击助手卡片样式——12dp 圆角、surfaceVariant 浅底、
+        // 点击涟漪保留（RippleDrawable 蒙层同形状）
+        GradientDrawable card = new GradientDrawable();
+        card.setColor(0xFFF0EDF6);
+        card.setCornerRadius(dp(12));
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(0xFFFFFFFF);
+        mask.setCornerRadius(dp(12));
+        row.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x2A000000),
+                card, mask));
         // v2.37.61：节点行上下留白隔开（原为 0 边距挤在一起）
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        rowLp.setMargins(0, dp(5), 0, dp(5));
+        rowLp.setMargins(dp(4), dp(5), dp(4), dp(5));
         row.setLayoutParams(rowLp);
 
         TextView order = new TextView(this);
