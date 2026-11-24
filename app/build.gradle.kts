@@ -1,10 +1,14 @@
 plugins {
     id("com.android.application")
+    // v2.37.74 XGesture 玻璃底栏需要 Compose（AGP 9 内置 Kotlin，无需 kotlin.android）
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
     namespace = "com.zdjl.auto"
-    compileSdk = 34
+    // v2.37.74 miuix 0.9.5 玻璃材质要求 compileSdk 37.2（AGP 9 支持小版本号）
+    compileSdk = 37
+    compileSdkMinor = 2
     // v2.37.55 图片匹配 native 核心（match_core.cpp，OpenMP+向量化）
     ndkVersion = "26.3.11579264"
     externalNativeBuild {
@@ -16,10 +20,11 @@ android {
 
     defaultConfig {
         applicationId = "com.zdjl.auto"
-        minSdk = 24
+        // v2.37.74 miuix 玻璃材质要求 minSdk 33（XGesture 同级要求；旧系统无法装新包）
+        minSdk = 33
         targetSdk = 34
-        versionCode = 570
-        versionName = "2.37.73"
+        versionCode = 571
+        versionName = "2.37.74"
         // 只保留真机 ABI（砍 x86 系省 ~37MB；模拟器回退 ML Kit 引擎）
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
@@ -50,6 +55,8 @@ android {
         buildConfig = true
         // v2.24.34：Shizuku UserService AIDL
         aidl = true
+        // v2.37.74 XGesture 玻璃底栏（Miuix Glass Navigation）
+        compose = true
     }
 }
 
@@ -69,6 +76,17 @@ dependencies {
     // v2.24.34：Shizuku（shell uid 注入带压力的 MotionEvent）
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
+
+    // v2.37.74 XGesture 玻璃底栏：Compose + Miuix 玻璃材质（原样搬运其依赖组合）
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.activity:activity-compose")
+    implementation("top.yukonga.miuix.kmp:miuix-core-android:0.9.5-beta03")
+    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-beta03")
+    implementation("top.yukonga.miuix.kmp:miuix-material-android:0.9.5-beta03")
+    implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-beta03")
+    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-beta03")
 
     // 秒表专项：核心纯逻辑单元测试（org.json 在 JVM 上没有 android.jar
     // 桩实现，用真实实现替换；returnDefaultValues 让 android.util.Log 变 no-op）

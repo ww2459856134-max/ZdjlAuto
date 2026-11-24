@@ -59,20 +59,32 @@
             app:layout_constraintEnd_toEndOf="parent" />
 
         <!--
-          v2.37.68 照搬 XGesture 悬浮胶囊底栏（紧凑版）：
-          窄幅居中悬浮（wrap_content + 水平居中约束），高 52dp，纯图标无文字，
-          细线描边图标，选中深黑/未选中灰，底部悬空 12dp + 手势条高度。
+          v2.37.74 底栏宿主：三种样式共用一个悬浮容器（margins/高度由代码按样式设置）
+          ├ PillBottomNav   —— 经典毛玻璃 / 液态玻璃（自绘，带实时 backdrop）
+          └ ComposeView     —— Miuix 悬浮导航（XGesture 的 IosLiquidGlassNavigationBar 原样搬入）
         -->
-        <com.zdjl.auto.ui.PillBottomNav
-            android:id="@+id/bottom_nav"
-            android:layout_width="wrap_content"
-            android:layout_height="52dp"
+        <FrameLayout
+            android:id="@+id/bottom_nav_host"
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
             android:layout_marginBottom="12dp"
             android:elevation="8dp"
-            app:menu="@menu/bottom_nav_menu"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <com.zdjl.auto.ui.PillBottomNav
+                android:id="@+id/bottom_nav"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:menu="@menu/bottom_nav_menu" />
+
+            <androidx.compose.ui.platform.ComposeView
+                android:id="@+id/bottom_nav_compose"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+        </FrameLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

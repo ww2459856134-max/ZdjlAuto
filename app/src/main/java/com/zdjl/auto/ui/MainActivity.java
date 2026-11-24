@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.compose.ui.platform.ComposeView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -150,6 +151,11 @@ public class MainActivity extends AppCompatActivity {
         // v2.37.69 胶囊悬浮在内容之上（对齐 XGesture：内容从胶囊底下穿过）
         applyNavClearance();
 
+        // v2.37.74 同步 Compose 玻璃导航选中态
+        boolean tt = com.zdjl.auto.ui.Skin.current(this)
+                == com.zdjl.auto.ui.Skin.TOUCHTOOL;
+        NavBridge.setSelectedIndex(tabToIdx(tab, tt));
+
         int menuId;
         switch (tab) {
             case TAB_MARKET:
@@ -197,46 +203,133 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * v2.37.70 按设置的底栏样式（经典毛玻璃/液态玻璃/Miuix 悬浮导航）应用外观：
-     * 尺寸、边距、背景、选中色、是否带文字全部在这里切换，切换样式后重建条目。
+     * v2.37.70 按设置的底栏样式（经典毛玻璃/液态玻璃/Miuix 悬浮导航）应用外观。
+     * v2.37.74 起 Miuix 悬浮导航改用 XGesture 原样搬来的 Compose 玻璃导航
+     * （IosLiquidGlassNavigationBar），经典/液态两档仍走自绘 PillBottomNav。
      */
     private void applyNavStyle() {
-        if (navView == null) {
-            return;
-        }
         int d = Math.round(getResources().getDisplayMetrics().density);
         int style = BottomNavStyle.get(this);
-        ConstraintLayout.LayoutParams lp =
-                (ConstraintLayout.LayoutParams) navView.getLayoutParams();
+        View host = findViewById(R.id.bottom_nav_host);
+        PillBottomNav pill = findViewById(R.id.bottom_nav);
+        ComposeView composeView = findViewById(R.id.bottom_nav_compose);
+        if (host == null || pill == null || composeView == null) {
+            return;
+        }
+        boolean ttNav = com.zdjl.auto.ui.Skin.current(this)
+                == com.zdjl.auto.ui.Skin.TOUCHTOOL;
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) host.getLayoutParams();
+
         if (style == BottomNavStyle.CLASSIC) {
-            navView.setMode(BottomNavStyle.CLASSIC);
-            navView.setGlassFrame(R.drawable.bg_glass_nav);
-            lp.width = 0;
+            pill.setMode(BottomNavStyle.CLASSIC);
+            pill.setGlassFrame(R.drawable.bg_glass_nav);
             lp.height = 80 * d;
             lp.leftMargin = 0;
             lp.rightMargin = 0;
             navBaseBottomMargin = 0;
+            pill.setVisibility(View.VISIBLE);
+            composeView.setVisibility(View.GONE);
+            pill.rebuildItems();
         } else if (style == BottomNavStyle.LIQUID) {
-            navView.setMode(BottomNavStyle.LIQUID);
-            navView.setGlassFrame(R.drawable.bg_glass_nav_pill);
-            lp.width = 0;
+            pill.setMode(BottomNavStyle.LIQUID);
+            pill.setGlassFrame(R.drawable.bg_glass_nav_pill);
             lp.height = 64 * d;
             lp.leftMargin = 24 * d;
             lp.rightMargin = 24 * d;
             navBaseBottomMargin = 12 * d;
+            pill.setVisibility(View.VISIBLE);
+            composeView.setVisibility(View.GONE);
+            pill.rebuildItems();
         } else {
-            navView.setMode(BottomNavStyle.MIUIX);
-            navView.setGlassFrame(R.drawable.bg_glass_nav_pill);
-            lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-            lp.height = 52 * d;
-            lp.leftMargin = 0;
-            lp.rightMargin = 0;
+            // Miuix 悬浮导航：XGesture 原样玻璃导航（Compose）
+            lp.height = 56 * d;
+            lp.leftMargin = 24 * d;
+            lp.rightMargin = 24 * d;
             navBaseBottomMargin = 12 * d;
+            pill.setVisibility(View.GONE);
+            composeView.setVisibility(View.VISIBLE);
+            syncNavBridgeItems(ttNav);
         }
-        navView.setLayoutParams(lp);
-        navView.rebuildItems();
-        ViewCompat.requestApplyInsets(navView);
+        host.setLayoutParams(lp);
+        ViewCompat.requestApplyInsets(host);
         applyNavClearance();
+    }
+
+    /** 把当前皮肤/样式的菜单项喂给 Compose 玻璃导航，并接上点击回调。 */
+    private void syncNavBridgeItems(boolean ttNav) {
+        java.util.List<Integer> icons = new java.util.ArrayList<>();
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        icons.add(R.drawable.ic_pill_clipboard);
+        labels.add(ttNav ? "任务" : getString(R.string.nav_scripts));
+        icons.add(ttNav ? R.drawable.ic_pill_grid : R.drawable.ic_pill_search);
+        labels.add(ttNav ? "工具" : getString(R.string.nav_market));
+        if (!ttNav) {
+            icons.add(R.drawable.ic_pill_pencil);
+            labels.add(getString(R.string.nav_templates));
+        }
+        icons.add(R.drawable.ic_pill_user);
+        labels.add(ttNav ? "设置" : getString(R.string.nav_mine));
+
+        int[] iconArr = new int[icons.size()];
+        for (int i = 0; i < icons.size(); i++) {
+            iconArr[i] = icons.get(i);
+        }
+        NavBridge.setItems(iconArr, labels.toArray(new String[0]));
+        final boolean tt = ttNav;
+        NavBridge.setOnItemClick(new NavBridge.OnNavItemClick() {
+            @Override
+            public void invoke(int idx) {
+                switchTab(idxToTab(idx, tt));
+            }
+        });
+    }
+
+    /** Compose 导航下标 → tab 常量（TouchTool 皮肤没有「模板」项）。 */
+    private static int idxToTab(int idx, boolean ttNav) {
+        if (ttNav) {
+            switch (idx) {
+                case 1:
+                    return TAB_FORUM; // 「工具」宫格
+                case 2:
+                    return TAB_MINE;
+                default:
+                    return TAB_SCRIPTS;
+            }
+        }
+        switch (idx) {
+            case 1:
+                return TAB_MARKET;
+            case 2:
+                return TAB_FORUM;
+            case 3:
+                return TAB_MINE;
+            default:
+                return TAB_SCRIPTS;
+        }
+    }
+
+    /** tab 常量 → Compose 导航下标（用于切换 tab 时同步选中态）。 */
+    private static int tabToIdx(int tab, boolean ttNav) {
+        if (ttNav) {
+            switch (tab) {
+                case TAB_FORUM:
+                    return 1;
+                case TAB_MINE:
+                    return 2;
+                default:
+                    return 0;
+            }
+        }
+        switch (tab) {
+            case TAB_MARKET:
+                return 1;
+            case TAB_FORUM:
+                return 2;
+            case TAB_MINE:
+                return 3;
+            default:
+                return 0;
+        }
     }
 
     /**
@@ -328,24 +421,24 @@ public class MainActivity extends AppCompatActivity {
      * 顶部——把状态栏高度垫给根布局，避免工具栏被状态栏压住。
      */
     private void applyBottomInset() {
-        final PillBottomNav nav = findViewById(R.id.bottom_nav);
-        if (nav != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(nav, (v, insets) -> {
+        final View host = findViewById(R.id.bottom_nav_host);
+        if (host != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(host, (v, insets) -> {
                 int navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
                 lp.bottomMargin = navBaseBottomMargin + navBar;
                 v.setLayoutParams(lp);
                 return insets;
             });
-            ViewCompat.requestApplyInsets(nav);
+            ViewCompat.requestApplyInsets(host);
         }
 
         // 顶部：给页面容器垫状态栏高度（各页工具栏随之整体下移），
         // 根布局背景仍铺满全屏，不会在状态栏下方露出缝
-        final View host = findViewById(R.id.fragment_container);
-        if (host != null) {
-            final int baseTop = host.getPaddingTop();
-            ViewCompat.setOnApplyWindowInsetsListener(host, (v, insets) -> {
+        final View contentHost = findViewById(R.id.fragment_container);
+        if (contentHost != null) {
+            final int baseTop = contentHost.getPaddingTop();
+            ViewCompat.setOnApplyWindowInsetsListener(contentHost, (v, insets) -> {
                 int status = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
                 v.setPadding(v.getPaddingLeft(), baseTop + status,
                         v.getPaddingRight(), v.getPaddingBottom());
