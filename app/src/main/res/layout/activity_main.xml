@@ -5,7 +5,7 @@
         └ main_body（只有它避让状态栏，背景不参与避让）
             ├ 光斑
             ├ fragment_container
-            └ bottom_nav（自身负责手势条内边距，玻璃延伸到屏幕最底）
+            └ bottom_nav（v2.37.66 起为悬浮胶囊：左右 24dp 留边 + 底部悬空，全圆角）
   这样既没有底部白条，背景也不会被状态栏"顶下去"露出一条缝。
 
   v2.37.25 根背景改为 ?android:attr/windowBackground：
@@ -58,17 +58,24 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
+        <!--
+          v2.37.66 对齐 XGesture 底部栏：悬浮胶囊——左右各留 24dp、
+          底部悬空（代码里再叠加手势条高度），全圆角胶囊背景，
+          选中深色/未选中灰色，去掉 MD3 胶囊指示器。
+        -->
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottom_nav"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_glass_nav"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_glass_nav_pill"
             android:elevation="12dp"
             app:menu="@menu/bottom_nav_menu"
             app:labelVisibilityMode="labeled"
             app:itemIconTint="@color/nav_item_tint"
             app:itemTextColor="@color/nav_item_tint"
-            app:itemActiveIndicatorStyle="@style/NavActiveIndicator"
             app:itemRippleColor="@color/nav_item_tint"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"

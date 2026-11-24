@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-  <item android:color="#FF1B4FC4" android:state_checked="true"/>
+  <!-- v2.37.66 XGesture 式底栏：选中深黑、未选中灰，不再用蓝色高亮 -->
+  <item android:color="#FF1B1B1F" android:state_checked="true"/>
   <item android:color="#FF79747E"/>
 </selector>

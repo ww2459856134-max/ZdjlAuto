@@ -227,18 +227,21 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * v2.37.7 内边距处理：
-     * 底部——导航栏画到屏幕最底，只把手势条高度垫成 padding；
+     * v2.37.7 内边距处理（v2.37.66 改悬浮胶囊后调整）：
+     * 底部——导航栏改为 XGesture 式悬浮胶囊，不再贴底；
+     * 在 XML 里 12dp 悬空间距的基础上叠加手势条高度到底部 margin；
      * 顶部——把状态栏高度垫给根布局，避免工具栏被状态栏压住。
      */
     private void applyBottomInset() {
         final BottomNavigationView nav = findViewById(R.id.bottom_nav);
         if (nav != null) {
-            final int baseBottom = nav.getPaddingBottom();
+            final int baseBottomMargin =
+                    ((ViewGroup.MarginLayoutParams) nav.getLayoutParams()).bottomMargin;
             ViewCompat.setOnApplyWindowInsetsListener(nav, (v, insets) -> {
                 int navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
-                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(),
-                        v.getPaddingRight(), baseBottom + navBar);
+                ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+                lp.bottomMargin = baseBottomMargin + navBar;
+                v.setLayoutParams(lp);
                 return insets;
             });
             ViewCompat.requestApplyInsets(nav);
