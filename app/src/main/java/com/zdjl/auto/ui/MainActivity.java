@@ -14,7 +14,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.RecyclerView;
+
+import android.widget.AbsListView;
+import android.widget.ScrollView;
 
 import com.zdjl.auto.R;
 
@@ -138,6 +143,9 @@ public class MainActivity extends AppCompatActivity {
                 .commit();
         currentTab = tab;
 
+        // v2.37.69 胶囊悬浮在内容之上（对齐 XGesture：内容从胶囊底下穿过）
+        applyNavClearance();
+
         int menuId;
         switch (tab) {
             case TAB_MARKET:
@@ -182,6 +190,47 @@ public class MainActivity extends AppCompatActivity {
     /** 从脚本市场导入成功后跳回"我的脚本"。 */
     public void jumpToMyScripts() {
         switchTab(TAB_SCRIPTS);
+    }
+
+    /**
+     * v2.37.69 胶囊底栏悬浮在内容之上后，给当前页的滚动列表垫底部让位空间：
+     * clipToPadding=false + paddingBottom = 原 padding + 胶囊52dp + 悬空12dp + 手势条高度。
+     * 这样列表最后一项能完整滚出胶囊区域，其余内容则从半透明胶囊底下穿过。
+     */
+    private void applyNavClearance() {
+        getSupportFragmentManager().executePendingTransactions();
+        View root = findViewById(R.id.fragment_container);
+        if (root instanceof ViewGroup) {
+            applyClearanceRecursive((ViewGroup) root);
+        }
+    }
+
+    private void applyClearanceRecursive(View v) {
+        if (v instanceof RecyclerView || v instanceof AbsListView
+                || v instanceof NestedScrollView || v instanceof ScrollView) {
+            applyClearanceTo(v);
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                applyClearanceRecursive(g.getChildAt(i));
+            }
+        }
+    }
+
+    private void applyClearanceTo(final View v) {
+        final int density = Math.round(getResources().getDisplayMetrics().density);
+        // 胶囊 52dp + 底部悬空 12dp
+        final int clearance = 64 * density;
+        final int basePad = v.getPaddingBottom();
+        ((ViewGroup) v).setClipToPadding(false);
+        ViewCompat.setOnApplyWindowInsetsListener(v, (vv, insets) -> {
+            int navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            vv.setPadding(vv.getPaddingLeft(), vv.getPaddingTop(),
+                    vv.getPaddingRight(), basePad + clearance + navBar);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(v);
     }
 
     @Override
