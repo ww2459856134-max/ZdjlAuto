@@ -227,6 +227,7 @@ public class MainActivity extends AppCompatActivity {
             lp.leftMargin = 0;
             lp.rightMargin = 0;
             navBaseBottomMargin = 0;
+            setComposeHeight(composeView, ViewGroup.LayoutParams.MATCH_PARENT);
             pill.setVisibility(View.VISIBLE);
             composeView.setVisibility(View.GONE);
             pill.rebuildItems();
@@ -237,15 +238,20 @@ public class MainActivity extends AppCompatActivity {
             lp.leftMargin = 24 * d;
             lp.rightMargin = 24 * d;
             navBaseBottomMargin = 12 * d;
+            setComposeHeight(composeView, ViewGroup.LayoutParams.MATCH_PARENT);
             pill.setVisibility(View.VISIBLE);
             composeView.setVisibility(View.GONE);
             pill.rebuildItems();
         } else {
-            // Miuix 悬浮导航：XGesture 原样玻璃导航（Compose）
-            lp.height = 56 * d;
+            // Miuix 悬浮导航：XGesture 原样玻璃导航（Compose）。
+            // v2.37.76：组件自身高度 showLabels=true 时为 62dp，内部还垫
+            // 8dp+手势条的底部 padding，外层不能写死高度——写死 56dp 会把
+            // 文字整段裁掉（未选中项标签消失、选中项文字叠在图标上）。
+            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             lp.leftMargin = 24 * d;
             lp.rightMargin = 24 * d;
             navBaseBottomMargin = 12 * d;
+            setComposeHeight(composeView, ViewGroup.LayoutParams.WRAP_CONTENT);
             pill.setVisibility(View.GONE);
             composeView.setVisibility(View.VISIBLE);
             // v2.37.75 修复：之前从未 setContent，ComposeView 是空壳，底栏整条消失
@@ -255,6 +261,13 @@ public class MainActivity extends AppCompatActivity {
         host.setLayoutParams(lp);
         ViewCompat.requestApplyInsets(host);
         applyNavClearance();
+    }
+
+    /** ComposeView 的布局高度（MIUIX 档 wrap_content 让组件自量尺寸）。 */
+    private void setComposeHeight(View composeView, int h) {
+        ViewGroup.LayoutParams clp = composeView.getLayoutParams();
+        clp.height = h;
+        composeView.setLayoutParams(clp);
     }
 
     /** 把当前皮肤/样式的菜单项喂给 Compose 玻璃导航，并接上点击回调。 */
@@ -427,8 +440,11 @@ public class MainActivity extends AppCompatActivity {
         if (host != null) {
             ViewCompat.setOnApplyWindowInsetsListener(host, (v, insets) -> {
                 int navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+                // v2.37.76 Miuix 档：IosLiquidGlassNavigationBar 内部自己避让手势条
+                // （8dp + navBar 底 padding），外层不再叠加，否则双重让位、胶囊悬空过高
+                boolean miuix = BottomNavStyle.get(this) == BottomNavStyle.MIUIX;
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-                lp.bottomMargin = navBaseBottomMargin + navBar;
+                lp.bottomMargin = navBaseBottomMargin + (miuix ? 0 : navBar);
                 v.setLayoutParams(lp);
                 return insets;
             });
