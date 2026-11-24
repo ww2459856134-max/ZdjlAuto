@@ -168,6 +168,39 @@ public class Script {
         this.actions = actions == null ? new ArrayList<Action>() : actions;
     }
 
+    // ---------------- v2.37.79 任务标签（照搬 TouchTool） ----------------
+
+    /** 标签名列表（空 = 未分类）。 */
+    private List<String> tags = new ArrayList<>();
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags == null ? new ArrayList<>() : tags;
+    }
+
+    /** 是否属于指定标签（"未分类"= 无任何标签）。 */
+    public boolean inTag(String tag) {
+        if ("未分类".equals(tag)) {
+            return tags.isEmpty();
+        }
+        return tags.contains(tag);
+    }
+
+    public boolean addTag(String tag) {
+        if (tag != null && !tag.trim().isEmpty() && !tags.contains(tag)) {
+            tags.add(tag.trim());
+            return true;
+        }
+        return false;
+    }
+
+    public boolean removeTag(String tag) {
+        return tags.remove(tag);
+    }
+
     // ---------------- v2.37.30 脚本级监听钩子 ----------------
 
     /**

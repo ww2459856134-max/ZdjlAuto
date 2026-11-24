@@ -60,6 +60,12 @@ public class ScriptListFragment extends Fragment {
     /** 全量脚本（reload 结果），过滤/排序后交给 adapter。 */
     private final List<Script> allScripts = new ArrayList<>();
 
+    // ---------------- v2.37.79 任务标签（照搬 TouchTool） ----------------
+    /** 当前筛选标签："全部" / 标签名 / "未分类"。 */
+    private String currentTag = "全部";
+    /** 手动创建、尚未挂到任务上的标签登记表（挂上任务后入库）。 */
+    private java.util.Set<String> tagRegistry;
+
     private RecordOverlay recordOverlay;
     private RecordSession recordSession;
     private View recordIndicator;
@@ -89,6 +95,10 @@ public class ScriptListFragment extends Fragment {
                 // v2.37.32 TouchTool 皮肤默认双列任务卡
                 com.zdjl.auto.ui.Skin.current(requireContext())
                         == com.zdjl.auto.ui.Skin.TOUCHTOOL);
+        // v2.37.79 任务标签：恢复上次筛选 + 标签登记表
+        currentTag = uiPrefs.getString("currentTag", "全部");
+        tagRegistry = new java.util.HashSet<>(uiPrefs.getStringSet(
+                "tagRegistry", java.util.Collections.emptySet()));
 
         // v2.37.32 TouchTool 皮肤：主页没有统计卡，整块隐藏
         if (com.zdjl.auto.ui.Skin.current(requireContext())
@@ -167,7 +177,8 @@ public class ScriptListFragment extends Fragment {
             view.findViewById(R.id.sort_btn).setVisibility(View.GONE);
             hash.setVisibility(View.VISIBLE);
             download.setVisibility(View.VISIBLE);
-            hash.setOnClickListener(v -> showSortMenu());
+            // v2.37.79 「#」改为任务标签管理入口（排序挪进管理弹窗）
+            hash.setOnClickListener(v -> showTagManager());
             download.setOnClickListener(v -> showImportMenu());
         }
 
@@ -300,8 +311,249 @@ public class ScriptListFragment extends Fragment {
             }
             list = filtered;
         }
+        // v2.37.79 标签筛选（"全部" 不过滤）
+        if (!"全部".equals(currentTag)) {
+            List<Script> byTag = new ArrayList<>();
+            for (Script s : list) {
+                if (s.inTag(currentTag)) {
+                    byTag.add(s);
+                }
+            }
+            list = byTag;
+        }
         adapter.submit(list, pinned);
         emptyView.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    // ---------------- v2.37.79 任务标签（照搬 TouchTool） ----------------
+
+    /** 标签全集 = 已挂到任务上的（DB）+ 手动创建登记的，按字母序。 */
+    private List<String> collectAllTags() {
+        java.util.Set<String> set = new java.util.HashSet<>(tagRegistry);
+        set.addAll(ScriptRepository.get(requireContext()).getAllTags());
+        List<String> out = new ArrayList<>(set);
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    private void persistTagRegistry() {
+        uiPrefs.edit().putStringSet("tagRegistry", tagRegistry).apply();
+    }
+
+    /** 重建标签页签（全部 / 各标签 / 未分类），无标签且无未分类任务时隐藏。 */
+    private void buildTagTabs() {
+        if (!isAdded() || getView() == null) {
+            return;
+        }
+        android.widget.LinearLayout row = getView().findViewById(R.id.tag_tab_row);
+        View scroll = getView().findViewById(R.id.tag_tabs_scroll);
+        if (row == null || scroll == null) {
+            return;
+        }
+        boolean tt = com.zdjl.auto.ui.Skin.current(requireContext())
+                == com.zdjl.auto.ui.Skin.TOUCHTOOL;
+        if (!tt) {
+            scroll.setVisibility(View.GONE);
+            return;
+        }
+        row.removeAllViews();
+        List<String> tabs = new ArrayList<>();
+        tabs.add("全部");
+        tabs.addAll(collectAllTags());
+        tabs.add("未分类");
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        for (String tab : tabs) {
+            TextView tv = new TextView(requireContext());
+            tv.setText(tab);
+            tv.setTextSize(13);
+            tv.setPadding((int) (14 * dm.density), (int) (7 * dm.density),
+                    (int) (14 * dm.density), (int) (7 * dm.density));
+            tv.setOnClickListener(v -> {
+                currentTag = tab;
+                uiPrefs.edit().putString("currentTag", tab).apply();
+                buildTagTabs();
+                applyFilterAndSort();
+            });
+            if (tab.equals(currentTag)) {
+                tv.setBackgroundResource(R.drawable.bg_tag_tab_sel);
+                tv.setTypeface(tv.getTypeface(), android.graphics.Typeface.BOLD);
+                tv.setTextColor(getResources().getColor(R.color.primary));
+            } else {
+                tv.setBackground(null);
+                tv.setTypeface(tv.getTypeface(), android.graphics.Typeface.NORMAL);
+                tv.setTextColor(getResources().getColor(R.color.text_secondary));
+            }
+            android.widget.LinearLayout.LayoutParams lp =
+                    new android.widget.LinearLayout.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = (int) (10 * dm.density);
+            row.addView(tv, lp);
+        }
+        scroll.setVisibility(View.VISIBLE);
+    }
+
+    /** 「#」标签管理：添加 / 删除标签，排序入口挪到这里。 */
+    private void showTagManager() {
+        android.widget.LinearLayout box = new android.widget.LinearLayout(requireContext());
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad / 2, pad, pad / 2);
+
+        List<String> tags = collectAllTags();
+        if (tags.isEmpty()) {
+            TextView empty = new TextView(requireContext());
+            empty.setText("还没有标签，点下方「添加标签」创建");
+            empty.setTextSize(13);
+            empty.setTextColor(getResources().getColor(R.color.text_secondary));
+            box.addView(empty);
+        }
+        for (String tag : tags) {
+            android.widget.LinearLayout r = new android.widget.LinearLayout(requireContext());
+            r.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            r.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            TextView name = new TextView(requireContext());
+            name.setText(tag);
+            name.setTextSize(15);
+            name.setTextColor(getResources().getColor(R.color.text_primary));
+            r.addView(name, new android.widget.LinearLayout.LayoutParams(
+                    0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView del = new TextView(requireContext());
+            del.setText("✕");
+            del.setTextSize(15);
+            del.setPadding((int) (12 * getResources().getDisplayMetrics().density), 0,
+                    (int) (4 * getResources().getDisplayMetrics().density), 0);
+            del.setTextColor(getResources().getColor(R.color.text_secondary));
+            del.setOnClickListener(v -> confirmDeleteTag(tag));
+            r.addView(del);
+            box.addView(r, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    (int) (44 * getResources().getDisplayMetrics().density)));
+        }
+
+        TextView add = new TextView(requireContext());
+        add.setText("＋ 添加标签");
+        add.setTextSize(15);
+        add.setTextColor(getResources().getColor(R.color.primary));
+        add.setPadding(0, (int) (12 * getResources().getDisplayMetrics().density), 0,
+                (int) (6 * getResources().getDisplayMetrics().density));
+        add.setOnClickListener(v -> showAddTagDialog());
+        box.addView(add);
+
+        new GlassDialogBuilder(requireContext())
+                .setTitle("标签管理")
+                .setView(box)
+                .setNeutralButton("排序方式", (d, w) -> showSortMenu())
+                .setNegativeButton("关闭", null)
+                .show();
+    }
+
+    private void showAddTagDialog() {
+        EditText input = new EditText(requireContext());
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setHint("标签名");
+        new GlassDialogBuilder(requireContext())
+                .setTitle("添加标签")
+                .setView(input)
+                .setNegativeButton("取消", null)
+                .setPositiveButton("确定", (d, w) -> {
+                    String tag = input.getText().toString().trim();
+                    if (tag.isEmpty()) {
+                        return;
+                    }
+                    if (collectAllTags().contains(tag)) {
+                        Toast.makeText(requireContext(), "标签已存在",
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    tagRegistry.add(tag);
+                    persistTagRegistry();
+                    buildTagTabs();
+                })
+                .show();
+    }
+
+    private void confirmDeleteTag(String tag) {
+        new GlassDialogBuilder(requireContext())
+                .setTitle("删除标签")
+                .setMessage("从所有任务上移除标签「" + tag + "」？")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("删除", (d, w) -> {
+                    tagRegistry.remove(tag);
+                    persistTagRegistry();
+                    if (tag.equals(currentTag)) {
+                        currentTag = "全部";
+                        uiPrefs.edit().putString("currentTag", "全部").apply();
+                    }
+                    TaskRunner.run(() -> {
+                                ScriptRepository.get(requireContext()).deleteTagEverywhere(tag);
+                                return true;
+                            },
+                            ok -> {
+                                reload();
+                                buildTagTabs();
+                            });
+                })
+                .show();
+    }
+
+    /** 给任务分配标签（长按菜单 / 标签管理入口）。 */
+    private void assignTagDialog(Script script) {
+        List<String> all = collectAllTags();
+        String[] items = all.toArray(new String[0]);
+        boolean[] checked = new boolean[items.length];
+        for (int i = 0; i < items.length; i++) {
+            checked[i] = script.getTags().contains(items[i]);
+        }
+        new GlassDialogBuilder(requireContext())
+                .setTitle("任务标签 · " + script.getName())
+                .setMultiChoiceItems(items, checked, (d, which, isChecked) ->
+                        checked[which] = isChecked)
+                .setNeutralButton("新建标签", (d, w) -> {
+                    EditText input = new EditText(requireContext());
+                    input.setInputType(InputType.TYPE_CLASS_TEXT);
+                    input.setHint("标签名");
+                    new GlassDialogBuilder(requireContext())
+                            .setTitle("新建标签")
+                            .setView(input)
+                            .setNegativeButton("取消", null)
+                            .setPositiveButton("确定", (d2, w2) -> {
+                                String tag = input.getText().toString().trim();
+                                if (tag.isEmpty()) {
+                                    return;
+                                }
+                                script.addTag(tag);
+                                tagRegistry.add(tag);
+                                persistTagRegistry();
+                                saveScriptTags(script);
+                            })
+                            .show();
+                })
+                .setNegativeButton("取消", null)
+                .setPositiveButton("确定", (d, w) -> {
+                    List<String> picked = new ArrayList<>();
+                    for (int i = 0; i < items.length; i++) {
+                        if (checked[i]) {
+                            picked.add(items[i]);
+                        }
+                    }
+                    script.setTags(picked);
+                    saveScriptTags(script);
+                })
+                .show();
+    }
+
+    private void saveScriptTags(Script script) {
+        TaskRunner.run(() -> {
+            // 只更新 tags 字段，避免整卡重写覆盖并发修改
+            ScriptRepository.get(requireContext()).save(script);
+            return true;
+        }, ok -> {
+            if (isAdded()) {
+                reload();
+                buildTagTabs();
+            }
+        });
     }
 
     /** v2.24.91 刷新统计卡片：脚本总数 / 今日运行 / 最近运行。 */
@@ -374,6 +626,8 @@ public class ScriptListFragment extends Fragment {
                     allScripts.addAll(scripts);
                     applyFilterAndSort();
                     refreshStats();
+                    // v2.37.79 标签可能变化，页签跟着重建
+                    buildTagTabs();
                 });
     }
 
@@ -575,6 +829,9 @@ public class ScriptListFragment extends Fragment {
                 pinned ? "取消置顶" : "置顶", false, () -> togglePin(script, pinned)));
         items.add(new ContextMenuPreview.Item("重命名", false,
                 () -> renameScript(script)));
+        // v2.37.79 任务标签分配入口
+        items.add(new ContextMenuPreview.Item("标签", false,
+                () -> assignTagDialog(script)));
         items.add(new ContextMenuPreview.Item("复制脚本", false,
                 () -> duplicate(script)));
         items.add(new ContextMenuPreview.Item("导出为文本", false,

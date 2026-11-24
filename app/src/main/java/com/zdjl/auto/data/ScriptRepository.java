@@ -227,6 +227,8 @@ public class ScriptRepository {
             v.put("run_count", script.getRunCount());
             // v2.37.30 脚本级监听钩子
             v.put("listen", script.getListen());
+            // v2.37.79 任务标签（JSON 数组字符串）
+            v.put("tags", tagsToJson(script.getTags()));
             // v2.37.32 启用开关（v5 新增列）
             v.put("enabled", script.isEnabled() ? 1 : 0);
 
@@ -372,6 +374,110 @@ public class ScriptRepository {
         if (enabledIdx >= 0 && !c.isNull(enabledIdx)) {
             s.setEnabled(c.getInt(enabledIdx) == 1);
         }
+        // v2.37.79 任务标签（v6 新增列，旧库缺列时安全跳过）
+        int tagsIdx = c.getColumnIndex("tags");
+        if (tagsIdx >= 0 && !c.isNull(tagsIdx)) {
+            s.setTags(tagsFromJson(c.getString(tagsIdx)));
+        }
         return s;
+    }
+
+    // ---------------- v2.37.79 任务标签 ----------------
+
+    /** 标签列表 → JSON 数组字符串。 */
+    private static String tagsToJson(List<String> tags) {
+        if (tags == null || tags.isEmpty()) {
+            return null;
+        }
+        try {
+            org.json.JSONArray a = new org.json.JSONArray();
+            for (String t : tags) {
+                a.put(t);
+            }
+            return a.toString();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** JSON 数组字符串 → 标签列表。 */
+    private static List<String> tagsFromJson(String json) {
+        List<String> out = new ArrayList<>();
+        if (json == null || json.isEmpty()) {
+            return out;
+        }
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(json);
+            for (int i = 0; i < a.length(); i++) {
+                String t = a.optString(i, null);
+                if (t != null && !t.isEmpty()) {
+                    out.add(t);
+                }
+            }
+        } catch (Exception ignored) {
+            // G18: 静默吞异常改为留痕，线上问题可查
+            android.util.Log.w("ZdjlIgnored", "ScriptRepository tags JSONException: " + ignored);
+        }
+        return out;
+    }
+
+    /** 全部标签名（按出现顺序去重）。 */
+    public List<String> getAllTags() {
+        List<String> out = new ArrayList<>();
+        SQLiteDatabase db = DbHelper.open(context, false);
+        Cursor c = db.query(DbHelper.TABLE_SCRIPT, new String[]{"tags"},
+                null, null, null, null, null);
+        try {
+            while (c.moveToNext()) {
+                int idx = c.getColumnIndex("tags");
+                if (idx < 0 || c.isNull(idx)) {
+                    continue;
+                }
+                for (String t : tagsFromJson(c.getString(idx))) {
+                    if (!out.contains(t)) {
+                        out.add(t);
+                    }
+                }
+            }
+        } finally {
+            c.close();
+        }
+        return out;
+    }
+
+    /** 删除标签：从所有任务上移除该标签（标签本身只存在任务里，无需单独表）。 */
+    public void deleteTagEverywhere(String tag) {
+        SQLiteDatabase db = DbHelper.open(context, true);
+        db.beginTransaction();
+        try {
+            Cursor c = db.query(DbHelper.TABLE_SCRIPT,
+                    new String[]{"id", "tags"}, null, null, null, null, null);
+            java.util.List<long[]> touched = new ArrayList<>();
+            java.util.List<String> newJson = new ArrayList<>();
+            try {
+                while (c.moveToNext()) {
+                    int idx = c.getColumnIndex("tags");
+                    if (idx < 0 || c.isNull(idx)) {
+                        continue;
+                    }
+                    List<String> tags = tagsFromJson(c.getString(idx));
+                    if (tags.remove(tag)) {
+                        touched.add(new long[]{c.getLong(0)});
+                        newJson.add(tagsToJson(tags));
+                    }
+                }
+            } finally {
+                c.close();
+            }
+            for (int i = 0; i < touched.size(); i++) {
+                ContentValues v = new ContentValues();
+                v.put("tags", newJson.get(i));
+                db.update(DbHelper.TABLE_SCRIPT, v, "id = ?",
+                        new String[]{String.valueOf(touched.get(i)[0])});
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 }
