@@ -5604,10 +5604,8 @@ public class FloatingService extends Service {
             return addDialogRoot;
         }
         addDialogRoot = new FrameLayout(this);
-        // v2.37.90 遮罩分工（最终版）：本悬浮窗全屏遮罩盖中部+手势条后面
-        // （88 实测统一），状态栏一条由 DialogMaskActivity 补（Activity 能
-        // 盖到状态栏后面、无系统保护层）
-        addDialogRoot.setBackgroundColor(0x59000000);
+        // v2.37.93 取消遮罩：背景透明，弹窗卡片浮在当前画面上（无变暗层）
+        addDialogRoot.setBackgroundColor(0x00000000);
         addDialogRoot.setClickable(true);
         addDialogRoot.setOnClickListener(v -> closeAddDialog());
         addDialogRoot.setFocusable(true);
@@ -5648,28 +5646,14 @@ public class FloatingService extends Service {
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                         | WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED;
         try {
-        addDialogWm.addView(addDialogRoot, addDialogParams);
-        // v2.37.92 遮罩淡入：整窗（遮罩+卡片）150ms 渐显，避免硬切闪屏
-        addDialogRoot.setAlpha(0f);
-        addDialogRoot.animate().alpha(1f).setDuration(150).start();
+            addDialogWm.addView(addDialogRoot, addDialogParams);
+            // v2.37.93 取消遮罩（用户决定）：弹窗直接浮在当前画面上，
+            // 背景不再变暗；窗口本身仍全屏可点（点空白处关闭弹窗）
+            addDialogRoot.setAlpha(0f);
+            addDialogRoot.animate().alpha(1f).setDuration(150).start();
         } catch (Exception e) {
             addDialogRoot = null;
             return null;
-        }
-        // 启动遮罩页；被系统拦截时回退为悬浮层自绘遮罩（v2.37.86 行为）
-        try {
-            Intent mi = new Intent(this, com.zdjl.auto.ui.DialogMaskActivity.class);
-            mi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                    | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-            startActivity(mi);
-            addDialogRoot.postDelayed(() -> {
-                if (addDialogRoot != null
-                        && !com.zdjl.auto.ui.DialogMaskActivity.isShowing()) {
-                    addDialogRoot.setBackgroundColor(0x59000000);
-                }
-            }, 600);
-        } catch (Exception e) {
-            addDialogRoot.setBackgroundColor(0x59000000);
         }
         return addDialogRoot;
     }
@@ -5698,7 +5682,7 @@ public class FloatingService extends Service {
 
     /** 关闭独立弹窗窗口。 */
     void closeAddDialog() {
-        // v2.37.87 同步关掉遮罩页（遮罩页点击也会转交到这里，双向收敛）
+        // 遮罩页已随 v2.37.93 取消；此调用在未显示时是空操作，保留兼容
         com.zdjl.auto.ui.DialogMaskActivity.fadeOutAndFinish();
         // v2.24.19：拾取模式下弹窗被关（含背景误触）且没有待确认的选中时，
         // 解除框线冻结，避免拾取层卡在冻结状态不再刷新
