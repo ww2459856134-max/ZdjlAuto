@@ -7872,45 +7872,67 @@ public class FloatingService extends Service {
         }
         switch (ev.getActionMasked()) {
             case android.view.MotionEvent.ACTION_MOVE: {
-                float y = ev.getRawY();
-                int target = dragRowIndex;
-                int count = scriptListView.getChildCount();
-                for (int i = 0; i < count; i++) {
-                    View ch = scriptListView.getChildAt(i);
-                    if (ch == dragRowView) {
-                        continue;
+                try {
+                    float y = ev.getRawY();
+                    int target = dragRowIndex;
+                    int count = scriptListView.getChildCount();
+                    for (int i = 0; i < count; i++) {
+                        View ch = scriptListView.getChildAt(i);
+                        if (ch == dragRowView) {
+                            continue;
+                        }
+                        int[] loc = new int[2];
+                        ch.getLocationOnScreen(loc);
+                        if (y >= loc[1] && y <= loc[1] + ch.getHeight()) {
+                            target = i;
+                            break;
+                        }
                     }
-                    int[] loc = new int[2];
-                    ch.getLocationOnScreen(loc);
-                    if (y >= loc[1] && y <= loc[1] + ch.getHeight()) {
-                        target = i;
-                        break;
+                    if (target != dragRowIndex && target >= 0
+                            && target < count) {
+                        scriptListView.removeView(dragRowView);
+                        // v2.37.96 修复拖到最后一行崩溃：remove 后子项少 1，
+                        // addView 上限 = 移除后的 childCount，超了就 clamp
+                        int maxIdx = scriptListView.getChildCount();
+                        if (target > maxIdx) {
+                            target = maxIdx;
+                        }
+                        scriptListView.addView(dragRowView, target);
+                        // 无搜索过滤时子项顺序 == loadedScripts 顺序
+                        Script item = loadedScripts.remove(dragRowIndex);
+                        if (target > loadedScripts.size()) {
+                            target = loadedScripts.size();
+                        }
+                        loadedScripts.add(target, item);
+                        dragRowIndex = target;
                     }
-                }
-                if (target != dragRowIndex && target >= 0
-                        && target < scriptListView.getChildCount()) {
-                    scriptListView.removeView(dragRowView);
-                    scriptListView.addView(dragRowView, target);
-                    // 无搜索过滤时子项顺序 == loadedScripts 顺序
-                    Script item = loadedScripts.remove(dragRowIndex);
-                    loadedScripts.add(target, item);
-                    dragRowIndex = target;
+                } catch (Exception e) {
+                    // 拖动异常不 Crash 服务：恢复状态静默结束拖动
+                    android.util.Log.w("ZdjlIgnored", "rowDrag: " + e);
+                    endRowDrag();
                 }
                 return true;
             }
             case android.view.MotionEvent.ACTION_UP:
             case android.view.MotionEvent.ACTION_CANCEL: {
-                dragRowView.setScaleX(1f);
-                dragRowView.setScaleY(1f);
-                dragRowView.setAlpha(1f);
-                dragRowView = null;
-                dragRowIndex = -1;
-                ScriptRepository.get(this).updateSortIndexes(loadedScripts);
+                endRowDrag();
                 return true;
             }
             default:
                 return true;
         }
+    }
+
+    /** 结束拖动：恢复行外观并持久化当前顺序。 */
+    private void endRowDrag() {
+        if (dragRowView != null) {
+            dragRowView.setScaleX(1f);
+            dragRowView.setScaleY(1f);
+            dragRowView.setAlpha(1f);
+            dragRowView = null;
+        }
+        dragRowIndex = -1;
+        ScriptRepository.get(this).updateSortIndexes(loadedScripts);
     }
 
     private void renderHistory(List<ExecutionLog> history) {
