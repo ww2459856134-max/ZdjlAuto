@@ -86,7 +86,10 @@ final class FloatingBall {
         } else {
             ballParams.x = marginPx;
         }
-        ballParams.y = 320;
+        // v2.37.104 纵向位置恢复上次拖到的值（x 每次由侧别/边距重新推导）
+        int savedY = Math.max(0, Math.min(dm.heightPixels - sizePx,
+                psp.getInt(FloatingService.PREF_BALL_POS_Y, 320)));
+        ballParams.y = savedY;
 
         // v2.37.32 TT 把手：吸附动画结束后翻转朝向（贴边侧直角、箭头指向屏幕内）
         com.zdjl.auto.service.FloatingDrag.setup(s, ballRoot, ballParams,
@@ -96,7 +99,10 @@ final class FloatingBall {
                         ? FloatingService.PREF_BALL_ACT_UP
                         : FloatingService.PREF_BALL_ACT_DOWN),
                 this::onBallTouchDown,
-                this::scheduleBallIdle);
+                () -> {
+                    savePosition();
+                    scheduleBallIdle();
+                });
 
         s.windowManager.addView(ballRoot, ballParams);
         applyTabSide(computeSide());
@@ -105,8 +111,30 @@ final class FloatingBall {
         ballShown = true;
         } catch (Exception e) {
             android.util.Log.w("ZdjlIgnored", "ball show: " + e);
+            // v2.37.104 addView 成功但后续步骤抛异常时，窗口必须摘除，
+            // 否则泄漏一个不可管理的悬浮窗（再次 show 会叠加第二个球）
+            if (ballRoot != null) {
+                try {
+                    s.windowManager.removeView(ballRoot);
+                } catch (Throwable ignored) {
+                }
+            }
             ballRoot = null;
             ballShown = false;
+        }
+    }
+
+    /** v2.37.104 拖动结束后记住纵向位置，服务重启后恢复。 */
+    private void savePosition() {
+        if (ballParams == null) {
+            return;
+        }
+        try {
+            com.zdjl.auto.util.Prefs.of(s, com.zdjl.auto.util.Prefs.FLOATING)
+                    .edit()
+                    .putInt(FloatingService.PREF_BALL_POS_Y, ballParams.y)
+                    .apply();
+        } catch (Throwable ignored) {
         }
     }
 

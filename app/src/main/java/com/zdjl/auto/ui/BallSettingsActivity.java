@@ -28,7 +28,16 @@ public class BallSettingsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_ball_settings);
+        // v2.37.104 页面构建异常不闪退：展示错误信息便于定位
+        try {
+            setContentView(R.layout.activity_ball_settings);
+        } catch (Throwable t) {
+            android.widget.Toast.makeText(this, "页面加载失败：" + t,
+                    android.widget.Toast.LENGTH_LONG).show();
+            android.util.Log.w("ZdjlIgnored", "ballSettings: " + t);
+            finish();
+            return;
+        }
         setTitle("悬浮球");
         sp = Prefs.of(this, Prefs.FLOATING);
 

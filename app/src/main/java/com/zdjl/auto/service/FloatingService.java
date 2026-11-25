@@ -113,6 +113,8 @@ public class FloatingService extends Service {
     public static final String PREF_BALL_IDLE_HIDE = "ball_idle_hide";
     /** v2.37.102 闲置判定时长（毫秒，500~10000，默认 3500）。 */
     public static final String PREF_BALL_IDLE_DELAY_MS = "ball_idle_delay_ms";
+    /** v2.37.104 球拖动后的纵向位置（服务重启后恢复，x 由侧别/边距推导）。 */
+    public static final String PREF_BALL_POS_Y = "ball_pos_y";
     /** v2.37.102 闲置时不透明度（5~75，默认 25）。 */
     public static final String PREF_BALL_IDLE_ALPHA = "ball_idle_alpha";
     /** v2.37.102 位置：贴边侧 "left"/"right"。 */
@@ -134,9 +136,15 @@ public class FloatingService extends Service {
 
     /** v2.37.98 按偏好键执行悬浮球手势动作。 */
     void runBallGesture(String prefKey) {
-        String act = Prefs.of(this, Prefs.FLOATING).getString(prefKey, "panel");
-        if ("panel".equals(act)) {
-            togglePanel();
+        try {
+            String act = Prefs.of(this, Prefs.FLOATING).getString(prefKey, "panel");
+            if ("panel".equals(act)) {
+                togglePanel();
+            }
+        } catch (Throwable t) {
+            // v2.37.104 手势触发面板异常不允许带崩整个服务进程
+            android.util.Log.w("ZdjlIgnored", "ballGesture: " + t);
+            toast("操作失败：" + t.getClass().getSimpleName());
         }
     }
 

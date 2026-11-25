@@ -32,6 +32,8 @@ public class ZdjlApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // v2.37.104 崩溃留痕：闪退堆栈落盘，MainActivity 启动时弹窗展示
+        com.zdjl.auto.util.CrashReporter.install(this);
         // v2.36.19 启动即恢复用户选择的深色/浅色模式（在任意界面渲染前）
         com.zdjl.auto.ui.ThemeReveal.applySavedNightMode(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {

@@ -70,6 +70,9 @@ public class MainActivity extends AppCompatActivity {
         // 悬浮球开关若已打开，App 启动时自动恢复服务
         com.zdjl.auto.service.FloatingService.ensureStartedIfEnabled(this);
 
+        // v2.37.104 上次崩溃留痕展示：闪退后首次进入主界面弹窗展示堆栈
+        showLastCrashDialog();
+
         navView = findViewById(R.id.bottom_nav);
         // v2.37.32 TouchTool 皮肤：底部导航对齐为 任务/工具/设置 三项
         boolean ttNav = com.zdjl.auto.ui.Skin.current(this)
@@ -443,6 +446,32 @@ public class MainActivity extends AppCompatActivity {
      * v2.37.7 边到边显示：内容铺满整屏，状态栏与导航栏透明。
      * 底部导航的玻璃会一直延伸到手势条下方，消除底部白条。
      */
+    /** v2.37.104 上次崩溃堆栈展示：可复制全文，确认后清除记录。 */
+    private void showLastCrashDialog() {
+        final String log = com.zdjl.auto.util.CrashReporter.readLast(this);
+        if (log == null) {
+            return;
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle("检测到上次异常退出")
+                .setMessage("请截图此页发给开发者，便于定位闪退原因。\n\n"
+                        + (log.length() > 2600 ? log.substring(0, 2600) + " …" : log))
+                .setPositiveButton("复制并清除", (d, w) -> {
+                    android.content.ClipboardManager cm =
+                            (android.content.ClipboardManager) getSystemService(
+                                    CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText(
+                                "crash", log));
+                        android.widget.Toast.makeText(this, "已复制崩溃日志",
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                    com.zdjl.auto.util.CrashReporter.clear(this);
+                })
+                .setNegativeButton("下次再说", null)
+                .show();
+    }
+
     private void setupEdgeToEdge() {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         getWindow().setStatusBarColor(Color.TRANSPARENT);
