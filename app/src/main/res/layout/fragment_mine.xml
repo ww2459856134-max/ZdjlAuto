@@ -178,7 +178,7 @@
 
         </LinearLayout>
 
-        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+        <com.zdjl.auto.ui.setting.SettingWidgetNormal
             android:id="@+id/row_floating"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -187,8 +187,7 @@
             app:rowCorner="top"
             app:swDescription="在任意界面悬浮管理任务"
             app:swIcon="@drawable/icon_touch_app"
-            app:swTitle="悬浮球任务管理器"
-            app:switchId="@+id/switch_floating" />
+            app:swTitle="悬浮球" />
 
         <com.zdjl.auto.ui.setting.SettingWidgetSwitch
             android:id="@+id/row_coord_scale"

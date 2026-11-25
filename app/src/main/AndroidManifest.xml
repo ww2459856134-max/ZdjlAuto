@@ -161,6 +161,12 @@
             android:name=".ui.OcrModelActivity"
             android:exported="false"
             android:theme="@style/Theme.Zdjl.Proxy" />
+        <!-- v2.37.98 悬浮球设置页（对齐 TT「悬浮球」页） -->
+        <activity
+            android:name=".ui.BallSettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity"
+            android:theme="@style/Theme.Zdjl" />
         <activity
             android:name=".ui.AppInfoActivity"
             android:exported="false"

@@ -81,6 +81,84 @@ final class FloatingDrag {
         });
     }
 
+    /**
+     * v2.37.98 带上下滑手势的拖拽：快速竖向滑动（竖向位移 ≥60dp 且
+     * 竖向明显大于横向）触发 onFling，球弹回原位；其余行为与旧签名一致。
+     */
+    public static void setup(FloatingService s, View root, WindowManager.LayoutParams params,
+                             Runnable onClick, boolean snap, Runnable onSnapEnd,
+                             FlingListener fling) {
+        if (fling == null) {
+            setup(s, root, params, onClick, snap, onSnapEnd);
+            return;
+        }
+        final float[] downRaw = new float[2];
+        final int[] downPos = new int[2];
+        final boolean[] dragged = {false};
+        final int touchSlop = 12;
+        final float flingDist = 60 * s.getResources().getDisplayMetrics().density;
+
+        root.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downRaw[0] = event.getRawX();
+                    downRaw[1] = event.getRawY();
+                    downPos[0] = params.x;
+                    downPos[1] = params.y;
+                    dragged[0] = false;
+                    return true;
+
+                case MotionEvent.ACTION_MOVE:
+                    float dx = event.getRawX() - downRaw[0];
+                    float dy = event.getRawY() - downRaw[1];
+                    if (Math.abs(dx) > touchSlop || Math.abs(dy) > touchSlop) {
+                        dragged[0] = true;
+                    }
+                    if (dragged[0]) {
+                        DisplayMetrics dm = s.getResources().getDisplayMetrics();
+                        params.x = (int) Math.max(0, Math.min(
+                                dm.widthPixels - root.getWidth(),
+                                downPos[0] + dx));
+                        params.y = (int) Math.max(0, Math.min(
+                                dm.heightPixels - root.getHeight() - statusBarPad(),
+                                downPos[1] + dy));
+                        s.safeUpdate(root, params);
+                    }
+                    return true;
+
+                case MotionEvent.ACTION_UP:
+                    if (dragged[0]) {
+                        float fdx = event.getRawX() - downRaw[0];
+                        float fdy = event.getRawY() - downRaw[1];
+                        if (Math.abs(fdy) >= flingDist && Math.abs(fdy) > Math.abs(fdx) * 1.5f) {
+                            // 竖向手势：球弹回原位，不贴边
+                            params.x = downPos[0];
+                            params.y = downPos[1];
+                            s.safeUpdate(root, params);
+                            fling.onFling(fdy < 0);
+                            return true;
+                        }
+                        if (snap) {
+                            snapToEdge(s, root, params, onSnapEnd);
+                        } else if (onSnapEnd != null) {
+                            onSnapEnd.run();
+                        }
+                    } else if (onClick != null) {
+                        onClick.run();
+                    }
+                    return true;
+
+                default:
+                    return false;
+            }
+        });
+    }
+
+    /** v2.37.98 竖向快速滑动回调：up=true 上滑，false 下滑。 */
+    interface FlingListener {
+        void onFling(boolean up);
+    }
+
     static int statusBarPad() {
         return 24;
     }

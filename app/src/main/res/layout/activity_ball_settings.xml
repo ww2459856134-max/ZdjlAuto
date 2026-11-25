@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.98 悬浮球设置页（对齐 TouchTool「悬浮球」页结构）：
+  胶囊提示 + 分组标签 + Switch/Normal 行卡片（复用 MineFragment 同款组件）。
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="?attr/defaultPadding"
+        android:paddingRight="?attr/defaultPadding"
+        android:paddingBottom="?attr/defaultPadding">
+
+        <!-- 顶部胶囊提示 -->
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="?attr/defaultPadding"
+            android:background="@drawable/bg_hint_pill"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="屏幕悬浮触发、外观与手势"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <!-- 分组：特色功能 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <Space
+                android:layout_width="?attr/minTouchTargetSize"
+                android:layout_height="wrap_content" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="?attr/defaultPadding"
+                android:text="特色功能"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+
+        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+            android:id="@+id/row_show_ball"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:rowCorner="top"
+            app:swDescription="需要无障碍服务已连接；开启后球体会立即出现在屏幕上"
+            app:swIcon="@drawable/icon_touch_app"
+            app:swTitle="显示悬浮球"
+            app:switchId="@+id/switch_show_ball"
+            xmlns:app="http://schemas.android.com/apk/res-auto" />
+
+        <com.zdjl.auto.ui.setting.SettingWidgetNormal
+            android:id="@+id/row_appearance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            app:rowCorner="middle"
+            app:swDescription="30 dp · 不透明度 100%"
+            app:swDescriptionAccent="true"
+            app:swIcon="@drawable/icon_palette"
+            app:swTitle="外观" />
+
+        <com.zdjl.auto.ui.setting.SettingWidgetNormal
+            android:id="@+id/row_gesture"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            app:rowCorner="bottom"
+            app:swDescription="配置上滑、下滑、侧滑、点击等手势动作"
+            app:swIcon="@drawable/icon_tune"
+            app:swTitle="手势" />
+
+    </LinearLayout>
+</ScrollView>

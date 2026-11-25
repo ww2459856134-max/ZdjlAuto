@@ -100,6 +100,31 @@ public class FloatingService extends Service {
     /** 开关悬浮球的偏好键（MineFragment 共用）。 */
     public static final String PREF_FLOATING_ENABLED = "floating_ball_enabled";
 
+    /** v2.37.98 悬浮球外观偏好：把手高度 dp（宽度 = 高度 × 0.8）。 */
+    public static final String PREF_BALL_SIZE_DP = "ball_size_dp";
+    /** v2.37.98 悬浮球外观偏好：不透明度百分比（30~100）。 */
+    public static final String PREF_BALL_ALPHA = "ball_alpha";
+    /** v2.37.98 悬浮球手势动作偏好：click/up/down，值为 "panel"/"none"。 */
+    public static final String PREF_BALL_ACT_CLICK = "ball_act_click";
+    public static final String PREF_BALL_ACT_UP = "ball_act_up";
+    public static final String PREF_BALL_ACT_DOWN = "ball_act_down";
+
+    /** v2.37.98 设置页改外观/手势后调用；服务未运行时静默跳过。 */
+    public static void refreshBallAppearance(Context context) {
+        FloatingService svc = sInstance;
+        if (svc != null && svc.ball != null) {
+            svc.mainHandler.post(svc.ball::applyAppearance);
+        }
+    }
+
+    /** v2.37.98 按偏好键执行悬浮球手势动作。 */
+    void runBallGesture(String prefKey) {
+        String act = Prefs.of(this, Prefs.FLOATING).getString(prefKey, "panel");
+        if ("panel".equals(act)) {
+            togglePanel();
+        }
+    }
+
     // 面板页面模式
     static final int MODE_LIST = 0;
     static final int MODE_DETAIL = 1;

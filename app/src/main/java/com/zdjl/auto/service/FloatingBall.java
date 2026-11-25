@@ -77,10 +77,15 @@ final class FloatingBall {
 
         // v2.37.32 TT 把手：吸附动画结束后翻转朝向（贴边侧直角、箭头指向屏幕内）
         com.zdjl.auto.service.FloatingDrag.setup(s, ballRoot, ballParams,
-                s::togglePanel, true, () -> applyTabSide(computeSide()));
+                () -> s.runBallGesture(FloatingService.PREF_BALL_ACT_CLICK), true,
+                () -> applyTabSide(computeSide()),
+                up -> s.runBallGesture(up
+                        ? FloatingService.PREF_BALL_ACT_UP
+                        : FloatingService.PREF_BALL_ACT_DOWN));
 
         s.windowManager.addView(ballRoot, ballParams);
         applyTabSide(computeSide());
+        applyAppearance();
         // 注意：悬浮球会被 MediaProjection 镜像进截屏，但这不影响图片识别——
         // 截取模板时悬浮球就在屏幕上，执行时位置/内容一致，模板区域无差异。
         // （API 34 无 excludeFromMirroring 公开 API，API 35 才加入，勿再尝试）
@@ -99,6 +104,48 @@ final class FloatingBall {
             ballShown = false;
         }
     }
+
+    /**
+     * v2.37.98 应用悬浮球外观偏好（大小/不透明度），show 时与设置页实时刷新共用。
+     * 把手为 24×30dp 的 D 形：高度 = 偏好的 dp 值，宽度按原比例 0.8 倍；
+     * 图标与文本随高度等比缩放。
+     */
+    void applyAppearance() {
+        if (ballRoot == null || ballBg == null) {
+            return;
+        }
+        android.content.SharedPreferences sp =
+                com.zdjl.auto.util.Prefs.of(s, com.zdjl.auto.util.Prefs.FLOATING);
+        int sizeDp = sp.getInt(FloatingService.PREF_BALL_SIZE_DP, 30);
+        sizeDp = Math.max(24, Math.min(72, sizeDp));
+        int alphaPct = sp.getInt(FloatingService.PREF_BALL_ALPHA, 100);
+        alphaPct = Math.max(30, Math.min(100, alphaPct));
+
+        float den = s.getResources().getDisplayMetrics().density;
+        int h = (int) (sizeDp * den);
+        int w = (int) (sizeDp * 0.8f * den);
+        android.view.ViewGroup.LayoutParams lp = ballBg.getLayoutParams();
+        lp.width = w;
+        lp.height = h;
+        ballBg.setLayoutParams(lp);
+        if (ballArrow != null) {
+            android.view.ViewGroup.LayoutParams ap = ballArrow.getLayoutParams();
+            ap.width = (int) (w * 0.8f);
+            ap.height = (int) (h * 0.66f);
+            ballArrow.setLayoutParams(ap);
+        }
+        if (ballText != null) {
+            ballText.setTextSize(11f * sizeDp / 30f);
+        }
+        if (ballBadge != null) {
+            android.view.ViewGroup.LayoutParams bp = ballBadge.getLayoutParams();
+            bp.width = (int) (18 * den * sizeDp / 30f);
+            bp.height = bp.width;
+            ballBadge.setLayoutParams(bp);
+        }
+        ballRoot.setAlpha(alphaPct / 100f);
+    }
+
     void updateBall() {
         if (ballText == null) {
             return;

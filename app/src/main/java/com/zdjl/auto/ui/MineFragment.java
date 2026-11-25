@@ -574,29 +574,11 @@ public class MineFragment extends Fragment {
                     .show();
         });
     }
-    /** 悬浮球任务管理器开关。 */
+    /** v2.37.98 悬浮球行：跳转悬浮球设置页（对齐 TT「悬浮球」页）。 */
     private void setupFloatingSwitch(View view) {
-        MaterialSwitch sw = view.findViewById(R.id.switch_floating);
-        boolean enabled = Prefs.of(requireContext(), Prefs.FLOATING)
-                .getBoolean(FloatingService.PREF_FLOATING_ENABLED, false);
-        sw.setChecked(enabled);
-
-        sw.setOnCheckedChangeListener((buttonView, checked) -> {
-            Prefs.of(requireContext(), Prefs.FLOATING)
-                    .edit()
-                    .putBoolean(FloatingService.PREF_FLOATING_ENABLED, checked)
-                    .apply();
-            if (checked) {
-                requestNotificationPermissionIfNeeded();
-                FloatingService.ensureStarted(requireContext());
-                Toast.makeText(requireContext(), "悬浮球已开启，可在任意界面管理任务",
-                        Toast.LENGTH_SHORT).show();
-            } else {
-                requireContext().stopService(
-                        new android.content.Intent(requireContext(), FloatingService.class));
-                Toast.makeText(requireContext(), "悬浮球已关闭", Toast.LENGTH_SHORT).show();
-            }
-        });
+        view.findViewById(R.id.row_floating).setOnClickListener(v ->
+                startActivity(new android.content.Intent(requireContext(),
+                        BallSettingsActivity.class)));
     }
 
     /**
