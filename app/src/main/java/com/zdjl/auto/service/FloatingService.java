@@ -5595,74 +5595,16 @@ public class FloatingService extends Service {
      * 「选择菜单」「选择功能」弹窗也按自身固定尺寸居中完整显示。
      * focusable + NOT_TOUCH_MODAL：窗口外触摸穿透，点空白处关闭。
      */
-    /** insets 回调：用真实手势条高度校正底部遮罩。 */
-    private void applyBottomMaskHeight(View root,
-            android.view.WindowInsets insets) {
-        View m = root.findViewWithTag("bottom_mask");
-        if (m == null) {
-            return;
-        }
-        int h = insets.getSystemWindowInsetBottom();
-        if (h > 0) {
-            FrameLayout.LayoutParams lp =
-                    (FrameLayout.LayoutParams) m.getLayoutParams();
-            if (lp.height != h) {
-                lp.height = h;
-                m.setLayoutParams(lp);
-            }
-        }
-    }
-
-    /** 复用弹窗容器时重新挂上底部手势条遮罩（removeAllViews 会把它清掉）。 */
-    private void reattachBottomMask() {
-        if (addDialogRoot == null) {
-            return;
-        }
-        if (addDialogRoot.findViewWithTag("bottom_mask") != null) {
-            return;
-        }
-        View m = new View(this);
-        m.setBackgroundColor(0x59000000);
-        m.setTag("bottom_mask");
-        addDialogRoot.addView(m, 0, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, bottomMaskHeight(),
-                Gravity.BOTTOM));
-    }
-
-    /** 底部遮罩高度：insets 有值用 insets，否则兜底 48dp 手势条。 */
-    private int bottomMaskHeight() {
-        try {
-            android.view.WindowInsets ins = addDialogRoot.getRootWindowInsets();
-            if (ins != null && ins.getSystemWindowInsetBottom() > 0) {
-                return ins.getSystemWindowInsetBottom();
-            }
-        } catch (Exception ignored) {
-        }
-        return (int) (48 * getResources().getDisplayMetrics().density + 0.5f);
-    }
-
     FrameLayout ensureAddDialogWindow() {
         if (addDialogRoot != null) {
             addDialogRoot.removeAllViews();
-            reattachBottomMask();
             return addDialogRoot;
         }
         addDialogRoot = new FrameLayout(this);
-        // v2.37.89 遮罩分工（两轮实测结论）：DialogMaskActivity 全屏遮罩
-        // （顶部+中部有效，但盖不到手势条后面），本悬浮窗 root 改透明、
-        // 只在底部画一条手势条高度的遮罩补盖底部——两层各盖一段不叠加
-        addDialogRoot.setBackgroundColor(0x00000000);
-        final View bottomMask = new View(this);
-        bottomMask.setBackgroundColor(0x59000000);
-        bottomMask.setTag("bottom_mask");
-        // 初始就给 48dp 兜底高度，insets 回调来了再精确校正
-        addDialogRoot.addView(bottomMask, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, bottomMaskHeight(),
-                Gravity.BOTTOM));
-        addDialogRoot.setOnApplyWindowInsetsListener((v, insets) -> {
-            applyBottomMaskHeight(v, insets);
-            return insets;
-        });
+        // v2.37.90 遮罩分工（最终版）：本悬浮窗全屏遮罩盖中部+手势条后面
+        // （88 实测统一），状态栏一条由 DialogMaskActivity 补（Activity 能
+        // 盖到状态栏后面、无系统保护层）
+        addDialogRoot.setBackgroundColor(0x59000000);
         addDialogRoot.setClickable(true);
         addDialogRoot.setOnClickListener(v -> closeAddDialog());
         addDialogRoot.setFocusable(true);

@@ -32,11 +32,15 @@ public class DialogMaskActivity extends Activity {
             w.setNavigationBarColor(0x00000000);
         }
         FrameLayout root = new FrameLayout(this);
-        // v2.37.89 恢复全屏遮罩：87 实测本页能盖住状态栏后面（顶部 OK），
-        // 但盖不到手势条后面（底部漏）；88 只画状态栏条时 insets 高度取不到
-        // 导致顶部又漏。所以本页全屏盖（顶部+中部），底部手势条一条由
-        // 无障碍层悬浮窗补（86 实测它能盖导航条后面），两层各盖一段不叠加
-        root.setBackgroundColor(0x59000000);
+        root.setBackgroundColor(0x00000000);
+        // v2.37.90 分工再修正：无障碍层全屏遮罩盖中部+手势条后面（88 实测
+        // 统一），本页只补状态栏一条。高度不用 insets（88 实测半透明窗口取
+        // 不到，条高 0 导致顶部漏），改用系统资源 status_bar_height
+        final View topMask = new View(this);
+        topMask.setBackgroundColor(0x59000000);
+        root.addView(topMask, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, getStatusBarHeight(),
+                Gravity.TOP));
         // 点遮罩关闭：转交悬浮服务统一走 closeAddDialog（含拾取冻结清理）
         root.setOnClickListener(v -> {
             com.zdjl.auto.service.FloatingService.closeDialogFromMask();
@@ -45,6 +49,16 @@ public class DialogMaskActivity extends Activity {
         setContentView(root, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    /** 状态栏高度：系统资源 status_bar_height，取不到时兜底 30dp。 */
+    private int getStatusBarHeight() {
+        int rid = getResources().getIdentifier(
+                "status_bar_height", "dimen", "android");
+        if (rid > 0) {
+            return getResources().getDimensionPixelSize(rid);
+        }
+        return (int) (30 * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     /** 悬浮服务关闭弹窗时同步关掉遮罩页 */
