@@ -161,18 +161,20 @@
             android:name=".ui.OcrModelActivity"
             android:exported="false"
             android:theme="@style/Theme.Zdjl.Proxy" />
-        <!-- v2.37.98 悬浮球设置页（对齐 TT「悬浮球」页） -->
+        <!-- v2.37.98 悬浮球设置页；v2.37.105 主题改 Theme.TTSetting——
+             defaultPadding/minTouchTargetSize 只定义在 TTSetting 里，
+             Theme.Zdjl 下 inflate fragment_mine 同款行组件直接 InflateException -->
         <activity
             android:name=".ui.BallSettingsActivity"
             android:exported="false"
             android:parentActivityName=".ui.MainActivity"
-            android:theme="@style/Theme.Zdjl" />
+            android:theme="@style/Theme.TTSetting" />
         <!-- v2.37.102 悬浮球外观配置页（对齐 XGesture「外观」页） -->
         <activity
             android:name=".ui.BallAppearanceActivity"
             android:exported="false"
             android:parentActivityName=".ui.BallSettingsActivity"
-            android:theme="@style/Theme.Zdjl" />
+            android:theme="@style/Theme.TTSetting" />
         <activity
             android:name=".ui.AppInfoActivity"
             android:exported="false"
