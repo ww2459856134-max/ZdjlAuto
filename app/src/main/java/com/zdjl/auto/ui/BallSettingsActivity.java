@@ -89,10 +89,10 @@ public class BallSettingsActivity extends AppCompatActivity {
         row.setDescription(size + " dp · 不透明度 " + alpha + "%");
     }
 
-    /** 外观弹窗：两条 seekbar（大小 24~72dp、不透明度 30~100%），实时预览。 */
+    /** 外观弹窗：两条 seekbar（大小 36~96dp、不透明度 30~100%），实时预览。 */
     private void showAppearanceDialog(com.zdjl.auto.ui.setting.SettingWidgetNormal row) {
-        int size = sp.getInt(FloatingService.PREF_BALL_SIZE_DP, 30);
-        int alpha = sp.getInt(FloatingService.PREF_BALL_ALPHA, 100);
+        int size = sp.getInt(FloatingService.PREF_BALL_SIZE_DP, 48);
+        int alpha = sp.getInt(FloatingService.PREF_BALL_ALPHA, 88);
 
         float den = getResources().getDisplayMetrics().density;
         LinearLayout box = new LinearLayout(this);
@@ -104,8 +104,8 @@ public class BallSettingsActivity extends AppCompatActivity {
         TextView alphaLabel = new TextView(this);
         SeekBar sizeBar = new SeekBar(this);
         SeekBar alphaBar = new SeekBar(this);
-        sizeBar.setMax(72 - 24);
-        sizeBar.setProgress(size - 24);
+        sizeBar.setMax(96 - 36);
+        sizeBar.setProgress(size - 36);
         alphaBar.setMax(100 - 30);
         alphaBar.setProgress(alpha - 30);
         sizeLabel.setText("大小：" + size + " dp");
@@ -114,12 +114,12 @@ public class BallSettingsActivity extends AppCompatActivity {
         // 松手才落库+应用，拖动中只刷新文案（避免高频写盘）
         sizeBar.setOnSeekBarChangeListener(new SimpleSeek() {
             @Override public void onStopTrackingTouch(SeekBar sb) {
-                int v = 24 + sb.getProgress();
+                int v = 36 + sb.getProgress();
                 sp.edit().putInt(FloatingService.PREF_BALL_SIZE_DP, v).apply();
                 FloatingService.refreshBallAppearance(BallSettingsActivity.this);
             }
             @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
-                sizeLabel.setText("大小：" + (24 + p) + " dp");
+                sizeLabel.setText("大小：" + (36 + p) + " dp");
             }
         });
         alphaBar.setOnSeekBarChangeListener(new SimpleSeek() {

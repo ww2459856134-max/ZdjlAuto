@@ -25,7 +25,6 @@ final class FloatingBall {
     View ballRoot;
     WindowManager.LayoutParams ballParams;
     TextView ballText;
-    android.widget.ImageView ballArrow;
     TextView ballBadge;
     boolean ballShown;
 
@@ -56,7 +55,6 @@ final class FloatingBall {
                 .wrapContextIfAvailable(ttCtx);
         ballRoot = LayoutInflater.from(ttCtx).inflate(R.layout.overlay_task_ball, null);
         ballText = ballRoot.findViewById(R.id.ball_text);
-        ballArrow = ballRoot.findViewById(R.id.ball_arrow);
         ballBadge = ballRoot.findViewById(R.id.ball_badge);
         ballBg = ballRoot.findViewById(R.id.ball_bg);
 
@@ -64,9 +62,11 @@ final class FloatingBall {
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
 
+        // v2.37.100 XGesture 球：正方形窗口，边长 = 偏好 dp（36~96，默认 48）
+        int sizePx = ballSizePx();
         ballParams = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                sizePx,
+                sizePx,
                 type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
@@ -106,44 +106,59 @@ final class FloatingBall {
     }
 
     /**
-     * v2.37.98 应用悬浮球外观偏好（大小/不透明度），show 时与设置页实时刷新共用。
-     * 把手为 24×30dp 的 D 形：高度 = 偏好的 dp 值，宽度按原比例 0.8 倍；
-     * 图标与文本随高度等比缩放。
+     * v2.37.100 应用悬浮球外观偏好（大小/不透明度），show 时与设置页实时刷新共用。
+     * 对齐 XGesture：窗口为正方形（36~96dp，默认 48），球体占窗 72%；
+     * 不透明度 30~100%（默认 88%）只作用在球体上，进度文本/角标不受影响。
      */
     void applyAppearance() {
-        if (ballRoot == null || ballBg == null) {
+        if (ballRoot == null) {
             return;
         }
         android.content.SharedPreferences sp =
                 com.zdjl.auto.util.Prefs.of(s, com.zdjl.auto.util.Prefs.FLOATING);
-        int sizeDp = sp.getInt(FloatingService.PREF_BALL_SIZE_DP, 30);
-        sizeDp = Math.max(24, Math.min(72, sizeDp));
-        int alphaPct = sp.getInt(FloatingService.PREF_BALL_ALPHA, 100);
+        int sizeDp = sp.getInt(FloatingService.PREF_BALL_SIZE_DP, 48);
+        sizeDp = Math.max(36, Math.min(96, sizeDp));
+        int alphaPct = sp.getInt(FloatingService.PREF_BALL_ALPHA, 88);
         alphaPct = Math.max(30, Math.min(100, alphaPct));
 
         float den = s.getResources().getDisplayMetrics().density;
-        int h = (int) (sizeDp * den);
-        int w = (int) (sizeDp * 0.8f * den);
-        android.view.ViewGroup.LayoutParams lp = ballBg.getLayoutParams();
-        lp.width = w;
-        lp.height = h;
-        ballBg.setLayoutParams(lp);
-        if (ballArrow != null) {
-            android.view.ViewGroup.LayoutParams ap = ballArrow.getLayoutParams();
-            ap.width = (int) (w * 0.8f);
-            ap.height = (int) (h * 0.66f);
-            ballArrow.setLayoutParams(ap);
+        int sizePx = (int) (sizeDp * den);
+        if (ballParams != null
+                && ballParams.width != sizePx) {
+            ballParams.width = sizePx;
+            ballParams.height = sizePx;
+            s.safeUpdate(ballRoot, ballParams);
+        }
+        if (ballBg instanceof FloatOrbView) {
+            ((FloatOrbView) ballBg).setOrbOpacity(alphaPct / 100f);
+            try {
+                ((FloatOrbView) ballBg).setBallColor(
+                        com.google.android.material.color.MaterialColors
+                                .getColor(ballRoot,
+                                        com.google.android.material.R.attr.colorPrimary));
+            } catch (Throwable t) {
+                ((FloatOrbView) ballBg).setBallColor(0xFF505D9B);
+            }
         }
         if (ballText != null) {
-            ballText.setTextSize(11f * sizeDp / 30f);
+            ballText.setTextSize(12f * sizeDp / 48f);
         }
         if (ballBadge != null) {
             android.view.ViewGroup.LayoutParams bp = ballBadge.getLayoutParams();
-            bp.width = (int) (18 * den * sizeDp / 30f);
+            bp.width = (int) (18 * den * sizeDp / 48f);
             bp.height = bp.width;
             ballBadge.setLayoutParams(bp);
         }
-        ballRoot.setAlpha(alphaPct / 100f);
+        ballRoot.setAlpha(1f);
+    }
+
+    /** 窗口边长 px（含贴边余量 8dp，避免球被裁掉半个描边）。 */
+    private int ballSizePx() {
+        android.content.SharedPreferences sp =
+                com.zdjl.auto.util.Prefs.of(s, com.zdjl.auto.util.Prefs.FLOATING);
+        int sizeDp = sp.getInt(FloatingService.PREF_BALL_SIZE_DP, 48);
+        sizeDp = Math.max(36, Math.min(96, sizeDp));
+        return (int) (sizeDp * s.getResources().getDisplayMetrics().density);
     }
 
     void updateBall() {
@@ -165,31 +180,10 @@ final class FloatingBall {
         return ballParams.x + ballRoot.getWidth() / 2 <= dm.widthPixels / 2;
     }
 
-    /** v2.37.40 按停靠边生成 TT PlayFloatView.refreshCorner 同款形状：
-     * 贴边侧 CUT 0、屏幕侧 ROUNDED 10.5dp（collapsed 常量 buttonDpSize/2），
-     * 底色 = 动态取色 colorPrimary。 */
+    /** v2.37.40 按停靠边记录方向并刷新进度文本。
+     * v2.37.100 起 D 形把手改为 XGesture 玻璃球，不再需要形状着色。 */
     private void applyTabSide(boolean left) {
         dockedLeft = left;
-        if (ballBg != null) {
-            float density = s.getResources().getDisplayMetrics().density;
-            float r = 10.5f * density;
-            android.graphics.drawable.GradientDrawable bg =
-                    new android.graphics.drawable.GradientDrawable();
-            // 顺序：topLeft、topRight、bottomRight、bottomLeft
-            if (left) {
-                bg.setCornerRadii(new float[]{0, 0, r, r, r, r, 0, 0});
-            } else {
-                bg.setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});
-            }
-            try {
-                bg.setColor(com.google.android.material.color.MaterialColors
-                        .getColor(ballBg,
-                                com.google.android.material.R.attr.colorPrimary));
-            } catch (Throwable t) {
-                bg.setColor(0xFF505D9B);
-            }
-            ballBg.setBackground(bg);
-        }
         refreshNow();
     }
 
@@ -202,30 +196,16 @@ final class FloatingBall {
         int total = EngineState.getTotalActions();
         int idx = EngineState.getCurrentIndex();
         boolean showText = false;
-        int minWidthDp = 24;
         if (st == EngineState.Status.RUNNING && total > 0 && idx >= 0) {
             int percent = Math.min(100, (int) ((idx + 1) * 100f / total));
             ballText.setText(percent + "%");
             showText = true;
-            minWidthDp = 44;
         } else if (st == EngineState.Status.PAUSED) {
             ballText.setText("‖");
             showText = true;
-            minWidthDp = 24;
         }
-        // v2.37.40 TT 把手：空闲态显示指向屏幕内的 M3 chevron，运行态显示进度
+        // v2.37.100 XGesture 玻璃球：空闲态无箭头，运行态显示进度
         ballText.setVisibility(showText ? View.VISIBLE : View.GONE);
-        if (ballArrow != null) {
-            ballArrow.setVisibility(showText ? View.GONE : View.VISIBLE);
-            ballArrow.setImageResource(dockedLeft
-                    ? R.drawable.ic_chevron_right_white
-                    : R.drawable.ic_chevron_left_white);
-        }
-        if (ballBg != null) {
-            ballBg.setMinimumWidth((int) (minWidthDp
-                    * s.getResources().getDisplayMetrics().density));
-            ballBg.requestLayout();
-        }
         int q = EngineState.getQueue().size();
         if (ballBadge != null) {
             ballBadge.setVisibility(q > 0 ? View.VISIBLE : View.GONE);

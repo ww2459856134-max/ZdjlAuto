@@ -65,7 +65,7 @@
             android:layout_height="wrap_content"
             xmlns:app="http://schemas.android.com/apk/res-auto"
             app:rowCorner="middle"
-            app:swDescription="30 dp · 不透明度 100%"
+            app:swDescription="48 dp · 不透明度 88%"
             app:swDescriptionAccent="true"
             app:swIcon="@drawable/icon_palette"
             app:swTitle="外观" />
