@@ -583,8 +583,6 @@ public class FloatingService extends Service {
     // 「选择菜单」「选择功能」「节点配置」「选择应用」共用独立弹窗窗口
     // （全屏半透明层，尺寸与主窗口解耦）
     FrameLayout addDialogRoot;
-    /** 弹窗窗口实际挂在哪个 WindowManager（v2.37.86 可能是无障碍层的） */
-    WindowManager addDialogWm;
     private WindowManager.LayoutParams addDialogParams;
     // 应用选择弹窗的视图引用（复用独立弹窗窗口）
     LinearLayout appPickGrid;
@@ -5598,13 +5596,11 @@ public class FloatingService extends Service {
     FrameLayout ensureAddDialogWindow() {
         if (addDialogRoot != null) {
             addDialogRoot.removeAllViews();
-            // 复用窗口：确保处于完全不透明状态（中断可能未完成的动画）
-            addDialogRoot.animate().cancel();
-            addDialogRoot.setAlpha(1f);
             return addDialogRoot;
         }
         addDialogRoot = new FrameLayout(this);
-        // v2.37.93 取消遮罩：背景透明，弹窗卡片浮在当前画面上（无变暗层）
+        // v2.37.94 取消遮罩：背景透明，弹窗卡片直接浮在当前画面上，
+        // 背景不变暗；窗口仍全屏可点，点空白处关闭弹窗
         addDialogRoot.setBackgroundColor(0x00000000);
         addDialogRoot.setClickable(true);
         addDialogRoot.setOnClickListener(v -> closeAddDialog());
@@ -5622,35 +5618,18 @@ public class FloatingService extends Service {
         int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
-        // v2.37.86 状态栏/底部颜色不一致修复：部分系统会限制悬浮窗延伸进
-        // 状态栏后面并在那里画保护层，遮罩盖不到导致颜色不一致。
-        // 无障碍层窗口（TYPE_ACCESSIBILITY_OVERLAY）不受此限制，优先使用
-        addDialogWm = windowManager;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                && com.zdjl.auto.service.ZdjlAccessibilityService.isConnected()) {
-            type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY;
-            addDialogWm = (WindowManager) com.zdjl.auto.service.ZdjlAccessibilityService
-                    .get().getSystemService(WINDOW_SERVICE);
-        }
         addDialogParams = new WindowManager.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 type,
-                // v2.37.85 FLAG_LAYOUT_NO_LIMITS：窗口延伸到状态栏/手势条后面，
-                // 遮罩统一盖满全屏，避免状态栏与底部区域颜色和弹窗区不一致
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
         // 键盘弹出时压缩窗口（全屏），卡片保持居中可见
         addDialogParams.softInputMode =
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                         | WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED;
         try {
-            addDialogWm.addView(addDialogRoot, addDialogParams);
-            // v2.37.93 取消遮罩（用户决定）：弹窗直接浮在当前画面上，
-            // 背景不再变暗；窗口本身仍全屏可点（点空白处关闭弹窗）
-            addDialogRoot.setAlpha(0f);
-            addDialogRoot.animate().alpha(1f).setDuration(150).start();
+            windowManager.addView(addDialogRoot, addDialogParams);
         } catch (Exception e) {
             addDialogRoot = null;
             return null;
@@ -5658,51 +5637,21 @@ public class FloatingService extends Service {
         return addDialogRoot;
     }
 
-    /** v2.37.87 遮罩页点击转交：关闭整个弹窗（主线程安全，Activity 事件在主线程） */
-    public static void closeDialogFromMask() {
-        FloatingService s = sInstance;
-        if (s != null) {
-            s.closeAddDialog();
-        }
-    }
-
-    /**
-     * 关闭弹窗但保留遮罩：弹窗之间切换（选择功能 → 参数配置）时用，
-     * 避免遮罩先拆再建的瞬间闪一下（v2.37.91）。窗口和遮罩页都保持原样，
-     * 只清掉卡片内容；下一个弹窗 ensureAddDialogWindow 会复用同一窗口。
-     */
-    void closeAddDialogKeepMask() {
-        if (nodePickRoot != null && pickSelNode == null) {
-            pickFramesFrozen = false;
-        }
-        if (addDialogRoot != null) {
-            addDialogRoot.removeAllViews();
-        }
-    }
-
     /** 关闭独立弹窗窗口。 */
     void closeAddDialog() {
-        // 遮罩页已随 v2.37.93 取消；此调用在未显示时是空操作，保留兼容
-        com.zdjl.auto.ui.DialogMaskActivity.fadeOutAndFinish();
         // v2.24.19：拾取模式下弹窗被关（含背景误触）且没有待确认的选中时，
         // 解除框线冻结，避免拾取层卡在冻结状态不再刷新
         if (nodePickRoot != null && pickSelNode == null) {
             pickFramesFrozen = false;
         }
         if (addDialogRoot != null) {
-            final FrameLayout r = addDialogRoot;
+            try {
+                windowManager.removeView(addDialogRoot);
+            } catch (Exception ignored) {
+            // G18: 静默吞异常改为留痕，线上问题可查
+            android.util.Log.w("ZdjlIgnored", "FloatingService Exception: " + ignored);
+        }
             addDialogRoot = null;
-            // v2.37.92 遮罩淡出：150ms 渐隐后再移除窗口，避免硬切闪屏
-            r.animate().alpha(0f).setDuration(150).withEndAction(() -> {
-                try {
-                    (addDialogWm != null ? addDialogWm : windowManager)
-                            .removeView(r);
-                } catch (Exception ignored) {
-                    // G18: 静默吞异常改为留痕，线上问题可查
-                    android.util.Log.w("ZdjlIgnored",
-                            "FloatingService Exception: " + ignored);
-                }
-            }).start();
         }
     }
 
@@ -5931,8 +5880,7 @@ public class FloatingService extends Service {
         editScript.getActions().add(a);
         int index = editScript.getActions().size() - 1;
         persistEditScript("已添加「" + type.getLabel() + "」节点");
-        // v2.37.91 保留遮罩切换：先拆遮罩再建参数弹窗会闪一下
-        closeAddDialogKeepMask();
+        closeAddDialog();
         renderEditNodes();
         openNodeConfig(a, index);
     }
@@ -5959,8 +5907,7 @@ public class FloatingService extends Service {
         editScript.getActions().add(a);
         int index = editScript.getActions().size() - 1;
         persistEditScript("已从剪贴板插入节点");
-        // v2.37.91 保留遮罩切换：避免遮罩闪一下
-        closeAddDialogKeepMask();
+        closeAddDialog();
         renderEditNodes();
         openNodeConfig(a, index);
     }

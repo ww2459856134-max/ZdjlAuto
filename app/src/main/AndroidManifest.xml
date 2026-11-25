@@ -171,19 +171,6 @@
             android:theme="@style/Theme.Zdjl.Proxy" />
 
         <!--
-            v2.37.87 弹窗遮罩页：照 TouchTool 快捷菜单用透明 Activity 承载全屏
-            遮罩。系统会限制悬浮窗延伸进状态栏后面并画保护层，而 Activity 窗口
-            可以完整覆盖含状态栏的整屏，遮罩颜色全屏统一。弹窗卡片仍在无障碍层
-            悬浮窗中，层级高于本页。
-        -->
-        <activity
-            android:name=".ui.DialogMaskActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:taskAffinity="com.zdjl.auto.mask"
-            android:theme="@style/Theme.Zdjl.Proxy" />
-
-        <!--
             悬浮球任务管理器：前台服务常驻，承载悬浮球与任务面板。
             targetSdk 34 要求前台服务声明类型，specialUse 需要附带用途说明属性。
         -->
