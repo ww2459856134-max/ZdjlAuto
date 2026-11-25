@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- v2.24.76 图标前景：霓虹蓝代码括号 + 粉色执行点（方案 D），图形位于中央 66dp 安全区 -->
+<!-- v2.37.98 图标前景：极简机器人眼（双圆眼 + 微笑），图形位于中央 66dp 安全区 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- 左括号 -->
-    <path android:pathData="M40,36 26,54l14,18"
-        android:strokeColor="#38BDF8" android:strokeWidth="7"
-        android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:fillColor="@android:color/transparent"/>
-    <!-- 右括号 -->
-    <path android:pathData="M68,36l14,18-14,18"
-        android:strokeColor="#38BDF8" android:strokeWidth="7"
-        android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:fillColor="@android:color/transparent"/>
-    <!-- 执行点 -->
-    <path android:fillColor="#F472B6"
-        android:pathData="M54,42a6,6 0 1 0 0,12a6,6 0 1 0 0,-12z"/>
+    <!-- 左眼 -->
+    <path android:pathData="M40,35a13,13 0 1 0 0.01,0z" android:fillColor="#111318"/>
+    <!-- 右眼 -->
+    <path android:pathData="M68,35a13,13 0 1 0 0.01,0z" android:fillColor="#111318"/>
+    <!-- 左眼高光 -->
+    <path android:pathData="M44,40a4,4 0 1 0 0.01,0z" android:fillColor="#4F8CFF"/>
+    <!-- 右眼高光 -->
+    <path android:pathData="M72,40a4,4 0 1 0 0.01,0z" android:fillColor="#4F8CFF"/>
+    <!-- 微笑 -->
+    <path android:pathData="M30,66q24,10 48,0"
+        android:strokeColor="#111318" android:strokeWidth="5"
+        android:strokeLineCap="round" android:fillColor="@android:color/transparent"/>
 </vector>
