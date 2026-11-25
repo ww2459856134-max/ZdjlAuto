@@ -27,6 +27,11 @@ public class FloatOrbView extends View {
         super(context);
     }
 
+    /** LayoutInflater 从 XML 实例化自定义 View 必须走这个构造器。 */
+    public FloatOrbView(Context context, android.util.AttributeSet attrs) {
+        super(context, attrs);
+    }
+
     public void setBallColor(int color) {
         if (color != baseColor) {
             baseColor = color;

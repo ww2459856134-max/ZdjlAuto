@@ -47,16 +47,18 @@ final class FloatingBall {
         if (ballShown) {
             return;
         }
-        // v2.37.40 照抄 TT：把手颜色跟随系统动态取色（TT 主题为
-        // Material3Expressive.DayNight），与点击助手在同一手机上取同一套壁纸配色
-        android.content.Context ttCtx = new android.view.ContextThemeWrapper(
-                s, R.style.Theme_TTFloat);
-        ttCtx = com.google.android.material.color.DynamicColors
-                .wrapContextIfAvailable(ttCtx);
-        ballRoot = LayoutInflater.from(ttCtx).inflate(R.layout.overlay_task_ball, null);
-        ballText = ballRoot.findViewById(R.id.ball_text);
-        ballBadge = ballRoot.findViewById(R.id.ball_badge);
-        ballBg = ballRoot.findViewById(R.id.ball_bg);
+        // v2.37.101 防御：悬浮窗异常不允许炸掉整个服务进程
+        try {
+            // v2.37.40 照抄 TT：把手颜色跟随系统动态取色（TT 主题为
+            // Material3Expressive.DayNight），与点击助手在同一手机上取同一套壁纸配色
+            android.content.Context ttCtx = new android.view.ContextThemeWrapper(
+                    s, R.style.Theme_TTFloat);
+            ttCtx = com.google.android.material.color.DynamicColors
+                    .wrapContextIfAvailable(ttCtx);
+            ballRoot = LayoutInflater.from(ttCtx).inflate(R.layout.overlay_task_ball, null);
+            ballText = ballRoot.findViewById(R.id.ball_text);
+            ballBadge = ballRoot.findViewById(R.id.ball_badge);
+            ballBg = ballRoot.findViewById(R.id.ball_bg);
 
         int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -90,6 +92,11 @@ final class FloatingBall {
         // 截取模板时悬浮球就在屏幕上，执行时位置/内容一致，模板区域无差异。
         // （API 34 无 excludeFromMirroring 公开 API，API 35 才加入，勿再尝试）
         ballShown = true;
+        } catch (Exception e) {
+            android.util.Log.w("ZdjlIgnored", "ball show: " + e);
+            ballRoot = null;
+            ballShown = false;
+        }
     }
 
     void hide() {
