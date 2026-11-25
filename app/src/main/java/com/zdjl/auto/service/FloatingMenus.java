@@ -468,33 +468,43 @@ void showTypePickerDialog() {
     card.addView(titleRow, new LinearLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, s.dp(38)));
 
-    // 搜索框：浅灰圆角 + 放大镜 + 实时过滤
+    // 搜索框：复用快捷菜单搜索框样式——高 50dp、大圆角、左放大镜、右扫码图标
     FrameLayout searchBox = new FrameLayout(s);
     GradientDrawable sbBg = new GradientDrawable();
-    sbBg.setCornerRadius(s.dp(12));
-    sbBg.setColor(0xFFF4F5F7);
+    sbBg.setCornerRadius(s.dp(16));
+    sbBg.setColor(0xFFF2F4F7);
     searchBox.setBackground(sbBg);
-    searchBox.setPadding(s.dp(12), 0, s.dp(12), 0);
+    searchBox.setPadding(s.dp(14), 0, s.dp(14), 0);
     ImageView searchIc = new ImageView(s);
     searchIc.setImageResource(R.drawable.ic_act_search);
-    searchIc.setColorFilter(0xFF9AA1AB);
+    searchIc.setColorFilter(0xFF7A828D);
     searchIc.setScaleType(ImageView.ScaleType.FIT_CENTER);
     searchIc.setLayoutParams(new FrameLayout.LayoutParams(
-            s.dp(18), s.dp(18), Gravity.START | Gravity.CENTER_VERTICAL));
+            s.dp(20), s.dp(20), Gravity.START | Gravity.CENTER_VERTICAL));
     searchBox.addView(searchIc);
     EditText search = new EditText(s);
     search.setHint("搜索功能");
     search.setHintTextColor(0xFF9AA1AB);
     search.setTextColor(0xFF1A1C20);
-    search.setTextSize(13.5f);
+    search.setTextSize(15);
     search.setBackground(null);
-    search.setPadding(s.dp(26), 0, 0, 0);
+    search.setPadding(s.dp(30), 0, 0, 0);
     search.setSingleLine(true);
     search.setLayoutParams(new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, s.dp(42)));
+            FrameLayout.LayoutParams.MATCH_PARENT, s.dp(50)));
     searchBox.addView(search);
+    ImageView qrIc = new ImageView(s);
+    qrIc.setImageResource(R.drawable.ic_act_qrcode);
+    qrIc.setColorFilter(0xFF7A828D);
+    qrIc.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    qrIc.setPadding(s.dp(2), s.dp(2), s.dp(2), s.dp(2));
+    FrameLayout.LayoutParams qrLp = new FrameLayout.LayoutParams(
+            s.dp(24), s.dp(24), Gravity.END | Gravity.CENTER_VERTICAL);
+    qrIc.setLayoutParams(qrLp);
+    qrIc.setOnClickListener(v -> s.toast("选择功能暂不支持扫码搜索"));
+    searchBox.addView(qrIc);
     LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, s.dp(42));
+            FrameLayout.LayoutParams.MATCH_PARENT, s.dp(50));
     sbLp.topMargin = s.dp(10);
     card.addView(searchBox, sbLp);
 
