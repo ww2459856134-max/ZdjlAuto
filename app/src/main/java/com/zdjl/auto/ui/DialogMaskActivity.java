@@ -3,6 +3,8 @@ package com.zdjl.auto.ui;
 import android.app.Activity;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -30,7 +32,21 @@ public class DialogMaskActivity extends Activity {
             w.setNavigationBarColor(0x00000000);
         }
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0x59000000);
+        root.setBackgroundColor(0x00000000);
+        // v2.37.88 分工：中部+手势条遮罩由无障碍层悬浮窗承担（87 实测它盖
+        // 导航条后面没问题、状态栏后面被系统保护层拦截），本页只补状态栏
+        // 一条（Activity 才能盖到状态栏后面，87 实测有效）
+        final View topMask = new View(this);
+        topMask.setBackgroundColor(0x59000000);
+        root.addView(topMask, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP));
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            FrameLayout.LayoutParams lp =
+                    (FrameLayout.LayoutParams) topMask.getLayoutParams();
+            lp.height = insets.getSystemWindowInsetTop();
+            topMask.setLayoutParams(lp);
+            return insets;
+        });
         // 点遮罩关闭：转交悬浮服务统一走 closeAddDialog（含拾取冻结清理）
         root.setOnClickListener(v -> {
             com.zdjl.auto.service.FloatingService.closeDialogFromMask();

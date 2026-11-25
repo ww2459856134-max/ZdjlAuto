@@ -5601,10 +5601,10 @@ public class FloatingService extends Service {
             return addDialogRoot;
         }
         addDialogRoot = new FrameLayout(this);
-        // v2.37.87 遮罩改由透明 Activity（DialogMaskActivity）承载——
-        // 照 TouchTool 快捷菜单实现，Activity 可盖到状态栏后面且无系统保护层；
-        // 悬浮层 root 保持透明只做卡片容器与点击面，Activity 起不来时再自补遮罩
-        addDialogRoot.setBackgroundColor(0x00000000);
+        // v2.37.88 遮罩分工：无障碍层悬浮窗恢复全屏遮罩（盖中部+手势条后面，
+        // 87 把它改透明导致底部失效）；状态栏区域由 DialogMaskActivity 顶部
+        // 遮罩条补盖（Activity 才能盖到状态栏后面）
+        addDialogRoot.setBackgroundColor(0x59000000);
         addDialogRoot.setClickable(true);
         addDialogRoot.setOnClickListener(v -> closeAddDialog());
         addDialogRoot.setFocusable(true);
