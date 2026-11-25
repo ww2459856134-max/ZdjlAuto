@@ -37,15 +37,33 @@ public class BallSettingsActivity extends AppCompatActivity {
         setupGestureRow();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // 对齐 XGesture：从系统设置开完无障碍回来要立即解锁开关
+        setupShowSwitch();
+    }
+
     private void setupShowSwitch() {
         com.zdjl.auto.ui.setting.SettingWidgetSwitch row =
                 findViewById(R.id.row_show_ball);
         boolean enabled = sp.getBoolean(FloatingService.PREF_FLOATING_ENABLED, false);
-        row.setChecked(enabled);
+        // 对齐 XGesture：无障碍未连接时开关置灰，文案提示去开无障碍
+        boolean acc = com.zdjl.auto.util.PermissionUtils.isAccessibilityEnabled(this);
+        android.widget.TextView desc = row.findViewById(R.id.description);
+        if (desc != null) {
+            desc.setText(acc
+                    ? "需要无障碍服务已连接；开启后球体会立即出现在屏幕上"
+                    : "需要开启无障碍服务");
+        }
         row.setOnSwitchClickListener(null);
         com.google.android.material.materialswitch.MaterialSwitch sw = row.getSwitch();
-        sw.setChecked(enabled);
+        sw.setEnabled(acc);
+        sw.setChecked(acc && enabled);
         sw.setOnCheckedChangeListener((b, checked) -> {
+            if (!acc) {
+                return;
+            }
             sp.edit().putBoolean(FloatingService.PREF_FLOATING_ENABLED, checked).apply();
             if (checked) {
                 FloatingService.ensureStarted(this);
