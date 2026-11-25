@@ -7830,7 +7830,14 @@ public class FloatingService extends Service {
         row.addView(run);
 
         row.setOnClickListener(v -> enterDetail(s));
-        // v2.37.94 长按拖动排序（搜索过滤时禁用，避免与过滤视图错位）
+        // v2.37.97 长按拖动排序重写（照节点编辑器 attachNodeDrag 的经典偏移法）。
+        // v2.37.95/96 用 removeView+addView 跟手，但 ViewGroup.removeViewInternal
+        // 会经 cancelTouchTarget 给被拖行同步派发 ACTION_CANCEL，重入
+        // handleRowDrag 把 dragRowView 置空，随后 addView(null) 抛异常：
+        // 95 无 try-catch 直接 crash；96 的 try-catch 吞掉异常后行被移除
+        // 永不回插——视频证实手指每跨过一行就少一行。改为全程不 removeView：
+        // 被拖行 offsetTopAndBottom 跟手、相邻行让位、松手重建列表落库。
+        // 搜索过滤时禁用，避免与过滤视图错位
         row.setOnLongClickListener(v -> {
             String kw = inputSearch == null || inputSearch.getText() == null
                     ? "" : inputSearch.getText().toString().trim();
@@ -7841,71 +7848,59 @@ public class FloatingService extends Service {
             if (loadedScripts.size() < 2) {
                 return true;
             }
-            dragRowView = row;
-            dragRowIndex = scriptListView.indexOfChild(row);
-            // 拖动期间禁止 ScrollView 抢触摸
-            row.getParent().requestDisallowInterceptTouchEvent(true);
-            row.setScaleX(1.05f);
-            row.setScaleY(1.05f);
-            row.setAlpha(0.9f);
-            toast("拖动调整顺序，松手保存");
+            startRowDrag(row);
             return true;
         });
         row.setOnTouchListener((v, ev) -> handleRowDrag(ev));
         return row;
     }
 
-    // ---------------- v2.37.94 任务列表拖动排序 ----------------
+    // ---------------- 任务列表拖动排序（经典偏移法，全程无 addView） ----------------
 
     /** 拖动中的行视图；null = 未在拖动。 */
     private View dragRowView;
-    /** 拖动行当前在列表中的位置。 */
-    private int dragRowIndex = -1;
+    /** 起拖时的子项顺序快照（与 loadedScripts 一一对应）。 */
+    private final java.util.List<View> taskDragOrder = new java.util.ArrayList<>();
+    /** 上一次事件的手指屏幕 Y。 */
+    private float taskDragLastRawY;
+    /** 被拖行高度（行高一致，相邻行让位位移用它）。 */
+    private int taskDragRowH;
+    /** 长按起拖后 true；起拖前 MOVE/UP 不进入拖动逻辑。 */
+    private boolean dragActive;
+
+    /** 起拖：记录顺序快照、禁父容器拦截触摸、放大行提示。 */
+    private void startRowDrag(View row) {
+        dragRowView = row;
+        dragActive = true;
+        taskDragOrder.clear();
+        for (int i = 0; i < scriptListView.getChildCount(); i++) {
+            taskDragOrder.add(scriptListView.getChildAt(i));
+        }
+        taskDragRowH = row.getHeight() > 0 ? row.getHeight() : dp(62);
+        // 拖动期间禁止 ScrollView 抢触摸
+        row.getParent().requestDisallowInterceptTouchEvent(true);
+        row.setScaleX(1.05f);
+        row.setScaleY(1.05f);
+        row.setAlpha(0.9f);
+        toast("拖动调整顺序，松手保存");
+    }
 
     /**
-     * 拖动触摸处理：长按启动后，跟手把行插到目标位置并同步数据顺序，
-     * 松手时批量持久化 sort_index。
+     * 拖动触摸处理：DOWN 只记坐标（不消费，让按压/长按正常工作），
+     * 起拖后被拖行 offsetTopAndBottom 跟手，跨过相邻行中点时让位并同步
+     * loadedScripts 顺序，松手重建列表并批量落库。
      */
     private boolean handleRowDrag(android.view.MotionEvent ev) {
-        if (dragRowView == null) {
-            return false;
-        }
         switch (ev.getActionMasked()) {
+            case android.view.MotionEvent.ACTION_DOWN:
+                taskDragLastRawY = ev.getRawY();
+                return false;
             case android.view.MotionEvent.ACTION_MOVE: {
+                if (!dragActive || dragRowView == null) {
+                    return false;
+                }
                 try {
-                    float y = ev.getRawY();
-                    int target = dragRowIndex;
-                    int count = scriptListView.getChildCount();
-                    for (int i = 0; i < count; i++) {
-                        View ch = scriptListView.getChildAt(i);
-                        if (ch == dragRowView) {
-                            continue;
-                        }
-                        int[] loc = new int[2];
-                        ch.getLocationOnScreen(loc);
-                        if (y >= loc[1] && y <= loc[1] + ch.getHeight()) {
-                            target = i;
-                            break;
-                        }
-                    }
-                    if (target != dragRowIndex && target >= 0
-                            && target < count) {
-                        scriptListView.removeView(dragRowView);
-                        // v2.37.96 修复拖到最后一行崩溃：remove 后子项少 1，
-                        // addView 上限 = 移除后的 childCount，超了就 clamp
-                        int maxIdx = scriptListView.getChildCount();
-                        if (target > maxIdx) {
-                            target = maxIdx;
-                        }
-                        scriptListView.addView(dragRowView, target);
-                        // 无搜索过滤时子项顺序 == loadedScripts 顺序
-                        Script item = loadedScripts.remove(dragRowIndex);
-                        if (target > loadedScripts.size()) {
-                            target = loadedScripts.size();
-                        }
-                        loadedScripts.add(target, item);
-                        dragRowIndex = target;
-                    }
+                    moveRowDrag(ev);
                 } catch (Exception e) {
                     // 拖动异常不 Crash 服务：恢复状态静默结束拖动
                     android.util.Log.w("ZdjlIgnored", "rowDrag: " + e);
@@ -7915,15 +7910,77 @@ public class FloatingService extends Service {
             }
             case android.view.MotionEvent.ACTION_UP:
             case android.view.MotionEvent.ACTION_CANCEL: {
+                if (!dragActive) {
+                    return false;
+                }
                 endRowDrag();
                 return true;
             }
             default:
-                return true;
+                return dragActive;
         }
     }
 
-    /** 结束拖动：恢复行外观并持久化当前顺序。 */
+    /** 跟手移动 + 相邻行让位 + 同步数据顺序（全程无 removeView/addView）。 */
+    private void moveRowDrag(android.view.MotionEvent ev) {
+        View row = dragRowView;
+        float dy = ev.getRawY() - taskDragLastRawY;
+        taskDragLastRawY = ev.getRawY();
+        // 钳制不拖出列表上下边界
+        if (row.getTop() + dy < 0) {
+            dy = -row.getTop();
+        }
+        if (row.getBottom() + dy > scriptListView.getHeight()) {
+            dy = scriptListView.getHeight() - row.getBottom();
+        }
+        row.offsetTopAndBottom(Math.round(dy));
+
+        // 跨过相邻行中点时让位：视图与数据顺序同步交换
+        int pos = taskDragOrder.indexOf(row);
+        if (pos > 0) {
+            View above = taskDragOrder.get(pos - 1);
+            if (row.getTop()
+                    < above.getTop() + above.getHeight() * 0.5f) {
+                java.util.Collections.swap(taskDragOrder, pos, pos - 1);
+                java.util.Collections.swap(loadedScripts, pos, pos - 1);
+                above.offsetTopAndBottom(row.getHeight());
+            }
+        }
+        if (pos < taskDragOrder.size() - 1) {
+            View below = taskDragOrder.get(pos + 1);
+            if (row.getBottom()
+                    > below.getTop() + below.getHeight() * 0.5f) {
+                java.util.Collections.swap(taskDragOrder, pos, pos + 1);
+                java.util.Collections.swap(loadedScripts, pos, pos + 1);
+                below.offsetTopAndBottom(-row.getHeight());
+            }
+        }
+
+        // 拖到列表可视区上下边缘时父 ScrollView 自动滚动（任务多时列表可滚）
+        android.view.ViewParent p = scriptListView.getParent();
+        while (p != null
+                && !(p instanceof android.widget.ScrollView)) {
+            p = p.getParent();
+        }
+        if (p != null) {
+            android.widget.ScrollView sv =
+                    (android.widget.ScrollView) p;
+            int[] loc = new int[2];
+            row.getLocationInWindow(loc);
+            int[] sloc = new int[2];
+            sv.getLocationInWindow(sloc);
+            int top = sloc[1] + dp(48);
+            int bottom = sloc[1] + sv.getHeight() - dp(48);
+            if (loc[1] < top) {
+                sv.scrollBy(0, -Math.min(dp(14), top - loc[1]));
+            } else if (loc[1] + row.getHeight() > bottom) {
+                sv.scrollBy(0, Math.min(dp(14),
+                        loc[1] + row.getHeight() - bottom));
+            }
+        }
+    }
+
+    /** 结束拖动：恢复外观、重建列表归位并持久化当前顺序。 */
     private void endRowDrag() {
         if (dragRowView != null) {
             dragRowView.setScaleX(1f);
@@ -7931,7 +7988,10 @@ public class FloatingService extends Service {
             dragRowView.setAlpha(1f);
             dragRowView = null;
         }
-        dragRowIndex = -1;
+        dragActive = false;
+        taskDragOrder.clear();
+        // 重建列表：让 offsetTopAndBottom 的视觉偏移归位到真实顺序
+        renderScriptList();
         ScriptRepository.get(this).updateSortIndexes(loadedScripts);
     }
 
