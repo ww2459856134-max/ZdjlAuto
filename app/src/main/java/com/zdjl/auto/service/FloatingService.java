@@ -583,6 +583,8 @@ public class FloatingService extends Service {
     // 「选择菜单」「选择功能」「节点配置」「选择应用」共用独立弹窗窗口
     // （全屏半透明层，尺寸与主窗口解耦）
     FrameLayout addDialogRoot;
+    /** 弹窗窗口实际挂在哪个 WindowManager（v2.37.86 可能是无障碍层的） */
+    WindowManager addDialogWm;
     private WindowManager.LayoutParams addDialogParams;
     // 应用选择弹窗的视图引用（复用独立弹窗窗口）
     LinearLayout appPickGrid;
@@ -5616,6 +5618,16 @@ public class FloatingService extends Service {
         int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
+        // v2.37.86 状态栏/底部颜色不一致修复：部分系统会限制悬浮窗延伸进
+        // 状态栏后面并在那里画保护层，遮罩盖不到导致颜色不一致。
+        // 无障碍层窗口（TYPE_ACCESSIBILITY_OVERLAY）不受此限制，优先使用
+        addDialogWm = windowManager;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && com.zdjl.auto.service.ZdjlAccessibilityService.isConnected()) {
+            type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY;
+            addDialogWm = (WindowManager) com.zdjl.auto.service.ZdjlAccessibilityService
+                    .get().getSystemService(WINDOW_SERVICE);
+        }
         addDialogParams = new WindowManager.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT,
@@ -5630,7 +5642,7 @@ public class FloatingService extends Service {
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                         | WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED;
         try {
-            windowManager.addView(addDialogRoot, addDialogParams);
+            addDialogWm.addView(addDialogRoot, addDialogParams);
         } catch (Exception e) {
             addDialogRoot = null;
             return null;
@@ -5647,7 +5659,8 @@ public class FloatingService extends Service {
         }
         if (addDialogRoot != null) {
             try {
-                windowManager.removeView(addDialogRoot);
+                (addDialogWm != null ? addDialogWm : windowManager)
+                        .removeView(addDialogRoot);
             } catch (Exception ignored) {
             // G18: 静默吞异常改为留痕，线上问题可查
             android.util.Log.w("ZdjlIgnored", "FloatingService Exception: " + ignored);
