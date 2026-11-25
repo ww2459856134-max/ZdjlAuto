@@ -5676,6 +5676,20 @@ public class FloatingService extends Service {
         }
     }
 
+    /**
+     * 关闭弹窗但保留遮罩：弹窗之间切换（选择功能 → 参数配置）时用，
+     * 避免遮罩先拆再建的瞬间闪一下（v2.37.91）。窗口和遮罩页都保持原样，
+     * 只清掉卡片内容；下一个弹窗 ensureAddDialogWindow 会复用同一窗口。
+     */
+    void closeAddDialogKeepMask() {
+        if (nodePickRoot != null && pickSelNode == null) {
+            pickFramesFrozen = false;
+        }
+        if (addDialogRoot != null) {
+            addDialogRoot.removeAllViews();
+        }
+    }
+
     /** 关闭独立弹窗窗口。 */
     void closeAddDialog() {
         // v2.37.87 同步关掉遮罩页（遮罩页点击也会转交到这里，双向收敛）
@@ -5922,7 +5936,8 @@ public class FloatingService extends Service {
         editScript.getActions().add(a);
         int index = editScript.getActions().size() - 1;
         persistEditScript("已添加「" + type.getLabel() + "」节点");
-        closeAddDialog();
+        // v2.37.91 保留遮罩切换：先拆遮罩再建参数弹窗会闪一下
+        closeAddDialogKeepMask();
         renderEditNodes();
         openNodeConfig(a, index);
     }
@@ -5949,7 +5964,8 @@ public class FloatingService extends Service {
         editScript.getActions().add(a);
         int index = editScript.getActions().size() - 1;
         persistEditScript("已从剪贴板插入节点");
-        closeAddDialog();
+        // v2.37.91 保留遮罩切换：避免遮罩闪一下
+        closeAddDialogKeepMask();
         renderEditNodes();
         openNodeConfig(a, index);
     }

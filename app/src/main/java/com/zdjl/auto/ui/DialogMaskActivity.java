@@ -24,6 +24,10 @@ public class DialogMaskActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         instance = this;
+        // v2.37.91 关掉进入动画：遮罩必须和悬浮层弹窗同帧出现
+        if (savedInstanceState == null) {
+            overridePendingTransition(0, 0);
+        }
         Window w = getWindow();
         w.setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
@@ -67,6 +71,9 @@ public class DialogMaskActivity extends Activity {
         if (a != null) {
             try {
                 a.finish();
+                // v2.37.91 关掉进出动画：无障碍层遮罩是瞬间消失的，Activity
+                // 若带系统退出动画，顶部遮罩条会残留一瞬造成闪烁
+                a.overridePendingTransition(0, 0);
             } catch (Exception ignored) {
             }
         }
