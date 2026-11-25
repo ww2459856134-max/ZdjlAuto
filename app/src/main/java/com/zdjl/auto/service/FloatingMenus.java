@@ -3,6 +3,8 @@ package com.zdjl.auto.service;
 import android.app.AlertDialog;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.text.Editable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -427,24 +429,74 @@ void showTypePickerDialog() {
     }
     s.pickedType = null;
 
+    // v2.37.82 选择功能弹窗引用快捷菜单弹窗样式：
+    // 浅色大卡（白底 24dp 圆角、近全屏）+ 标题右上 ✕ + 搜索框过滤
+    // + 分组白卡（组名 + 右侧折叠箭头）+ 每项「浅灰方块图标 + 名称」行式布局
+    DisplayMetrics dm = s.getResources().getDisplayMetrics();
+
     LinearLayout card = new LinearLayout(s);
     card.setOrientation(LinearLayout.VERTICAL);
-    card.setPadding(s.dp(18), s.dp(16), s.dp(18), s.dp(14));
+    card.setPadding(s.dp(20), s.dp(14), s.dp(20), s.dp(16));
     GradientDrawable cardBg = new GradientDrawable();
-    cardBg.setCornerRadius(s.dp(14));
-    cardBg.setColor(0xFF39404E);
+    cardBg.setCornerRadius(s.dp(24));
+    cardBg.setColor(0xFFF6F7F9);   // 浅灰底，组卡纯白上浮（快捷菜单层次）
     card.setBackground(cardBg);
     card.setClickable(true);
     card.setFocusable(true);
     card.setFocusableInTouchMode(true);
 
+    // 标题行：选择功能 + 右上 ✕
+    FrameLayout titleRow = new FrameLayout(s);
     TextView title = new TextView(s);
     title.setText("选择功能");
-    title.setTextColor(0xFFFFFFFF);
-    title.setTextSize(15);
+    title.setTextColor(0xFF1A1C20);
+    title.setTextSize(18);
     title.setTypeface(null, android.graphics.Typeface.BOLD);
-    title.setPadding(s.dp(2), 0, 0, s.dp(10));
-    card.addView(title);
+    title.setGravity(Gravity.CENTER_VERTICAL);
+    titleRow.addView(title, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, s.dp(36)));
+    ImageView closeIc = new ImageView(s);
+    closeIc.setImageResource(R.drawable.ic_act_close);
+    closeIc.setColorFilter(0xFF1A1C20);
+    closeIc.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    closeIc.setPadding(s.dp(9), s.dp(9), s.dp(9), s.dp(9));
+    FrameLayout.LayoutParams clLp = new FrameLayout.LayoutParams(
+            s.dp(36), s.dp(36), Gravity.END | Gravity.CENTER_VERTICAL);
+    closeIc.setLayoutParams(clLp);
+    closeIc.setOnClickListener(v -> s.closeAddDialog());
+    titleRow.addView(closeIc);
+    card.addView(titleRow, new LinearLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, s.dp(38)));
+
+    // 搜索框：浅灰圆角 + 放大镜 + 实时过滤
+    FrameLayout searchBox = new FrameLayout(s);
+    GradientDrawable sbBg = new GradientDrawable();
+    sbBg.setCornerRadius(s.dp(12));
+    sbBg.setColor(0xFFF4F5F7);
+    searchBox.setBackground(sbBg);
+    searchBox.setPadding(s.dp(12), 0, s.dp(12), 0);
+    ImageView searchIc = new ImageView(s);
+    searchIc.setImageResource(R.drawable.ic_act_search);
+    searchIc.setColorFilter(0xFF9AA1AB);
+    searchIc.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    searchIc.setLayoutParams(new FrameLayout.LayoutParams(
+            s.dp(18), s.dp(18), Gravity.START | Gravity.CENTER_VERTICAL));
+    searchBox.addView(searchIc);
+    EditText search = new EditText(s);
+    search.setHint("搜索功能");
+    search.setHintTextColor(0xFF9AA1AB);
+    search.setTextColor(0xFF1A1C20);
+    search.setTextSize(13.5f);
+    search.setBackground(null);
+    search.setPadding(s.dp(26), 0, 0, 0);
+    search.setSingleLine(true);
+    search.setLayoutParams(new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, s.dp(42)));
+    searchBox.addView(search);
+    LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, s.dp(42));
+    sbLp.topMargin = s.dp(10);
+    card.addView(searchBox, sbLp);
 
     // 分组结构：组名 / 每项 {emoji, 名称, 类型}
     // v2.24.93 变量类节点整理：拆为 取值 / 加工 / 读写 三组，按流程排列
@@ -531,7 +583,7 @@ void showTypePickerDialog() {
                     {"hourglass_high", "随机等待", "RANDOM_WAIT"}},
     };
 
-    // 分组网格滚动区：先按自然高度测量，超出封顶高度时改 weight 撑满固定卡片
+    // 分组滚动区（固定卡片高度，weight=1 撑满）
     ScrollView contentScroll = new ScrollView(s);
     contentScroll.setVerticalScrollBarEnabled(false);
     LinearLayout inner = new LinearLayout(s);
@@ -540,138 +592,191 @@ void showTypePickerDialog() {
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT));
 
-    // 记录全部选项 cell，选中态切换时统一刷样式
-    final List<FrameLayout> cellTiles = new ArrayList<>();
-    final List<ImageView> cellIcons = new ArrayList<>();
-    final List<TextView> cellLabels = new ArrayList<>();
-    final List<Action.ActionType> cellTypes = new ArrayList<>();
+    // 记录全部选项行与组容器，选中态/折叠/搜索过滤统一刷新
+    final List<LinearLayout> rowViews = new ArrayList<>();
+    final List<FrameLayout> rowTiles = new ArrayList<>();
+    final List<ImageView> rowIcons = new ArrayList<>();
+    final List<TextView> rowNames = new ArrayList<>();
+    final List<String> rowNameTexts = new ArrayList<>();
+    final List<Integer> rowGroups = new ArrayList<>();
+    final List<Action.ActionType> rowTypes = new ArrayList<>();
+    final List<LinearLayout> groupCards = new ArrayList<>();
+    final List<LinearLayout> groupGrids = new ArrayList<>();
+    final List<ImageView> groupChevrons = new ArrayList<>();
+    final boolean[] groupOpen = new boolean[groupNames.length];
+    for (int g = 0; g < groupNames.length; g++) {
+        groupOpen[g] = true;   // 默认全部展开（TouchTool 快捷菜单默认展开态）
+    }
 
     for (int g = 0; g < groupNames.length; g++) {
-        // 组头：蓝竖条 + 白字
+        // 组卡：白色圆角卡片（浅灰底上浮）
+        LinearLayout gCard = new LinearLayout(s);
+        gCard.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable gCardBg = new GradientDrawable();
+        gCardBg.setCornerRadius(s.dp(16));
+        gCardBg.setColor(0xFFFFFFFF);
+        gCard.setBackground(gCardBg);
+        LinearLayout.LayoutParams gLp = new LinearLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT);
+        gLp.topMargin = s.dp(10);
+        gCard.setLayoutParams(gLp);
+
+        // 组头：组名 + 右侧折叠箭头（点击折叠/展开）
         LinearLayout headRow = new LinearLayout(s);
         headRow.setGravity(Gravity.CENTER_VERTICAL);
-        headRow.setPadding(0, s.dp(10), 0, s.dp(4));
-        View bar = new View(s);
-        bar.setBackgroundColor(0xFF3D6BFB);
-        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(s.dp(3), s.dp(14));
-        barLp.rightMargin = s.dp(6);
-        bar.setLayoutParams(barLp);
-        headRow.addView(bar);
+        headRow.setPadding(s.dp(4), s.dp(6), s.dp(4), s.dp(6));
         TextView head = new TextView(s);
         head.setText(groupNames[g]);
-        head.setTextColor(0xFFFFFFFF);
-        head.setTextSize(13);
+        head.setTextColor(0xFF1A1C20);
+        head.setTextSize(15);
         head.setTypeface(null, android.graphics.Typeface.BOLD);
-        headRow.addView(head);
-        inner.addView(headRow);
+        headRow.addView(head, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView chevron = new ImageView(s);
+        chevron.setImageResource(R.drawable.ic_act_chevron_up);
+        chevron.setColorFilter(0xFF7A828D);
+        chevron.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        chevron.setLayoutParams(new LinearLayout.LayoutParams(s.dp(18), s.dp(18)));
+        headRow.addView(chevron);
+        groupChevrons.add(chevron);
+        final int gi = g;
+        headRow.setOnClickListener(v -> {
+            groupOpen[gi] = !groupOpen[gi];
+            LinearLayout grid = groupGrids.get(gi);
+            grid.setVisibility(groupOpen[gi] ? View.VISIBLE : View.GONE);
+            groupChevrons.get(gi).setRotation(groupOpen[gi] ? 0f : 180f);
+        });
+        gCard.addView(headRow);
 
-        // 四列方块网格：圆角方块内描边图标 + 下方名称（TouchTool 内置动作风格）
-        String[][] group = items[g];
-        int rows = (group.length + 3) / 4;
-        for (int r = 0; r < rows; r++) {
-            LinearLayout gridRow = new LinearLayout(s);
-            gridRow.setOrientation(LinearLayout.HORIZONTAL);
-            for (int c = 0; c < 4; c++) {
-                int idx = r * 4 + c;
-                if (idx >= group.length) {
-                    // 尾行空位占位，保持网格对齐
-                    View spacer = new View(s);
-                    spacer.setLayoutParams(new LinearLayout.LayoutParams(
-                            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-                    gridRow.addView(spacer);
-                    continue;
-                }
-                String[] it = group[idx];
-                Action.ActionType t = Action.ActionType.valueOf(it[2]);
+        // 组体：行式列表（浅灰方块图标 + 名称）
+        LinearLayout grid = new LinearLayout(s);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setPadding(s.dp(4), 0, s.dp(4), s.dp(6));
+        gCard.addView(grid);
+        groupCards.add(gCard);
+        groupGrids.add(grid);
 
-                LinearLayout cell = new LinearLayout(s);
-                cell.setOrientation(LinearLayout.VERTICAL);
-                cell.setGravity(Gravity.CENTER_HORIZONTAL);
-                cell.setPadding(s.dp(2), s.dp(4), s.dp(2), s.dp(4));
+        for (String[] it : items[g]) {
+            Action.ActionType t = Action.ActionType.valueOf(it[2]);
 
-                // 图标方块
-                FrameLayout tile = new FrameLayout(s);
-                GradientDrawable tileBg = new GradientDrawable();
-                tileBg.setCornerRadius(s.dp(13));
-                tileBg.setColor(0x14FFFFFF);
-                tile.setBackground(tileBg);
-                ImageView icon = new ImageView(s);
-                int rid = s.getResources().getIdentifier(
-                        "ic_act_" + it[0], "drawable", s.getPackageName());
-                if (rid != 0) {
-                    icon.setImageResource(rid);
-                }
-                icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                icon.setColorFilter(0xE6FFFFFF);
-                icon.setPadding(s.dp(10), s.dp(10), s.dp(10), s.dp(10));
-                tile.addView(icon, new FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.MATCH_PARENT));
-                tile.setLayoutParams(new LinearLayout.LayoutParams(s.dp(44), s.dp(44)));
-                cell.addView(tile);
+            LinearLayout row = new LinearLayout(s);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, s.dp(5), 0, s.dp(5));
 
-                // 名称
-                TextView label = new TextView(s);
-                label.setText(it[1]);
-                label.setTextColor(0xFFA9B1BD);
-                label.setTextSize(9.5f);
-                label.setGravity(Gravity.CENTER);
-                label.setMaxLines(2);
-                label.setLineSpacing(0, 1.1f);
-                label.setIncludeFontPadding(false);
-                label.setPadding(0, 0, 0, 0);
-                LinearLayout.LayoutParams lbLp = new LinearLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.WRAP_CONTENT);
-                lbLp.topMargin = s.dp(4);
-                label.setLayoutParams(lbLp);
-                cell.addView(label);
-
-                cell.setOnClickListener(v -> {
-                    s.pickedType = t;
-                    for (int i = 0; i < cellTypes.size(); i++) {
-                        boolean sel = cellTypes.get(i) == s.pickedType;
-                        GradientDrawable bg =
-                                (GradientDrawable) cellTiles.get(i).getBackground();
-                        bg.setColor(sel ? 0xFF3D6BFB : 0x14FFFFFF);
-                        cellIcons.get(i).setColorFilter(sel ? 0xFFFFFFFF : 0xE6FFFFFF);
-                        cellLabels.get(i).setTextColor(sel ? 0xFFFFFFFF : 0xFFA9B1BD);
-                    }
-                });
-                cellTiles.add(tile);
-                cellIcons.add(icon);
-                cellLabels.add(label);
-                cellTypes.add(t);
-
-                cell.setLayoutParams(new LinearLayout.LayoutParams(
-                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-                gridRow.addView(cell);
+            // 图标方块
+            FrameLayout tile = new FrameLayout(s);
+            GradientDrawable tileBg = new GradientDrawable();
+            tileBg.setCornerRadius(s.dp(12));
+            tileBg.setColor(0xFFF2F3F5);
+            tile.setBackground(tileBg);
+            ImageView icon = new ImageView(s);
+            int rid = s.getResources().getIdentifier(
+                    "ic_act_" + it[0], "drawable", s.getPackageName());
+            if (rid != 0) {
+                icon.setImageResource(rid);
             }
-            inner.addView(gridRow);
-        }
-    }
-    card.addView(contentScroll);
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            icon.setColorFilter(0xFF49505C);
+            icon.setPadding(s.dp(9), s.dp(9), s.dp(9), s.dp(9));
+            tile.addView(icon, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT));
+            tile.setLayoutParams(new LinearLayout.LayoutParams(s.dp(40), s.dp(40)));
+            row.addView(tile);
 
-    // 底部 取消 / 确定（固定，不随内容滚动）
+            // 名称
+            TextView name = new TextView(s);
+            name.setText(it[1]);
+            name.setTextColor(0xFF24262B);
+            name.setTextSize(14);
+            name.setTypeface(null, android.graphics.Typeface.BOLD);
+            LinearLayout.LayoutParams nmLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            nmLp.leftMargin = s.dp(12);
+            name.setLayoutParams(nmLp);
+            row.addView(name);
+
+            row.setOnClickListener(v -> {
+                s.pickedType = t;
+                for (int i = 0; i < rowTypes.size(); i++) {
+                    boolean sel = rowTypes.get(i) == s.pickedType;
+                    GradientDrawable bg =
+                            (GradientDrawable) rowTiles.get(i).getBackground();
+                    bg.setColor(sel ? 0xFF3D6BFB : 0xFFF2F3F5);
+                    rowIcons.get(i).setColorFilter(sel ? 0xFFFFFFFF : 0xFF49505C);
+                    rowNames.get(i).setTextColor(sel ? 0xFF3D6BFB : 0xFF24262B);
+                }
+            });
+            rowViews.add(row);
+            rowTiles.add(tile);
+            rowIcons.add(icon);
+            rowNames.add(name);
+            rowNameTexts.add(it[1]);
+            rowGroups.add(g);
+            rowTypes.add(t);
+            grid.addView(row);
+        }
+        inner.addView(gCard);
+    }
+    card.addView(contentScroll, new LinearLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+    // 搜索过滤：非空时强制展开组并隐藏不匹配行/空组；空时恢复折叠状态
+    final Runnable[] applyFilter = new Runnable[1];
+    applyFilter[0] = () -> {
+        String q = search.getText().toString().trim();
+        boolean[] groupHas = new boolean[groupNames.length];
+        for (int i = 0; i < rowViews.size(); i++) {
+            boolean show = q.isEmpty() || rowNameTexts.get(i).contains(q);
+            rowViews.get(i).setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) {
+                groupHas[rowGroups.get(i)] = true;
+            }
+        }
+        for (int g = 0; g < groupNames.length; g++) {
+            boolean searchMode = !q.isEmpty();
+            groupCards.get(g).setVisibility(
+                    (!searchMode || groupHas[g]) ? View.VISIBLE : View.GONE);
+            groupGrids.get(g).setVisibility(
+                    (searchMode || groupOpen[g]) ? View.VISIBLE : View.GONE);
+        }
+    };
+    search.addTextChangedListener(new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence cs, int a, int b, int c) {
+        }
+
+        @Override
+        public void onTextChanged(CharSequence cs, int a, int b, int c) {
+        }
+
+        @Override
+        public void afterTextChanged(Editable ed) {
+            applyFilter[0].run();
+        }
+    });
+
+    // 底部 取消 / 确定（浅色风格，固定不随内容滚动）
     LinearLayout btnRow = new LinearLayout(s);
     btnRow.setOrientation(LinearLayout.HORIZONTAL);
     LinearLayout.LayoutParams btnRowLp = new LinearLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT);
-    btnRowLp.topMargin = s.dp(14);
+    btnRowLp.topMargin = s.dp(12);
     btnRow.setLayoutParams(btnRowLp);
 
     TextView cancel = new TextView(s);
     cancel.setText("取消");
-    cancel.setTextColor(0xFFF2F3F5);
+    cancel.setTextColor(0xFF24262B);
     cancel.setTextSize(13.5f);
     cancel.setGravity(Gravity.CENTER);
-    cancel.setHeight(s.dp(40));
     GradientDrawable cancelBg = new GradientDrawable();
-    cancelBg.setCornerRadius(s.dp(20));
-    cancelBg.setColor(0xFF4A5160);
+    cancelBg.setCornerRadius(s.dp(22));
+    cancelBg.setColor(0xFFF1F2F5);
     cancel.setBackground(cancelBg);
-    cancel.setLayoutParams(new LinearLayout.LayoutParams(0, s.dp(40), 1f));
+    cancel.setLayoutParams(new LinearLayout.LayoutParams(0, s.dp(44), 1f));
     cancel.setOnClickListener(v -> s.closeAddDialog());
     btnRow.addView(cancel);
 
@@ -681,12 +786,11 @@ void showTypePickerDialog() {
     ok.setTextSize(13.5f);
     ok.setTypeface(null, android.graphics.Typeface.BOLD);
     ok.setGravity(Gravity.CENTER);
-    ok.setHeight(s.dp(40));
     GradientDrawable okBg = new GradientDrawable();
-    okBg.setCornerRadius(s.dp(20));
+    okBg.setCornerRadius(s.dp(22));
     okBg.setColor(0xFF3D6BFB);
     ok.setBackground(okBg);
-    LinearLayout.LayoutParams okLp = new LinearLayout.LayoutParams(0, s.dp(40), 1f);
+    LinearLayout.LayoutParams okLp = new LinearLayout.LayoutParams(0, s.dp(44), 1f);
     okLp.leftMargin = s.dp(10);
     ok.setLayoutParams(okLp);
     ok.setOnClickListener(v -> {
@@ -700,24 +804,11 @@ void showTypePickerDialog() {
 
     card.addView(btnRow);
 
-    // 尺寸：固定宽度；自然高度超过屏高 55% 时固定为 55%，分组区滚动
-    int cardW = s.addDialogCardWidth();
-    contentScroll.setLayoutParams(new LinearLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT));
-    card.measure(
-            View.MeasureSpec.makeMeasureSpec(cardW, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-    DisplayMetrics dm = s.getResources().getDisplayMetrics();
-    int maxH = (int) (dm.heightPixels * 0.55f);
-    FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(
-            cardW, FrameLayout.LayoutParams.WRAP_CONTENT);
+    // 尺寸：近全屏大卡（快捷菜单形态），上下留 24dp 边距，滚动区撑满
+    int cardW = Math.min(dm.widthPixels - s.dp(24), s.dp(520));
+    int cardH = (int) (dm.heightPixels * 0.86f);
+    FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(cardW, cardH);
     cardLp.gravity = Gravity.CENTER;
-    if (card.getMeasuredHeight() > maxH) {
-        contentScroll.setLayoutParams(new LinearLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, 0, 1f));
-        cardLp.height = maxH;
-    }
     root.addView(card, cardLp);
 }
 
