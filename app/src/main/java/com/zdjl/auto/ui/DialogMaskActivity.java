@@ -32,21 +32,11 @@ public class DialogMaskActivity extends Activity {
             w.setNavigationBarColor(0x00000000);
         }
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0x00000000);
-        // v2.37.88 分工：中部+手势条遮罩由无障碍层悬浮窗承担（87 实测它盖
-        // 导航条后面没问题、状态栏后面被系统保护层拦截），本页只补状态栏
-        // 一条（Activity 才能盖到状态栏后面，87 实测有效）
-        final View topMask = new View(this);
-        topMask.setBackgroundColor(0x59000000);
-        root.addView(topMask, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP));
-        root.setOnApplyWindowInsetsListener((v, insets) -> {
-            FrameLayout.LayoutParams lp =
-                    (FrameLayout.LayoutParams) topMask.getLayoutParams();
-            lp.height = insets.getSystemWindowInsetTop();
-            topMask.setLayoutParams(lp);
-            return insets;
-        });
+        // v2.37.89 恢复全屏遮罩：87 实测本页能盖住状态栏后面（顶部 OK），
+        // 但盖不到手势条后面（底部漏）；88 只画状态栏条时 insets 高度取不到
+        // 导致顶部又漏。所以本页全屏盖（顶部+中部），底部手势条一条由
+        // 无障碍层悬浮窗补（86 实测它能盖导航条后面），两层各盖一段不叠加
+        root.setBackgroundColor(0x59000000);
         // 点遮罩关闭：转交悬浮服务统一走 closeAddDialog（含拾取冻结清理）
         root.setOnClickListener(v -> {
             com.zdjl.auto.service.FloatingService.closeDialogFromMask();

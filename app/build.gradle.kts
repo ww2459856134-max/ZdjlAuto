@@ -23,8 +23,8 @@ android {
         // v2.37.74 miuix 玻璃材质要求 minSdk 33（XGesture 同级要求；旧系统无法装新包）
         minSdk = 33
         targetSdk = 34
-        versionCode = 585
-        versionName = "2.37.88"
+        versionCode = 586
+        versionName = "2.37.89"
         // 只保留真机 ABI（砍 x86 系省 ~37MB；模拟器回退 ML Kit 引擎）
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
