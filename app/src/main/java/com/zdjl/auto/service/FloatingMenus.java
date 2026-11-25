@@ -452,80 +452,83 @@ void showTypePickerDialog() {
     String[] groupNames = {"基础功能", "手势点击", "系统控制", "文件 · 交互",
             "模拟操作", "识别",
             "变量 · 取值", "变量 · 加工", "变量 · 读写", "逻辑", "其他"};
+    // v2.37.80 选择功能改 TouchTool 风格：方块 + 描边图标 + 下方名称
+    // 每项 {图标名(对应 ic_act_*.xml), 名称, 类型}
     String[][][] items = {
-            {{"🚀", "应用启停", "LAUNCH_APP"}, {"⌨️", "文字输入", "INPUT"},
-                    {"⏱", "延迟操作", "WAIT"}},
-            {{"👆", "点击", "CLICK"}, {"🐚", "Shell点击", "SHELL_CLICK"},
-                    {"✊", "长按", "LONG_CLICK"},
-                    {"↔️", "手势滑动", "SWIPE"}, {"〰️", "多点滑动", "GESTURE_PATH"},
-                    {"🎯", "随机点击", "RANDOM_CLICK"},
-                    {"✌️", "多点触控", "MULTI_TOUCH"},
-                    {"🖐", "多指点击", "MULTI_CLICK"}},
+            {{"rocket", "应用启停", "LAUNCH_APP"}, {"keyboard", "文字输入", "INPUT"},
+                    {"hourglass", "延迟操作", "WAIT"}},
+            {{"hand-click", "点击", "CLICK"}, {"terminal_2", "Shell点击", "SHELL_CLICK"},
+                    {"hand-stop", "长按", "LONG_CLICK"},
+                    {"swipe", "手势滑动", "SWIPE"}, {"route", "多点滑动", "GESTURE_PATH"},
+                    {"target", "随机点击", "RANDOM_CLICK"},
+                    {"hand-two-fingers", "多点触控", "MULTI_TOUCH"},
+                    {"hand-finger", "多指点击", "MULTI_CLICK"}},
             // v2.35.8 系统控制：屏幕/声音/网络/按键/应用管理/设备信息
-            {{"☀️", "屏幕亮度", "SCREEN_BRIGHT"},
-                    {"🌑", "息屏亮屏", "SCREEN_POWER"},
-                    {"🔄", "自动旋转", "AUTO_ROTATE"},
-                    {"🔦", "手电筒", "FLASHLIGHT"},
-                    {"⏯", "媒体控制", "MEDIA_CTRL"},
-                    {"🔕", "勿扰模式", "DND_MODE"},
-                    {"📳", "铃声模式", "RINGER_MODE"},
-                    {"📶", "WiFi开关", "WIFI_SWITCH"},
-                    {"📡", "流量开关", "DATA_SWITCH"},
-                    {"✈️", "飞行模式", "AIRPLANE_MODE"},
-                    {"🔘", "系统按键", "SYS_KEY"},
-                    {"♻️", "重启设备", "REBOOT_DEVICE"},
-                    {"🧹", "清除应用数据", "CLEAR_APP_DATA"},
-                    {"📦", "安装卸载", "APP_INSTALL"},
-                    {"🛑", "强停应用", "FORCE_STOP"},
-                    {"🔋", "电量信息", "BATTERY_INFO"},
-                    {"📲", "应用列表", "APP_LIST"}},
+            {{"sun", "屏幕亮度", "SCREEN_BRIGHT"},
+                    {"moon", "息屏亮屏", "SCREEN_POWER"},
+                    {"rotate", "自动旋转", "AUTO_ROTATE"},
+                    {"bulb", "手电筒", "FLASHLIGHT"},
+                    {"player-play", "媒体控制", "MEDIA_CTRL"},
+                    {"bell-off", "勿扰模式", "DND_MODE"},
+                    {"bell", "铃声模式", "RINGER_MODE"},
+                    {"wifi", "WiFi开关", "WIFI_SWITCH"},
+                    {"antenna_bars_5", "流量开关", "DATA_SWITCH"},
+                    {"plane", "飞行模式", "AIRPLANE_MODE"},
+                    {"command", "系统按键", "SYS_KEY"},
+                    {"rotate_2", "重启设备", "REBOOT_DEVICE"},
+                    {"eraser", "清除应用数据", "CLEAR_APP_DATA"},
+                    {"package", "安装卸载", "APP_INSTALL"},
+                    {"player-stop", "强停应用", "FORCE_STOP"},
+                    {"battery_4", "电量信息", "BATTERY_INFO"},
+                    {"apps", "应用列表", "APP_LIST"}},
             // v2.35.9 文件 · 交互：文件管理 / 人机交互 / 网络
-            {{"📁", "文件管理", "FILE_MGR"},
-                    {"📂", "列目录", "LIST_DIR"},
-                    {"📑", "文件行读取", "FILE_LINES"},
-                    {"🗜", "压缩解压", "FILE_ZIP"},
-                    {"❓", "用户选择弹窗", "ASK_CHOICE"},
-                    {"✏️", "用户输入弹窗", "ASK_INPUT"},
-                    {"📳", "振动", "VIBRATE"},
-                    {"🗣", "语音播报", "TTS_SPEAK"},
-                    {"🔔", "发通知", "NOTIFY_SEND"},
-                    {"📡", "网络诊断", "NET_DIAG"},
-                    {"⬇️", "下载文件", "DOWNLOAD_FILE"},
-                    {"📊", "Excel表格", "EXCEL_OP"}},
-            {{"🏠", "桌面按键", "HOME"}, {"↩️", "返回按键", "BACK"},
-                    {"🔊", "音量/按键", "VOLUME"}},
-            {{"🖼", "图片识别", "FIND_IMAGE"}, {"🧩", "控件识别", "FIND_NODE"},
-                    {"🎨", "颜色识别", "FIND_COLOR"}, {"📷", "截图存文件", "SCREENSHOT_SAVE"},
-                    {"🔎", "文字识别", "OCR_TEXT"},
-                    {"🔍", "找字点击", "OCR_FIND"}},
+            {{"folder", "文件管理", "FILE_MGR"},
+                    {"folder-open", "列目录", "LIST_DIR"},
+                    {"file-text", "文件行读取", "FILE_LINES"},
+                    {"file-zip", "压缩解压", "FILE_ZIP"},
+                    {"help", "用户选择弹窗", "ASK_CHOICE"},
+                    {"pencil", "用户输入弹窗", "ASK_INPUT"},
+                    {"device-mobile-vibration", "振动", "VIBRATE"},
+                    {"speakerphone", "语音播报", "TTS_SPEAK"},
+                    {"bell-ringing", "发通知", "NOTIFY_SEND"},
+                    {"activity", "网络诊断", "NET_DIAG"},
+                    {"download", "下载文件", "DOWNLOAD_FILE"},
+                    {"table", "Excel表格", "EXCEL_OP"}},
+            {{"home", "桌面按键", "HOME"}, {"arrow-back", "返回按键", "BACK"},
+                    {"volume", "音量/按键", "VOLUME"}},
+            {{"photo", "图片识别", "FIND_IMAGE"}, {"hierarchy", "控件识别", "FIND_NODE"},
+                    {"palette", "颜色识别", "FIND_COLOR"}, {"camera", "截图存文件", "SCREENSHOT_SAVE"},
+                    {"scan", "文字识别", "OCR_TEXT"},
+                    {"text-recognition", "找字点击", "OCR_FIND"}},
             // 变量 · 取值：把外部/系统数据读进变量
-            {{"📦", "设置变量", "SET_VAR"},
-                    {"🕐", "时间存变量", "TIME_VAR"},
-                    {"🎯", "随机存变量", "RANDOM_VAR"},
-                    {"📱", "系统信息", "SYS_INFO"},
-                    {"📋", "剪贴板存变量", "VAR_FROM_CLIPBOARD"},
-                    {"📄", "文件读变量", "VAR_FROM_FILE"},
-                    {"🔔", "读通知栏", "NOTIFY_READ"}},
+            {{"math-function", "设置变量", "SET_VAR"},
+                    {"clock", "时间存变量", "TIME_VAR"},
+                    {"dice", "随机存变量", "RANDOM_VAR"},
+                    {"info-circle", "系统信息", "SYS_INFO"},
+                    {"clipboard-text", "剪贴板存变量", "VAR_FROM_CLIPBOARD"},
+                    {"file-import", "文件读变量", "VAR_FROM_FILE"},
+                    {"inbox", "读通知栏", "NOTIFY_READ"}},
             // 变量 · 加工：对已有变量做计算/提取/转换
-            {{"🧮", "公式计算", "CALC"},
-                    {"🧾", "JSON取值", "JSON_GET"},
-                    {"🔤", "正则提取", "REGEX_GET"},
-                    {"✂️", "文本处理", "STR_OP"},
-                    {"🗂", "列表操作", "LIST_OP"},
-                    {"📕", "字典操作", "DICT_OP"}},
+            {{"calculator", "公式计算", "CALC"},
+                    {"braces", "JSON取值", "JSON_GET"},
+                    {"regex", "正则提取", "REGEX_GET"},
+                    {"letter-case", "文本处理", "STR_OP"},
+                    {"list-details", "列表操作", "LIST_OP"},
+                    {"book", "字典操作", "DICT_OP"}},
             // 变量 · 读写：把变量送到外部或整体备份
-            {{"📤", "变量写剪贴板", "VAR_TO_CLIPBOARD"},
-                    {"💾", "变量写文件", "VAR_TO_FILE"},
-                    {"📸", "变量快照", "VAR_SNAPSHOT"},
-                    {"🌐", "HTTP请求", "HTTP"},
-                    {"⌨️", "Shell命令", "SHELL_CMD"}},
-            {{"🔀", "条件跳转", "IF"},
-                    {"🔁", "循环开始", "LOOP_START"},
-                    {"🧭", "遍历列表", "FOR_EACH"},
-                    {"🏁", "循环结束", "LOOP_END"}, {"⏭", "跳出循环", "BREAK"},
-                    {"⌛", "条件等待", "WAIT_COND"}},
-            {{"📝", "注释", "COMMENT"}, {"💬", "提示", "TOAST"},
-                    {"🎲", "随机等待", "RANDOM_WAIT"}},
+            {{"copy", "变量写剪贴板", "VAR_TO_CLIPBOARD"},
+                    {"file-upload", "变量写文件", "VAR_TO_FILE"},
+                    {"aperture", "变量快照", "VAR_SNAPSHOT"},
+                    {"world", "HTTP请求", "HTTP"},
+                    {"terminal", "Shell命令", "SHELL_CMD"}},
+            {{"arrows-split-2", "条件跳转", "IF"},
+                    {"rotate-clockwise", "循环开始", "LOOP_START"},
+                    {"repeat", "遍历列表", "FOR_EACH"},
+                    {"flag", "循环结束", "LOOP_END"},
+                    {"arrow-bar-to-right", "跳出循环", "BREAK"},
+                    {"alarm", "条件等待", "WAIT_COND"}},
+            {{"message", "注释", "COMMENT"}, {"message_2", "提示", "TOAST"},
+                    {"hourglass-high", "随机等待", "RANDOM_WAIT"}},
     };
 
     // 分组网格滚动区：先按自然高度测量，超出封顶高度时改 weight 撑满固定卡片
@@ -538,14 +541,16 @@ void showTypePickerDialog() {
             FrameLayout.LayoutParams.WRAP_CONTENT));
 
     // 记录全部选项 cell，选中态切换时统一刷样式
-    final List<TextView> cells = new ArrayList<>();
+    final List<FrameLayout> cellTiles = new ArrayList<>();
+    final List<ImageView> cellIcons = new ArrayList<>();
+    final List<TextView> cellLabels = new ArrayList<>();
     final List<Action.ActionType> cellTypes = new ArrayList<>();
 
     for (int g = 0; g < groupNames.length; g++) {
         // 组头：蓝竖条 + 白字
         LinearLayout headRow = new LinearLayout(s);
         headRow.setGravity(Gravity.CENTER_VERTICAL);
-        headRow.setPadding(0, s.dp(8), 0, s.dp(6));
+        headRow.setPadding(0, s.dp(10), 0, s.dp(4));
         View bar = new View(s);
         bar.setBackgroundColor(0xFF3D6BFB);
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(s.dp(3), s.dp(14));
@@ -560,49 +565,86 @@ void showTypePickerDialog() {
         headRow.addView(head);
         inner.addView(headRow);
 
-        // 三列网格（按行构建，超过 3 项自动换到下一行）
+        // 四列方块网格：圆角方块内描边图标 + 下方名称（TouchTool 内置动作风格）
         String[][] group = items[g];
-        int rows = (group.length + 2) / 3;
+        int rows = (group.length + 3) / 4;
         for (int r = 0; r < rows; r++) {
             LinearLayout gridRow = new LinearLayout(s);
             gridRow.setOrientation(LinearLayout.HORIZONTAL);
-            for (int c = 0; c < 3; c++) {
-                int idx = r * 3 + c;
-                TextView cell = new TextView(s);
-                if (idx < group.length) {
-                    Action.ActionType t = Action.ActionType.valueOf(group[idx][2]);
-                    cell.setText(group[idx][1]);
-                    cell.setTextColor(0xFFF2F3F5);
-                    cell.setTextSize(11);
-                    // 1.15 倍默认行距：图标行与文字行分开（0.15 会把两行叠印）
-                    cell.setLineSpacing(0, 1.15f);
-                    cell.setGravity(Gravity.CENTER);
-                    cell.setMinHeight(s.dp(50));
-                    cell.setPadding(s.dp(2), s.dp(6), s.dp(2), s.dp(6));
-                    GradientDrawable cellBg = new GradientDrawable();
-                    cellBg.setCornerRadius(s.dp(8));
-                    cellBg.setColor(0x00000000);
-                    cell.setBackground(cellBg);
-                    cell.setOnClickListener(v -> {
-                        s.pickedType = t;
-                        for (int i = 0; i < cells.size(); i++) {
-                            GradientDrawable bg = new GradientDrawable();
-                            bg.setCornerRadius(s.dp(8));
-                            boolean sel = cellTypes.get(i) == s.pickedType;
-                            bg.setColor(sel ? 0xFF3D6BFB : 0x00000000);
-                            cells.get(i).setBackground(bg);
-                            cells.get(i).setTextColor(sel ? 0xFFFFFFFF : 0xFFF2F3F5);
-                        }
-                    });
-                    cells.add(cell);
-                    cellTypes.add(t);
+            for (int c = 0; c < 4; c++) {
+                int idx = r * 4 + c;
+                if (idx >= group.length) {
+                    // 尾行空位占位，保持网格对齐
+                    View spacer = new View(s);
+                    spacer.setLayoutParams(new LinearLayout.LayoutParams(
+                            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                    gridRow.addView(spacer);
+                    continue;
                 }
-                LinearLayout.LayoutParams cellLp = new LinearLayout.LayoutParams(
-                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-                if (c > 0) {
-                    cellLp.leftMargin = s.dp(6);
+                String[] it = group[idx];
+                Action.ActionType t = Action.ActionType.valueOf(it[2]);
+
+                LinearLayout cell = new LinearLayout(s);
+                cell.setOrientation(LinearLayout.VERTICAL);
+                cell.setGravity(Gravity.CENTER_HORIZONTAL);
+                cell.setPadding(s.dp(2), s.dp(4), s.dp(2), s.dp(4));
+
+                // 图标方块
+                FrameLayout tile = new FrameLayout(s);
+                GradientDrawable tileBg = new GradientDrawable();
+                tileBg.setCornerRadius(s.dp(13));
+                tileBg.setColor(0x14FFFFFF);
+                tile.setBackground(tileBg);
+                ImageView icon = new ImageView(s);
+                int rid = s.getResources().getIdentifier(
+                        "ic_act_" + it[0], "drawable", s.getPackageName());
+                if (rid != 0) {
+                    icon.setImageResource(rid);
                 }
-                cell.setLayoutParams(cellLp);
+                icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                icon.setColorFilter(0xE6FFFFFF);
+                icon.setPadding(s.dp(10), s.dp(10), s.dp(10), s.dp(10));
+                tile.addView(icon, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT));
+                tile.setLayoutParams(new LinearLayout.LayoutParams(s.dp(44), s.dp(44)));
+                cell.addView(tile);
+
+                // 名称
+                TextView label = new TextView(s);
+                label.setText(it[1]);
+                label.setTextColor(0xFFA9B1BD);
+                label.setTextSize(9.5f);
+                label.setGravity(Gravity.CENTER);
+                label.setMaxLines(2);
+                label.setLineSpacing(0, 1.1f);
+                label.setIncludeFontPadding(false);
+                label.setPadding(0, 0, 0, 0);
+                LinearLayout.LayoutParams lbLp = new LinearLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT);
+                lbLp.topMargin = s.dp(4);
+                label.setLayoutParams(lbLp);
+                cell.addView(label);
+
+                cell.setOnClickListener(v -> {
+                    s.pickedType = t;
+                    for (int i = 0; i < cellTypes.size(); i++) {
+                        boolean sel = cellTypes.get(i) == s.pickedType;
+                        GradientDrawable bg =
+                                (GradientDrawable) cellTiles.get(i).getBackground();
+                        bg.setColor(sel ? 0xFF3D6BFB : 0x14FFFFFF);
+                        cellIcons.get(i).setColorFilter(sel ? 0xFFFFFFFF : 0xE6FFFFFF);
+                        cellLabels.get(i).setTextColor(sel ? 0xFFFFFFFF : 0xFFA9B1BD);
+                    }
+                });
+                cellTiles.add(tile);
+                cellIcons.add(icon);
+                cellLabels.add(label);
+                cellTypes.add(t);
+
+                cell.setLayoutParams(new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
                 gridRow.addView(cell);
             }
             inner.addView(gridRow);
