@@ -45,6 +45,9 @@ public class DialogMaskActivity extends Activity {
         root.addView(topMask, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, getStatusBarHeight(),
                 Gravity.TOP));
+        // v2.37.92 状态栏条同步淡入（与悬浮层遮罩 150ms 一致）
+        topMask.setAlpha(0f);
+        topMask.animate().alpha(1f).setDuration(150).start();
         // 点遮罩关闭：转交悬浮服务统一走 closeAddDialog（含拾取冻结清理）
         root.setOnClickListener(v -> {
             com.zdjl.auto.service.FloatingService.closeDialogFromMask();
@@ -77,6 +80,33 @@ public class DialogMaskActivity extends Activity {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    /**
+     * v2.37.92 淡出后关闭：状态栏遮罩条 150ms 渐隐与悬浮层同步，
+     * 结束后再 finish，避免硬切闪屏。
+     */
+    public static void fadeOutAndFinish() {
+        DialogMaskActivity a = instance;
+        if (a == null) {
+            return;
+        }
+        try {
+            View tm = a.findViewById(android.R.id.content);
+            if (tm != null) {
+                tm.animate().alpha(0f).setDuration(150).withEndAction(
+                        finishRunnable(a)).start();
+                return;
+            }
+        } catch (Exception ignored) {
+        }
+        finishSelf();
+    }
+
+    private static Runnable finishRunnable(DialogMaskActivity a) {
+        return () -> {
+            finishSelf();
+        };
     }
 
     public static boolean isShowing() {

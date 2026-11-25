@@ -5598,6 +5598,9 @@ public class FloatingService extends Service {
     FrameLayout ensureAddDialogWindow() {
         if (addDialogRoot != null) {
             addDialogRoot.removeAllViews();
+            // 复用窗口：确保处于完全不透明状态（中断可能未完成的动画）
+            addDialogRoot.animate().cancel();
+            addDialogRoot.setAlpha(1f);
             return addDialogRoot;
         }
         addDialogRoot = new FrameLayout(this);
@@ -5645,7 +5648,10 @@ public class FloatingService extends Service {
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                         | WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED;
         try {
-            addDialogWm.addView(addDialogRoot, addDialogParams);
+        addDialogWm.addView(addDialogRoot, addDialogParams);
+        // v2.37.92 遮罩淡入：整窗（遮罩+卡片）150ms 渐显，避免硬切闪屏
+        addDialogRoot.setAlpha(0f);
+        addDialogRoot.animate().alpha(1f).setDuration(150).start();
         } catch (Exception e) {
             addDialogRoot = null;
             return null;
@@ -5693,21 +5699,26 @@ public class FloatingService extends Service {
     /** 关闭独立弹窗窗口。 */
     void closeAddDialog() {
         // v2.37.87 同步关掉遮罩页（遮罩页点击也会转交到这里，双向收敛）
-        com.zdjl.auto.ui.DialogMaskActivity.finishSelf();
+        com.zdjl.auto.ui.DialogMaskActivity.fadeOutAndFinish();
         // v2.24.19：拾取模式下弹窗被关（含背景误触）且没有待确认的选中时，
         // 解除框线冻结，避免拾取层卡在冻结状态不再刷新
         if (nodePickRoot != null && pickSelNode == null) {
             pickFramesFrozen = false;
         }
         if (addDialogRoot != null) {
-            try {
-                (addDialogWm != null ? addDialogWm : windowManager)
-                        .removeView(addDialogRoot);
-            } catch (Exception ignored) {
-            // G18: 静默吞异常改为留痕，线上问题可查
-            android.util.Log.w("ZdjlIgnored", "FloatingService Exception: " + ignored);
-        }
+            final FrameLayout r = addDialogRoot;
             addDialogRoot = null;
+            // v2.37.92 遮罩淡出：150ms 渐隐后再移除窗口，避免硬切闪屏
+            r.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+                try {
+                    (addDialogWm != null ? addDialogWm : windowManager)
+                            .removeView(r);
+                } catch (Exception ignored) {
+                    // G18: 静默吞异常改为留痕，线上问题可查
+                    android.util.Log.w("ZdjlIgnored",
+                            "FloatingService Exception: " + ignored);
+                }
+            }).start();
         }
     }
 
