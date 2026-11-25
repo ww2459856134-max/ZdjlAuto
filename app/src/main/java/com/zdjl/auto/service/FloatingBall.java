@@ -101,12 +101,14 @@ final class FloatingBall {
                 this::onBallTouchDown,
                 () -> {
                     savePosition();
+                    setDragPaused(false);
                     scheduleBallIdle();
                 });
 
         s.windowManager.addView(ballRoot, ballParams);
         applyTabSide(computeSide());
         applyAppearance();
+        applyStyle();
         scheduleBallIdle();
         ballShown = true;
         } catch (Exception e) {
@@ -145,10 +147,11 @@ final class FloatingBall {
 
     /** 触摸球区（按下）立即恢复正常不透明度，并取消待执行的隐身。 */
     void onBallTouchDown() {
-        if (ballBg instanceof FloatOrbView) {
+        setDragPaused(true);
+        if (ballBg instanceof FloatBallStyleView) {
             idleHidden = false;
             s.mainHandler.removeCallbacks(ballIdleTask);
-            ((FloatOrbView) ballBg).setOrbOpacity(normalOpacity());
+            ((FloatBallStyleView) ballBg).setOrbOpacity(normalOpacity());
         }
     }
 
@@ -174,7 +177,7 @@ final class FloatingBall {
 
     /** 闲置：球按「闲置时不透明度」绘制，窗口与手势不受影响。 */
     private void applyIdleHidden() {
-        if (!(ballBg instanceof FloatOrbView)) {
+        if (!(ballBg instanceof FloatBallStyleView)) {
             return;
         }
         android.content.SharedPreferences sp =
@@ -182,7 +185,14 @@ final class FloatingBall {
         int idleAlpha = sp.getInt(FloatingService.PREF_BALL_IDLE_ALPHA, 25);
         idleAlpha = Math.max(5, Math.min(75, idleAlpha));
         idleHidden = true;
-        ((FloatOrbView) ballBg).setOrbOpacity(idleAlpha / 100f);
+        ((FloatBallStyleView) ballBg).setOrbOpacity(idleAlpha / 100f);
+    }
+
+    /** v2.37.105 拖动中暂停动图样式动画（对齐 XGesture isDragging）。 */
+    private void setDragPaused(boolean p) {
+        if (ballBg instanceof FloatBallStyleView) {
+            ((FloatBallStyleView) ballBg).setPaused(p);
+        }
     }
 
     /** 正常态不透明度（0.3~1）。 */
@@ -232,15 +242,15 @@ final class FloatingBall {
             ballParams.height = sizePx;
             s.safeUpdate(ballRoot, ballParams);
         }
-        if (ballBg instanceof FloatOrbView) {
-            ((FloatOrbView) ballBg).setOrbOpacity(alphaPct / 100f);
+        if (ballBg instanceof FloatBallStyleView) {
+            ((FloatBallStyleView) ballBg).setOrbOpacity(alphaPct / 100f);
             try {
-                ((FloatOrbView) ballBg).setBallColor(
+                ((FloatBallStyleView) ballBg).setBallColor(
                         com.google.android.material.color.MaterialColors
                                 .getColor(ballRoot,
                                         com.google.android.material.R.attr.colorPrimary));
             } catch (Throwable t) {
-                ((FloatOrbView) ballBg).setBallColor(0xFF505D9B);
+                ((FloatBallStyleView) ballBg).setBallColor(0xFF505D9B);
             }
         }
         if (ballText != null) {
@@ -262,6 +272,61 @@ final class FloatingBall {
         int sizeDp = sp.getInt(FloatingService.PREF_BALL_SIZE_DP, 48);
         sizeDp = Math.max(36, Math.min(96, sizeDp));
         return (int) (sizeDp * s.getResources().getDisplayMetrics().density);
+    }
+
+    /** v2.37.105 按偏好加载悬浮球外观样式与媒体资源（照搬 XGesture）。 */
+    void applyStyle() {
+        if (!(ballBg instanceof FloatBallStyleView)) {
+            return;
+        }
+        FloatBallStyleView v = (FloatBallStyleView) ballBg;
+        android.content.SharedPreferences sp =
+                com.zdjl.auto.util.Prefs.of(s, com.zdjl.auto.util.Prefs.FLOATING);
+        String style = sp.getString(FloatingService.PREF_BALL_STYLE, "default");
+        v.setStyle(style);
+
+        java.io.File dir = s.getFilesDir();
+        if (FloatBallStyleView.STYLE_CUSTOM_IMAGE.equals(style)) {
+            java.io.File f = new java.io.File(dir, "ball_custom.png");
+            v.setCustomImage(f.exists() ? decodeScaled(f) : null);
+        } else if (FloatBallStyleView.STYLE_SLIDESHOW.equals(style)) {
+            java.io.File sd = new java.io.File(dir, "ball_slide");
+            java.io.File[] fs = sd.listFiles();
+            java.util.List<android.graphics.Bitmap> list =
+                    new java.util.ArrayList<>();
+            if (fs != null) {
+                for (java.io.File f : fs) {
+                    android.graphics.Bitmap b = decodeScaled(f);
+                    if (b != null) {
+                        list.add(b);
+                    }
+                }
+            }
+            v.setSlideshow(list.isEmpty() ? null : list);
+        } else if (FloatBallStyleView.STYLE_GIF.equals(style)) {
+            v.setGif(new java.io.File(dir, "ball_gif.gif"));
+        }
+    }
+
+    /** 按窗口尺寸采样解码，避免大图进内存。 */
+    private android.graphics.Bitmap decodeScaled(java.io.File f) {
+        try {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            int target = Math.max(ballSizePx(), 96);
+            int sample = 1;
+            while (o.outWidth / sample > target * 2
+                    || o.outHeight / sample > target * 2) {
+                sample *= 2;
+            }
+            android.graphics.BitmapFactory.Options o2 = new android.graphics.BitmapFactory.Options();
+            o2.inSampleSize = sample;
+            return android.graphics.BitmapFactory.decodeFile(
+                    f.getAbsolutePath(), o2);
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /** v2.37.102 位置偏好（贴边侧 + 距边缘距离）变化后重新定位。 */

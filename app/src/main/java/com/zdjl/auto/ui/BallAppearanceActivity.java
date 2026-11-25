@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.zdjl.auto.R;
+import com.zdjl.auto.service.FloatBallStyleView;
 import com.zdjl.auto.service.FloatingService;
 import com.zdjl.auto.util.Prefs;
 
@@ -26,6 +27,8 @@ public class BallAppearanceActivity extends AppCompatActivity {
 
     private android.content.SharedPreferences sp;
     private LinearLayout list;
+    /** 样式行（onResume 刷新显示名）。 */
+    private com.zdjl.auto.ui.setting.SettingWidgetNormal styleRow;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -98,15 +101,38 @@ public class BallAppearanceActivity extends AppCompatActivity {
         }});
     }
 
-    /** 悬浮球样式行（当前仅内置玻璃球样式）。 */
+    /** 悬浮球样式行：跳转独立样式选择页（对齐 XGesture「悬浮球样式」页）。 */
     private void addStyleRow() {
-        com.zdjl.auto.ui.setting.SettingWidgetNormal row =
-                new com.zdjl.auto.ui.setting.SettingWidgetNormal(this, null);
-        row.setTitle("悬浮球样式");
-        row.setDescription("默认样式");
-        row.setOnClickListener(v -> Toast.makeText(this,
-                "内置玻璃球样式（跟随主题取色）", Toast.LENGTH_SHORT).show());
-        addRow(row);
+        styleRow = new com.zdjl.auto.ui.setting.SettingWidgetNormal(this, null);
+        styleRow.setTitle("悬浮球样式");
+        styleRow.setDescription(styleName());
+        styleRow.setOnClickListener(v -> startActivity(
+                new android.content.Intent(this, BallStyleActivity.class)));
+        addRow(styleRow);
+    }
+
+    /** 当前样式显示名（与 BallStyleActivity.STYLES 一致）。 */
+    private String styleName() {
+        String key = sp.getString(FloatingService.PREF_BALL_STYLE, "default");
+        if (FloatBallStyleView.STYLE_PLANE.equals(key)) {
+            return "纸飞机";
+        }
+        if (FloatBallStyleView.STYLE_PULSE.equals(key)) {
+            return "呼吸光圈";
+        }
+        if (FloatBallStyleView.STYLE_ORBIT.equals(key)) {
+            return "星轨";
+        }
+        if (FloatBallStyleView.STYLE_CUSTOM_IMAGE.equals(key)) {
+            return "自定义图片";
+        }
+        if (FloatBallStyleView.STYLE_SLIDESHOW.equals(key)) {
+            return "幻灯片";
+        }
+        if (FloatBallStyleView.STYLE_GIF.equals(key)) {
+            return "GIF";
+        }
+        return "默认样式";
     }
 
     /** 闲置隐身开关（描述对齐 XGesture 文案）。 */
@@ -232,4 +258,12 @@ public class BallAppearanceActivity extends AppCompatActivity {
             return 0xFF666666;
         }
     }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (styleRow != null) {
+            styleRow.setDescription(styleName());
+        }
+    }
+
 }

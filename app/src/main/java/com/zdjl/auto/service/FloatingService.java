@@ -115,6 +115,8 @@ public class FloatingService extends Service {
     public static final String PREF_BALL_IDLE_DELAY_MS = "ball_idle_delay_ms";
     /** v2.37.104 球拖动后的纵向位置（服务重启后恢复，x 由侧别/边距推导）。 */
     public static final String PREF_BALL_POS_Y = "ball_pos_y";
+    /** v2.37.105 悬浮球外观样式（storageKey 与 XGesture FloatBallStyleType 一致）。 */
+    public static final String PREF_BALL_STYLE = "ball_style";
     /** v2.37.102 闲置时不透明度（5~75，默认 25）。 */
     public static final String PREF_BALL_IDLE_ALPHA = "ball_idle_alpha";
     /** v2.37.102 位置：贴边侧 "left"/"right"。 */
@@ -128,6 +130,7 @@ public class FloatingService extends Service {
         if (svc != null && svc.ball != null) {
             svc.mainHandler.post(() -> {
                 svc.ball.applyAppearance();
+                svc.ball.applyStyle();
                 svc.ball.applyPosition();
                 svc.ball.scheduleBallIdle();
             });

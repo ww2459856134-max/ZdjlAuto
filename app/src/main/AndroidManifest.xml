@@ -169,6 +169,12 @@
             android:exported="false"
             android:parentActivityName=".ui.MainActivity"
             android:theme="@style/Theme.TTSetting" />
+        <!-- v2.37.105 悬浮球样式选择页（照搬 XGesture「悬浮球样式」） -->
+        <activity
+            android:name=".ui.BallStyleActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.BallAppearanceActivity"
+            android:theme="@style/Theme.TTSetting" />
         <!-- v2.37.102 悬浮球外观配置页（对齐 XGesture「外观」页） -->
         <activity
             android:name=".ui.BallAppearanceActivity"
