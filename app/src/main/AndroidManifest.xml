@@ -167,6 +167,12 @@
             android:exported="false"
             android:parentActivityName=".ui.MainActivity"
             android:theme="@style/Theme.Zdjl" />
+        <!-- v2.37.102 悬浮球外观配置页（对齐 XGesture「外观」页） -->
+        <activity
+            android:name=".ui.BallAppearanceActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.BallSettingsActivity"
+            android:theme="@style/Theme.Zdjl" />
         <activity
             android:name=".ui.AppInfoActivity"
             android:exported="false"

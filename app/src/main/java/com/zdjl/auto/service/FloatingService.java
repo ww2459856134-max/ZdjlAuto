@@ -109,11 +109,26 @@ public class FloatingService extends Service {
     public static final String PREF_BALL_ACT_UP = "ball_act_up";
     public static final String PREF_BALL_ACT_DOWN = "ball_act_down";
 
+    /** v2.37.102 闲置隐身：超时未触摸后球按闲置不透明度绘制，触摸立即恢复。 */
+    public static final String PREF_BALL_IDLE_HIDE = "ball_idle_hide";
+    /** v2.37.102 闲置判定时长（毫秒，500~10000，默认 3500）。 */
+    public static final String PREF_BALL_IDLE_DELAY_MS = "ball_idle_delay_ms";
+    /** v2.37.102 闲置时不透明度（5~75，默认 25）。 */
+    public static final String PREF_BALL_IDLE_ALPHA = "ball_idle_alpha";
+    /** v2.37.102 位置：贴边侧 "left"/"right"。 */
+    public static final String PREF_BALL_SIDE = "ball_position_side";
+    /** v2.37.102 距边缘距离 dp（-20~32，默认 8，负值=球体露出屏外）。 */
+    public static final String PREF_BALL_MARGIN_DP = "ball_edge_margin_dp";
+
     /** v2.37.98 设置页改外观/手势后调用；服务未运行时静默跳过。 */
     public static void refreshBallAppearance(Context context) {
         FloatingService svc = sInstance;
         if (svc != null && svc.ball != null) {
-            svc.mainHandler.post(svc.ball::applyAppearance);
+            svc.mainHandler.post(() -> {
+                svc.ball.applyAppearance();
+                svc.ball.applyPosition();
+                svc.ball.scheduleBallIdle();
+            });
         }
     }
 

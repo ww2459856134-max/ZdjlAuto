@@ -74,7 +74,18 @@ final class FloatingBall {
                         | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
         ballParams.gravity = Gravity.TOP | Gravity.START;
-        ballParams.x = 24;
+        // v2.37.102 初始位置按位置偏好（贴边侧 + 距边缘距离）
+        android.content.SharedPreferences psp =
+                com.zdjl.auto.util.Prefs.of(s, com.zdjl.auto.util.Prefs.FLOATING);
+        DisplayMetrics dm = s.getResources().getDisplayMetrics();
+        int marginDp = Math.max(-20, Math.min(32,
+                psp.getInt(FloatingService.PREF_BALL_MARGIN_DP, 8)));
+        int marginPx = Math.round(marginDp * dm.density);
+        if ("right".equals(psp.getString(FloatingService.PREF_BALL_SIDE, null))) {
+            ballParams.x = dm.widthPixels - sizePx - marginPx;
+        } else {
+            ballParams.x = marginPx;
+        }
         ballParams.y = 320;
 
         // v2.37.32 TT 把手：吸附动画结束后翻转朝向（贴边侧直角、箭头指向屏幕内）
@@ -83,14 +94,14 @@ final class FloatingBall {
                 () -> applyTabSide(computeSide()),
                 up -> s.runBallGesture(up
                         ? FloatingService.PREF_BALL_ACT_UP
-                        : FloatingService.PREF_BALL_ACT_DOWN));
+                        : FloatingService.PREF_BALL_ACT_DOWN),
+                this::onBallTouchDown,
+                this::scheduleBallIdle);
 
         s.windowManager.addView(ballRoot, ballParams);
         applyTabSide(computeSide());
         applyAppearance();
-        // 注意：悬浮球会被 MediaProjection 镜像进截屏，但这不影响图片识别——
-        // 截取模板时悬浮球就在屏幕上，执行时位置/内容一致，模板区域无差异。
-        // （API 34 无 excludeFromMirroring 公开 API，API 35 才加入，勿再尝试）
+        scheduleBallIdle();
         ballShown = true;
         } catch (Exception e) {
             android.util.Log.w("ZdjlIgnored", "ball show: " + e);
@@ -99,8 +110,65 @@ final class FloatingBall {
         }
     }
 
+    // ---------------- v2.37.102 闲置隐身（对齐 XGesture） ----------------
+
+    private final Runnable ballIdleTask = this::applyIdleHidden;
+    private boolean idleHidden;
+
+    /** 触摸球区（按下）立即恢复正常不透明度，并取消待执行的隐身。 */
+    void onBallTouchDown() {
+        if (ballBg instanceof FloatOrbView) {
+            idleHidden = false;
+            s.mainHandler.removeCallbacks(ballIdleTask);
+            ((FloatOrbView) ballBg).setOrbOpacity(normalOpacity());
+        }
+    }
+
+    /** 松手/拖动结束后重新开始闲置计时。 */
+    void scheduleBallIdle() {
+        if (ballBg == null) {
+            return;
+        }
+        s.mainHandler.removeCallbacks(ballIdleTask);
+        android.content.SharedPreferences sp =
+                com.zdjl.auto.util.Prefs.of(s, com.zdjl.auto.util.Prefs.FLOATING);
+        if (!sp.getBoolean(FloatingService.PREF_BALL_IDLE_HIDE, false)) {
+            if (idleHidden) {
+                idleHidden = false;
+                onBallTouchDown();
+            }
+            return;
+        }
+        long delay = sp.getInt(FloatingService.PREF_BALL_IDLE_DELAY_MS, 3500);
+        delay = Math.max(500, Math.min(10000, delay));
+        s.mainHandler.postDelayed(ballIdleTask, delay);
+    }
+
+    /** 闲置：球按「闲置时不透明度」绘制，窗口与手势不受影响。 */
+    private void applyIdleHidden() {
+        if (!(ballBg instanceof FloatOrbView)) {
+            return;
+        }
+        android.content.SharedPreferences sp =
+                com.zdjl.auto.util.Prefs.of(s, com.zdjl.auto.util.Prefs.FLOATING);
+        int idleAlpha = sp.getInt(FloatingService.PREF_BALL_IDLE_ALPHA, 25);
+        idleAlpha = Math.max(5, Math.min(75, idleAlpha));
+        idleHidden = true;
+        ((FloatOrbView) ballBg).setOrbOpacity(idleAlpha / 100f);
+    }
+
+    /** 正常态不透明度（0.3~1）。 */
+    private float normalOpacity() {
+        android.content.SharedPreferences sp =
+                com.zdjl.auto.util.Prefs.of(s, com.zdjl.auto.util.Prefs.FLOATING);
+        int alphaPct = Math.max(30, Math.min(100,
+                sp.getInt(FloatingService.PREF_BALL_ALPHA, 88)));
+        return alphaPct / 100f;
+    }
+
     void hide() {
         if (ballRoot != null) {
+            s.mainHandler.removeCallbacks(ballIdleTask);
             try {
                 s.windowManager.removeView(ballRoot);
             } catch (Exception ignored) {
@@ -166,6 +234,29 @@ final class FloatingBall {
         int sizeDp = sp.getInt(FloatingService.PREF_BALL_SIZE_DP, 48);
         sizeDp = Math.max(36, Math.min(96, sizeDp));
         return (int) (sizeDp * s.getResources().getDisplayMetrics().density);
+    }
+
+    /** v2.37.102 位置偏好（贴边侧 + 距边缘距离）变化后重新定位。 */
+    void applyPosition() {
+        if (ballRoot == null || ballParams == null) {
+            return;
+        }
+        android.content.SharedPreferences sp =
+                com.zdjl.auto.util.Prefs.of(s, com.zdjl.auto.util.Prefs.FLOATING);
+        DisplayMetrics dm = s.getResources().getDisplayMetrics();
+        int marginDp = Math.max(-20, Math.min(32,
+                sp.getInt(FloatingService.PREF_BALL_MARGIN_DP, 8)));
+        int marginPx = Math.round(marginDp * dm.density);
+        int x;
+        if ("right".equals(sp.getString(FloatingService.PREF_BALL_SIDE, null))) {
+            x = dm.widthPixels - ballRoot.getWidth() - marginPx;
+        } else {
+            x = marginPx;
+        }
+        if (ballParams.x != x) {
+            ballParams.x = x;
+            s.safeUpdate(ballRoot, ballParams);
+        }
     }
 
     void updateBall() {

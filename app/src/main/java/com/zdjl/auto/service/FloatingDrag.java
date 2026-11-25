@@ -84,14 +84,11 @@ final class FloatingDrag {
     /**
      * v2.37.98 带上下滑手势的拖拽：快速竖向滑动（竖向位移 ≥60dp 且
      * 竖向明显大于横向）触发 onFling，球弹回原位；其余行为与旧签名一致。
+     * v2.37.102 增加按下/抬起钩子（悬浮球闲置隐身计时用）。
      */
     public static void setup(FloatingService s, View root, WindowManager.LayoutParams params,
                              Runnable onClick, boolean snap, Runnable onSnapEnd,
-                             FlingListener fling) {
-        if (fling == null) {
-            setup(s, root, params, onClick, snap, onSnapEnd);
-            return;
-        }
+                             FlingListener fling, Runnable onTouchDown, Runnable onTouchUp) {
         final float[] downRaw = new float[2];
         final int[] downPos = new int[2];
         final boolean[] dragged = {false};
@@ -106,6 +103,9 @@ final class FloatingDrag {
                     downPos[0] = params.x;
                     downPos[1] = params.y;
                     dragged[0] = false;
+                    if (onTouchDown != null) {
+                        onTouchDown.run();
+                    }
                     return true;
 
                 case MotionEvent.ACTION_MOVE:
@@ -127,6 +127,10 @@ final class FloatingDrag {
                     return true;
 
                 case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (onTouchUp != null) {
+                        onTouchUp.run();
+                    }
                     if (dragged[0]) {
                         float fdx = event.getRawX() - downRaw[0];
                         float fdy = event.getRawY() - downRaw[1];
@@ -168,15 +172,30 @@ final class FloatingDrag {
         snapToEdge(s, root, params, null);
     }
 
-    /** v2.37.32 带完成回调的贴边吸附：动画结束（含目标点已到位）后通知调用方。 */
+    /** v2.37.32 带完成回调的贴边吸附：动画结束（含目标点已到位）后通知调用方。
+     * v2.37.102 悬浮球侧读取位置偏好（贴边侧 + 距边缘距离）。 */
     static void snapToEdge(FloatingService s, View root, WindowManager.LayoutParams params,
             Runnable onEnd) {
         if (root == null) {
             return;
         }
         DisplayMetrics dm = s.getResources().getDisplayMetrics();
-        int targetX = params.x + root.getWidth() / 2 <= dm.widthPixels / 2
-                ? 8 : dm.widthPixels - root.getWidth() - 8;
+        android.content.SharedPreferences sp = com.zdjl.auto.util.Prefs.of(
+                s, com.zdjl.auto.util.Prefs.FLOATING);
+        String side = sp.getString("ball_position_side", null);
+        int marginDp = sp.getInt("ball_edge_margin_dp", 8);
+        marginDp = Math.max(-20, Math.min(32, marginDp));
+        int marginPx = Math.round(marginDp * dm.density);
+        int targetX;
+        if ("left".equals(side)) {
+            targetX = marginPx;
+        } else if ("right".equals(side)) {
+            targetX = dm.widthPixels - root.getWidth() - marginPx;
+        } else {
+            // 未设置位置偏好：沿用就近贴边 + 8px 余量
+            targetX = params.x + root.getWidth() / 2 <= dm.widthPixels / 2
+                    ? 8 : dm.widthPixels - root.getWidth() - 8;
+        }
 
         if (targetX == params.x) {
             if (onEnd != null) {

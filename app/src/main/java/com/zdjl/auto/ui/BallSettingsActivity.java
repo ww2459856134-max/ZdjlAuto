@@ -37,13 +37,6 @@ public class BallSettingsActivity extends AppCompatActivity {
         setupGestureRow();
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        // 对齐 XGesture：从系统设置开完无障碍回来要立即解锁开关
-        setupShowSwitch();
-    }
-
     private void setupShowSwitch() {
         com.zdjl.auto.ui.setting.SettingWidgetSwitch row =
                 findViewById(R.id.row_show_ball);
@@ -80,71 +73,28 @@ public class BallSettingsActivity extends AppCompatActivity {
         com.zdjl.auto.ui.setting.SettingWidgetNormal row =
                 findViewById(R.id.row_appearance);
         refreshAppearanceDesc(row);
-        row.setOnClickListener(v -> showAppearanceDialog(row));
+        // v2.37.102 外观行改为跳转独立配置页（对齐 XGesture「外观」页）
+        row.setOnClickListener(v -> startActivity(
+                new android.content.Intent(this, BallAppearanceActivity.class)));
+        onResumeRefresh = row;
+    }
+
+    /** onResume 时刷新外观行副标题（从外观页返回后显示新值）。 */
+    private com.zdjl.auto.ui.setting.SettingWidgetNormal onResumeRefresh;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        setupShowSwitch();
+        if (onResumeRefresh != null) {
+            refreshAppearanceDesc(onResumeRefresh);
+        }
     }
 
     private void refreshAppearanceDesc(com.zdjl.auto.ui.setting.SettingWidgetNormal row) {
-        int size = sp.getInt(FloatingService.PREF_BALL_SIZE_DP, 30);
-        int alpha = sp.getInt(FloatingService.PREF_BALL_ALPHA, 100);
-        row.setDescription(size + " dp · 不透明度 " + alpha + "%");
-    }
-
-    /** 外观弹窗：两条 seekbar（大小 36~96dp、不透明度 30~100%），实时预览。 */
-    private void showAppearanceDialog(com.zdjl.auto.ui.setting.SettingWidgetNormal row) {
         int size = sp.getInt(FloatingService.PREF_BALL_SIZE_DP, 48);
         int alpha = sp.getInt(FloatingService.PREF_BALL_ALPHA, 88);
-
-        float den = getResources().getDisplayMetrics().density;
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (24 * den);
-        box.setPadding(pad, (int) (8 * den), pad, 0);
-
-        TextView sizeLabel = new TextView(this);
-        TextView alphaLabel = new TextView(this);
-        SeekBar sizeBar = new SeekBar(this);
-        SeekBar alphaBar = new SeekBar(this);
-        sizeBar.setMax(96 - 36);
-        sizeBar.setProgress(size - 36);
-        alphaBar.setMax(100 - 30);
-        alphaBar.setProgress(alpha - 30);
-        sizeLabel.setText("大小：" + size + " dp");
-        alphaLabel.setText("不透明度：" + alpha + "%");
-
-        // 松手才落库+应用，拖动中只刷新文案（避免高频写盘）
-        sizeBar.setOnSeekBarChangeListener(new SimpleSeek() {
-            @Override public void onStopTrackingTouch(SeekBar sb) {
-                int v = 36 + sb.getProgress();
-                sp.edit().putInt(FloatingService.PREF_BALL_SIZE_DP, v).apply();
-                FloatingService.refreshBallAppearance(BallSettingsActivity.this);
-            }
-            @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
-                sizeLabel.setText("大小：" + (36 + p) + " dp");
-            }
-        });
-        alphaBar.setOnSeekBarChangeListener(new SimpleSeek() {
-            @Override public void onStopTrackingTouch(SeekBar sb) {
-                int v = 30 + sb.getProgress();
-                sp.edit().putInt(FloatingService.PREF_BALL_ALPHA, v).apply();
-                FloatingService.refreshBallAppearance(BallSettingsActivity.this);
-            }
-            @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
-                alphaLabel.setText("不透明度：" + (30 + p) + "%");
-            }
-        });
-
-        box.addView(sizeLabel);
-        box.addView(sizeBar);
-        box.addView(alphaLabel, new LinearLayout.LayoutParams(-2, -2) {{
-            topMargin = (int) (12 * den);
-        }});
-        box.addView(alphaBar);
-
-        new GlassDialogBuilder(this)
-                .setTitle("外观")
-                .setView(box)
-                .setPositiveButton("完成", (d, w) -> refreshAppearanceDesc(row))
-                .show();
+        row.setDescription(size + " dp · 不透明度 " + alpha + "%");
     }
 
     private void setupGestureRow() {
