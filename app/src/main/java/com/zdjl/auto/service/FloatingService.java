@@ -5620,7 +5620,10 @@ public class FloatingService extends Service {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 type,
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                // v2.37.85 FLAG_LAYOUT_NO_LIMITS：窗口延伸到状态栏/手势条后面，
+                // 遮罩统一盖满全屏，避免状态栏与底部区域颜色和弹窗区不一致
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
         // 键盘弹出时压缩窗口（全屏），卡片保持居中可见
         addDialogParams.softInputMode =
