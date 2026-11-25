@@ -450,11 +450,11 @@ void showTypePickerDialog() {
     TextView title = new TextView(s);
     title.setText("选择功能");
     title.setTextColor(0xFF1A1C20);
-    title.setTextSize(18);
+    title.setTextSize(20);
     title.setTypeface(null, android.graphics.Typeface.BOLD);
     title.setGravity(Gravity.CENTER_VERTICAL);
     titleRow.addView(title, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, s.dp(36)));
+            ViewGroup.LayoutParams.WRAP_CONTENT, s.dp(40)));
     ImageView closeIc = new ImageView(s);
     closeIc.setImageResource(R.drawable.ic_act_close);
     closeIc.setColorFilter(0xFF1A1C20);
@@ -608,6 +608,185 @@ void showTypePickerDialog() {
         groupOpen[g] = true;   // 默认全部展开（TouchTool 快捷菜单默认展开态）
     }
 
+    // v2.37.83 对齐快捷菜单：每项灰色描述第二行 + 顶部「最近使用」区块
+    String[][] descs = {
+            {"LAUNCH_APP", "启动或关闭指定应用"}, {"INPUT", "向当前输入框填写文字"},
+            {"WAIT", "暂停指定毫秒再继续"},
+            {"CLICK", "点击指定坐标或控件"}, {"SHELL_CLICK", "通过 Shell 执行点击"},
+            {"LONG_CLICK", "长按指定坐标或控件"},
+            {"SWIPE", "沿路径滑动手势"}, {"GESTURE_PATH", "多个手指同时滑动"},
+            {"RANDOM_CLICK", "在区域内随机取点点击"},
+            {"MULTI_TOUCH", "同时多指触控操作"}, {"MULTI_CLICK", "多指同时点击不同位置"},
+            {"SCREEN_BRIGHT", "调节屏幕亮度"}, {"SCREEN_POWER", "熄灭或点亮屏幕"},
+            {"AUTO_ROTATE", "开关自动旋转"}, {"FLASHLIGHT", "开关手电筒"},
+            {"MEDIA_CTRL", "播放/暂停/上一曲/下一曲"}, {"DND_MODE", "开关勿扰模式"},
+            {"RINGER_MODE", "切换铃声/静音/振动"}, {"WIFI_SWITCH", "开关 WiFi"},
+            {"DATA_SWITCH", "开关移动数据"}, {"AIRPLANE_MODE", "开关飞行模式"},
+            {"SYS_KEY", "模拟系统按键"}, {"REBOOT_DEVICE", "重启手机"},
+            {"CLEAR_APP_DATA", "清除指定应用数据"}, {"APP_INSTALL", "安装或卸载应用"},
+            {"FORCE_STOP", "强制停止应用"}, {"BATTERY_INFO", "读取电池电量状态"},
+            {"APP_LIST", "获取已安装应用列表"},
+            {"FILE_MGR", "文件复制/移动/删除"}, {"LIST_DIR", "列出目录内容"},
+            {"FILE_LINES", "按行读取文本文件"}, {"FILE_ZIP", "压缩或解压文件"},
+            {"ASK_CHOICE", "弹出选项让用户选择"}, {"ASK_INPUT", "弹出输入框获取文字"},
+            {"VIBRATE", "触发设备振动"}, {"TTS_SPEAK", "TTS 朗读文本"},
+            {"NOTIFY_SEND", "发送系统通知"}, {"NET_DIAG", "ping/端口检测"},
+            {"DOWNLOAD_FILE", "从 URL 下载保存"}, {"EXCEL_OP", "读写 Excel 表格"},
+            {"HOME", "返回桌面主页"}, {"BACK", "模拟返回键"},
+            {"VOLUME", "调节音量或媒体键"},
+            {"FIND_IMAGE", "找图并返回坐标"}, {"FIND_NODE", "查找无障碍控件"},
+            {"FIND_COLOR", "找指定颜色坐标"}, {"SCREENSHOT_SAVE", "截屏保存为文件"},
+            {"OCR_TEXT", "OCR 提取屏幕文字"}, {"OCR_FIND", "识别文字并点击"},
+            {"SET_VAR", "赋值或设置变量"}, {"TIME_VAR", "时间日期存入变量"},
+            {"RANDOM_VAR", "随机数存入变量"}, {"SYS_INFO", "设备系统信息"},
+            {"VAR_FROM_CLIPBOARD", "读剪贴板存变量"}, {"VAR_FROM_FILE", "读文件内容存变量"},
+            {"NOTIFY_READ", "读取通知栏内容"},
+            {"CALC", "计算数学表达式"}, {"JSON_GET", "从 JSON 提取字段"},
+            {"REGEX_GET", "正则匹配提取文本"}, {"STR_OP", "截取/替换/分割文本"},
+            {"LIST_OP", "列表增删改查"}, {"DICT_OP", "键值字典操作"},
+            {"VAR_TO_CLIPBOARD", "变量写入剪贴板"}, {"VAR_TO_FILE", "变量写入文件"},
+            {"VAR_SNAPSHOT", "备份/恢复全部变量"}, {"HTTP", "发送 HTTP 请求"},
+            {"SHELL_CMD", "执行 Shell 命令"},
+            {"IF", "满足条件时跳转"}, {"LOOP_START", "循环体开始"},
+            {"FOR_EACH", "逐项遍历列表"}, {"LOOP_END", "循环体结束"},
+            {"BREAK", "中断当前循环"}, {"WAIT_COND", "等待条件满足"},
+            {"COMMENT", "备注说明"}, {"TOAST", "弹出轻提示"},
+            {"RANDOM_WAIT", "随机延迟"},
+    };
+    final java.util.Map<String, String> descMap = new java.util.HashMap<>();
+    for (String[] d : descs) {
+        descMap.put(d[0], d[1]);
+    }
+
+    // 行构建器：浅灰方块图标 + 名称/描述两行（快捷菜单项样式），注册进选中刷新列表
+    // g = 组索引用于搜索过滤归组；-1 表示「最近使用」等独立行
+    final java.util.function.BiFunction<String[], Integer, LinearLayout> makeRow =
+            (it, gIdx) -> {
+        Action.ActionType t = Action.ActionType.valueOf(it[2]);
+
+        LinearLayout row = new LinearLayout(s);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, s.dp(5), 0, s.dp(5));
+
+        FrameLayout tile = new FrameLayout(s);
+        GradientDrawable tileBg = new GradientDrawable();
+        tileBg.setCornerRadius(s.dp(12));
+        tileBg.setColor(0xFFF2F3F5);
+        tile.setBackground(tileBg);
+        ImageView icon = new ImageView(s);
+        int rid = s.getResources().getIdentifier(
+                "ic_act_" + it[0], "drawable", s.getPackageName());
+        if (rid != 0) {
+            icon.setImageResource(rid);
+        }
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        icon.setColorFilter(0xFF49505C);
+        icon.setPadding(s.dp(9), s.dp(9), s.dp(9), s.dp(9));
+        tile.addView(icon, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        tile.setLayoutParams(new LinearLayout.LayoutParams(s.dp(40), s.dp(40)));
+        row.addView(tile);
+
+        LinearLayout txtCol = new LinearLayout(s);
+        txtCol.setOrientation(LinearLayout.VERTICAL);
+        TextView name = new TextView(s);
+        name.setText(it[1]);
+        name.setTextColor(0xFF24262B);
+        name.setTextSize(14);
+        name.setTypeface(null, android.graphics.Typeface.BOLD);
+        txtCol.addView(name);
+        TextView desc = new TextView(s);
+        String ds = descMap.get(it[2]);
+        desc.setText(ds == null ? "" : ds);
+        desc.setTextColor(0xFF9AA1AB);
+        desc.setTextSize(11);
+        LinearLayout.LayoutParams dsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        dsLp.topMargin = s.dp(1);
+        desc.setLayoutParams(dsLp);
+        txtCol.addView(desc);
+        LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tcLp.leftMargin = s.dp(12);
+        txtCol.setLayoutParams(tcLp);
+        row.addView(txtCol);
+
+        row.setOnClickListener(v -> {
+            s.pickedType = t;
+            for (int i = 0; i < rowTypes.size(); i++) {
+                boolean sel = rowTypes.get(i) == s.pickedType;
+                GradientDrawable bg =
+                        (GradientDrawable) rowTiles.get(i).getBackground();
+                bg.setColor(sel ? 0xFF3D6BFB : 0xFFF2F3F5);
+                rowIcons.get(i).setColorFilter(sel ? 0xFFFFFFFF : 0xFF49505C);
+                rowNames.get(i).setTextColor(sel ? 0xFF3D6BFB : 0xFF24262B);
+            }
+        });
+        rowViews.add(row);
+        rowTiles.add(tile);
+        rowIcons.add(icon);
+        rowNames.add(name);
+        rowNameTexts.add(it[1]);
+        rowGroups.add(gIdx);
+        rowTypes.add(t);
+        return row;
+    };
+
+    // 最近使用区块（快捷菜单同款：标题 + 暂无提示或最近项列表）
+    LinearLayout recentCard = new LinearLayout(s);
+    recentCard.setOrientation(LinearLayout.VERTICAL);
+    GradientDrawable rcBg = new GradientDrawable();
+    rcBg.setCornerRadius(s.dp(16));
+    rcBg.setColor(0xFFFFFFFF);
+    recentCard.setBackground(rcBg);
+    LinearLayout.LayoutParams rcLp = new LinearLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT);
+    rcLp.topMargin = s.dp(12);
+    recentCard.setLayoutParams(rcLp);
+    TextView rcHead = new TextView(s);
+    rcHead.setText("最近使用");
+    rcHead.setTextColor(0xFF1A1C20);
+    rcHead.setTextSize(15);
+    rcHead.setTypeface(null, android.graphics.Typeface.BOLD);
+    rcHead.setPadding(s.dp(4), s.dp(8), s.dp(4), s.dp(2));
+    recentCard.addView(rcHead);
+    LinearLayout rcBody = new LinearLayout(s);
+    rcBody.setOrientation(LinearLayout.VERTICAL);
+    rcBody.setPadding(s.dp(4), 0, s.dp(4), s.dp(6));
+    recentCard.addView(rcBody);
+    String recentStr = Prefs.of(s, Prefs.SETTINGS)
+            .getString("recent_actions", "");
+    boolean hasRecent = false;
+    if (!recentStr.isEmpty()) {
+        for (String tn : recentStr.split(",")) {
+            if (tn.isEmpty()) {
+                continue;
+            }
+            outer:
+            for (String[][] grp : items) {
+                for (String[] it : grp) {
+                    if (it[2].equals(tn)) {
+                        rcBody.addView(makeRow.apply(it, -1));
+                        hasRecent = true;
+                        break outer;
+                    }
+                }
+            }
+        }
+    }
+    if (!hasRecent) {
+        TextView empty = new TextView(s);
+        empty.setText("暂无最近使用");
+        empty.setTextColor(0xFF9AA1AB);
+        empty.setTextSize(12);
+        empty.setPadding(s.dp(4), s.dp(2), s.dp(4), s.dp(6));
+        rcBody.addView(empty);
+    }
+    inner.addView(recentCard);
+
     for (int g = 0; g < groupNames.length; g++) {
         // 组卡：白色圆角卡片（浅灰底上浮）
         LinearLayout gCard = new LinearLayout(s);
@@ -625,11 +804,11 @@ void showTypePickerDialog() {
         // 组头：组名 + 右侧折叠箭头（点击折叠/展开）
         LinearLayout headRow = new LinearLayout(s);
         headRow.setGravity(Gravity.CENTER_VERTICAL);
-        headRow.setPadding(s.dp(4), s.dp(6), s.dp(4), s.dp(6));
+        headRow.setPadding(s.dp(4), s.dp(8), s.dp(4), s.dp(8));
         TextView head = new TextView(s);
         head.setText(groupNames[g]);
         head.setTextColor(0xFF1A1C20);
-        head.setTextSize(15);
+        head.setTextSize(16);
         head.setTypeface(null, android.graphics.Typeface.BOLD);
         headRow.addView(head, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -658,65 +837,7 @@ void showTypePickerDialog() {
         groupGrids.add(grid);
 
         for (String[] it : items[g]) {
-            Action.ActionType t = Action.ActionType.valueOf(it[2]);
-
-            LinearLayout row = new LinearLayout(s);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, s.dp(5), 0, s.dp(5));
-
-            // 图标方块
-            FrameLayout tile = new FrameLayout(s);
-            GradientDrawable tileBg = new GradientDrawable();
-            tileBg.setCornerRadius(s.dp(12));
-            tileBg.setColor(0xFFF2F3F5);
-            tile.setBackground(tileBg);
-            ImageView icon = new ImageView(s);
-            int rid = s.getResources().getIdentifier(
-                    "ic_act_" + it[0], "drawable", s.getPackageName());
-            if (rid != 0) {
-                icon.setImageResource(rid);
-            }
-            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            icon.setColorFilter(0xFF49505C);
-            icon.setPadding(s.dp(9), s.dp(9), s.dp(9), s.dp(9));
-            tile.addView(icon, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT));
-            tile.setLayoutParams(new LinearLayout.LayoutParams(s.dp(40), s.dp(40)));
-            row.addView(tile);
-
-            // 名称
-            TextView name = new TextView(s);
-            name.setText(it[1]);
-            name.setTextColor(0xFF24262B);
-            name.setTextSize(14);
-            name.setTypeface(null, android.graphics.Typeface.BOLD);
-            LinearLayout.LayoutParams nmLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            nmLp.leftMargin = s.dp(12);
-            name.setLayoutParams(nmLp);
-            row.addView(name);
-
-            row.setOnClickListener(v -> {
-                s.pickedType = t;
-                for (int i = 0; i < rowTypes.size(); i++) {
-                    boolean sel = rowTypes.get(i) == s.pickedType;
-                    GradientDrawable bg =
-                            (GradientDrawable) rowTiles.get(i).getBackground();
-                    bg.setColor(sel ? 0xFF3D6BFB : 0xFFF2F3F5);
-                    rowIcons.get(i).setColorFilter(sel ? 0xFFFFFFFF : 0xFF49505C);
-                    rowNames.get(i).setTextColor(sel ? 0xFF3D6BFB : 0xFF24262B);
-                }
-            });
-            rowViews.add(row);
-            rowTiles.add(tile);
-            rowIcons.add(icon);
-            rowNames.add(name);
-            rowNameTexts.add(it[1]);
-            rowGroups.add(g);
-            rowTypes.add(t);
-            grid.addView(row);
+            grid.addView(makeRow.apply(it, g));
         }
         inner.addView(gCard);
     }
@@ -731,8 +852,9 @@ void showTypePickerDialog() {
         for (int i = 0; i < rowViews.size(); i++) {
             boolean show = q.isEmpty() || rowNameTexts.get(i).contains(q);
             rowViews.get(i).setVisibility(show ? View.VISIBLE : View.GONE);
-            if (show) {
-                groupHas[rowGroups.get(i)] = true;
+            int gg = rowGroups.get(i);
+            if (show && gg >= 0) {
+                groupHas[gg] = true;
             }
         }
         for (int g = 0; g < groupNames.length; g++) {
@@ -798,17 +920,41 @@ void showTypePickerDialog() {
             s.toast("请先选择一个功能");
             return;
         }
+        // 记录最近使用（去重，最多 8 个）
+        java.util.LinkedHashSet<String> rs = new java.util.LinkedHashSet<>();
+        String oldStr = Prefs.of(s, Prefs.SETTINGS).getString("recent_actions", "");
+        for (String tn : oldStr.split(",")) {
+            if (!tn.isEmpty()) {
+                rs.add(tn);
+            }
+        }
+        rs.add(s.pickedType.name());
+        StringBuilder sb = new StringBuilder();
+        int n = 0;
+        for (String tn : rs) {
+            if (n++ >= 8) {
+                break;
+            }
+            if (sb.length() > 0) {
+                sb.append(',');
+            }
+            sb.append(tn);
+        }
+        Prefs.of(s, Prefs.SETTINGS).edit()
+                .putString("recent_actions", sb.toString()).apply();
         s.createNodeAndConfigure(s.pickedType);
     });
     btnRow.addView(ok);
 
     card.addView(btnRow);
 
-    // 尺寸：近全屏大卡（快捷菜单形态），上下留 24dp 边距，滚动区撑满
+    // 尺寸：近全屏大卡（快捷菜单形态），上下留 22dp 边距，滚动区撑满
     int cardW = Math.min(dm.widthPixels - s.dp(24), s.dp(520));
-    int cardH = (int) (dm.heightPixels * 0.86f);
+    int cardH = (int) (dm.heightPixels * 0.88f);
     FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(cardW, cardH);
     cardLp.gravity = Gravity.CENTER;
+    // 初始校准：让折叠/搜索视图状态与 groupOpen 严格一致
+    applyFilter[0].run();
     root.addView(card, cardLp);
 }
 
