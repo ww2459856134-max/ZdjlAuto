@@ -5601,7 +5601,10 @@ public class FloatingService extends Service {
             return addDialogRoot;
         }
         addDialogRoot = new FrameLayout(this);
-        addDialogRoot.setBackgroundColor(0x59000000);
+        // v2.37.87 遮罩改由透明 Activity（DialogMaskActivity）承载——
+        // 照 TouchTool 快捷菜单实现，Activity 可盖到状态栏后面且无系统保护层；
+        // 悬浮层 root 保持透明只做卡片容器与点击面，Activity 起不来时再自补遮罩
+        addDialogRoot.setBackgroundColor(0x00000000);
         addDialogRoot.setClickable(true);
         addDialogRoot.setOnClickListener(v -> closeAddDialog());
         addDialogRoot.setFocusable(true);
@@ -5647,11 +5650,36 @@ public class FloatingService extends Service {
             addDialogRoot = null;
             return null;
         }
+        // 启动遮罩页；被系统拦截时回退为悬浮层自绘遮罩（v2.37.86 行为）
+        try {
+            Intent mi = new Intent(this, com.zdjl.auto.ui.DialogMaskActivity.class);
+            mi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            startActivity(mi);
+            addDialogRoot.postDelayed(() -> {
+                if (addDialogRoot != null
+                        && !com.zdjl.auto.ui.DialogMaskActivity.isShowing()) {
+                    addDialogRoot.setBackgroundColor(0x59000000);
+                }
+            }, 600);
+        } catch (Exception e) {
+            addDialogRoot.setBackgroundColor(0x59000000);
+        }
         return addDialogRoot;
+    }
+
+    /** v2.37.87 遮罩页点击转交：关闭整个弹窗（主线程安全，Activity 事件在主线程） */
+    public static void closeDialogFromMask() {
+        FloatingService s = sInstance;
+        if (s != null) {
+            s.closeAddDialog();
+        }
     }
 
     /** 关闭独立弹窗窗口。 */
     void closeAddDialog() {
+        // v2.37.87 同步关掉遮罩页（遮罩页点击也会转交到这里，双向收敛）
+        com.zdjl.auto.ui.DialogMaskActivity.finishSelf();
         // v2.24.19：拾取模式下弹窗被关（含背景误触）且没有待确认的选中时，
         // 解除框线冻结，避免拾取层卡在冻结状态不再刷新
         if (nodePickRoot != null && pickSelNode == null) {
