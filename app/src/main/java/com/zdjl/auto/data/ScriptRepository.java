@@ -46,12 +46,12 @@ public class ScriptRepository {
 
     // ------------------------------------------------------------ 查询
 
-    /** 取出全部脚本（含动作），按更新时间倒序。 */
+    /** 取出全部脚本（含动作）：手动排序优先，未排序的按更新时间倒序兜底。 */
     public List<Script> getAllScripts() {
         SQLiteDatabase db = DbHelper.open(context, false);
         List<Script> scripts = new ArrayList<>();
         Cursor c = db.query(DbHelper.TABLE_SCRIPT, null, null, null, null, null,
-                "updated_at DESC");
+                "(sort_index <= 0) ASC, sort_index ASC, updated_at DESC");
         try {
             while (c.moveToNext()) {
                 scripts.add(readScript(c));
@@ -91,7 +91,7 @@ public class ScriptRepository {
         List<Script> scripts = new ArrayList<>();
         Cursor c = db.query(DbHelper.TABLE_SCRIPT, null,
                 "name LIKE ? OR description LIKE ?", new String[]{like, like},
-                null, null, "updated_at DESC");
+                null, null, "(sort_index <= 0) ASC, sort_index ASC, updated_at DESC");
         try {
             while (c.moveToNext()) {
                 scripts.add(readScript(c));
@@ -240,6 +240,16 @@ public class ScriptRepository {
                         new String[]{String.valueOf(id)});
             } else {
                 v.put("created_at", script.getCreatedAt());
+                // v2.37.94 新脚本追加到手动排序末尾
+                Cursor mc = db.rawQuery(
+                        "SELECT COALESCE(MAX(sort_index), 0) FROM "
+                                + DbHelper.TABLE_SCRIPT, null);
+                int maxSort = 0;
+                if (mc.moveToFirst()) {
+                    maxSort = mc.getInt(0);
+                }
+                mc.close();
+                v.put("sort_index", maxSort + 1);
                 id = db.insert(DbHelper.TABLE_SCRIPT, null, v);
                 script.setId(id);
             }
@@ -379,7 +389,34 @@ public class ScriptRepository {
         if (tagsIdx >= 0 && !c.isNull(tagsIdx)) {
             s.setTags(tagsFromJson(c.getString(tagsIdx)));
         }
+        // v2.37.94 手动排序序号（v7 新增列，旧库缺列时安全跳过）
+        int sortIdx = c.getColumnIndex("sort_index");
+        if (sortIdx >= 0 && !c.isNull(sortIdx)) {
+            s.setSortIndex(c.getInt(sortIdx));
+        }
         return s;
+    }
+
+    // ---------------- v2.37.94 任务列表手动排序 ----------------
+
+    /** 按传入顺序批量持久化 sort_index（1..n），事务保证一致性。 */
+    public void updateSortIndexes(List<Script> ordered) {
+        SQLiteDatabase db = DbHelper.open(context, true);
+        db.beginTransaction();
+        try {
+            android.content.ContentValues cv = new android.content.ContentValues();
+            for (int i = 0; i < ordered.size(); i++) {
+                Script s = ordered.get(i);
+                cv.clear();
+                cv.put("sort_index", i + 1);
+                db.update(DbHelper.TABLE_SCRIPT, cv, "id = ?",
+                        new String[]{String.valueOf(s.getId())});
+                s.setSortIndex(i + 1);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     // ---------------- v2.37.79 任务标签 ----------------

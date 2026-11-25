@@ -173,6 +173,19 @@ public class Script {
     /** 标签名列表（空 = 未分类）。 */
     private List<String> tags = new ArrayList<>();
 
+    // ---------------- v2.37.94 手动排序（任务列表悬浮窗拖动） ----------------
+
+    /** 排序序号（>0 = 用户手动排过；0 = 未排序，按更新时间兜底）。 */
+    private int sortIndex;
+
+    public int getSortIndex() {
+        return sortIndex;
+    }
+
+    public void setSortIndex(int sortIndex) {
+        this.sortIndex = sortIndex;
+    }
+
     public List<String> getTags() {
         return tags;
     }

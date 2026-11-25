@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 public class DbHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "zdjl_auto.db";
-    private static final int DB_VERSION = 6;
+    private static final int DB_VERSION = 7;
 
     public static final String TABLE_SCRIPT = "script";
     public static final String TABLE_ACTION = "action";
@@ -65,6 +65,7 @@ public class DbHelper extends SQLiteOpenHelper {
                 + "run_count INTEGER NOT NULL DEFAULT 0,"
                 + "listen TEXT,"
                 + "tags TEXT,"
+                + "sort_index INTEGER NOT NULL DEFAULT 0,"
                 + "enabled INTEGER NOT NULL DEFAULT 1"
                 + ")");
 
@@ -131,6 +132,11 @@ public class DbHelper extends SQLiteOpenHelper {
         if (oldVersion < 6) {
             db.execSQL("ALTER TABLE " + TABLE_SCRIPT
                     + " ADD COLUMN tags TEXT");
+        }
+        // v7：script 表补 sort_index 列——任务列表悬浮窗手动拖动排序
+        if (oldVersion < 7) {
+            db.execSQL("ALTER TABLE " + TABLE_SCRIPT
+                    + " ADD COLUMN sort_index INTEGER NOT NULL DEFAULT 0");
         }
     }
 

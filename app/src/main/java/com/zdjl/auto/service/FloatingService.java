@@ -7830,7 +7830,87 @@ public class FloatingService extends Service {
         row.addView(run);
 
         row.setOnClickListener(v -> enterDetail(s));
+        // v2.37.94 长按拖动排序（搜索过滤时禁用，避免与过滤视图错位）
+        row.setOnLongClickListener(v -> {
+            String kw = inputSearch == null || inputSearch.getText() == null
+                    ? "" : inputSearch.getText().toString().trim();
+            if (!kw.isEmpty()) {
+                toast("搜索过滤时不能排序，清空搜索再试");
+                return true;
+            }
+            if (loadedScripts.size() < 2) {
+                return true;
+            }
+            dragRowView = row;
+            dragRowIndex = scriptListView.indexOfChild(row);
+            // 拖动期间禁止 ScrollView 抢触摸
+            row.getParent().requestDisallowInterceptTouchEvent(true);
+            row.setScaleX(1.05f);
+            row.setScaleY(1.05f);
+            row.setAlpha(0.9f);
+            toast("拖动调整顺序，松手保存");
+            return true;
+        });
+        row.setOnTouchListener((v, ev) -> handleRowDrag(ev));
         return row;
+    }
+
+    // ---------------- v2.37.94 任务列表拖动排序 ----------------
+
+    /** 拖动中的行视图；null = 未在拖动。 */
+    private View dragRowView;
+    /** 拖动行当前在列表中的位置。 */
+    private int dragRowIndex = -1;
+
+    /**
+     * 拖动触摸处理：长按启动后，跟手把行插到目标位置并同步数据顺序，
+     * 松手时批量持久化 sort_index。
+     */
+    private boolean handleRowDrag(android.view.MotionEvent ev) {
+        if (dragRowView == null) {
+            return false;
+        }
+        switch (ev.getActionMasked()) {
+            case android.view.MotionEvent.ACTION_MOVE: {
+                float y = ev.getRawY();
+                int target = dragRowIndex;
+                int count = scriptListView.getChildCount();
+                for (int i = 0; i < count; i++) {
+                    View ch = scriptListView.getChildAt(i);
+                    if (ch == dragRowView) {
+                        continue;
+                    }
+                    int[] loc = new int[2];
+                    ch.getLocationOnScreen(loc);
+                    if (y >= loc[1] && y <= loc[1] + ch.getHeight()) {
+                        target = i;
+                        break;
+                    }
+                }
+                if (target != dragRowIndex && target >= 0
+                        && target < scriptListView.getChildCount()) {
+                    scriptListView.removeView(dragRowView);
+                    scriptListView.addView(dragRowView, target);
+                    // 无搜索过滤时子项顺序 == loadedScripts 顺序
+                    Script item = loadedScripts.remove(dragRowIndex);
+                    loadedScripts.add(target, item);
+                    dragRowIndex = target;
+                }
+                return true;
+            }
+            case android.view.MotionEvent.ACTION_UP:
+            case android.view.MotionEvent.ACTION_CANCEL: {
+                dragRowView.setScaleX(1f);
+                dragRowView.setScaleY(1f);
+                dragRowView.setAlpha(1f);
+                dragRowView = null;
+                dragRowIndex = -1;
+                ScriptRepository.get(this).updateSortIndexes(loadedScripts);
+                return true;
+            }
+            default:
+                return true;
+        }
     }
 
     private void renderHistory(List<ExecutionLog> history) {
