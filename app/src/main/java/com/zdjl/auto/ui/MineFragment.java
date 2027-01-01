@@ -32,7 +32,7 @@ public class MineFragment extends Fragment {
     private com.zdjl.auto.ui.setting.SettingRevealAnimator permissionReveal;
     private TextView statsView;
     private TextView captureModeValue;
-    private TextView shizukuValue;
+    private com.zdjl.auto.ui.setting.SettingWidgetSelect superUserSelect;
     private TextView bleHidValue;
     /** v2.37.25 自定义背景行的两个显示控件。 */
     private TextView bgImageValue;
@@ -93,7 +93,6 @@ public class MineFragment extends Fragment {
         setupFloatingSwitch(view);
         setupCoordScaleSwitch(view);
         setupDarkModeSwitch(view);
-        setupShizukuRow(view);
         setupBleHidRow(view);
         setupFeatureSwitches(view);
         setupTaskBehaviorSwitches(view);
@@ -137,7 +136,6 @@ public class MineFragment extends Fragment {
     public void onResume() {
         super.onResume();
         refresh();
-        refreshShizuku();
         refreshBleHid();
         refreshCacheRow();
     }
@@ -291,6 +289,8 @@ public class MineFragment extends Fragment {
             ((com.zdjl.auto.ui.setting.SettingWidgetNormal) entry).setDescription(
                     expand ? "点击收起" : "点击展开或收起全部权限相关设置");
         });
+
+        setupSuperUserSelect(view);
 
         // 悬浮窗权限
         com.zdjl.auto.ui.setting.SettingWidgetSwitch overlay =
@@ -1074,100 +1074,29 @@ public class MineFragment extends Fragment {
         });
     }
 
-    /** v2.24.36：Shizuku 权限行——显示连接状态，点击请求授权并绑定服务。 */
-    private void setupShizukuRow(View view) {
-        shizukuValue = view.findViewById(R.id.shizuku_value);
-        refreshShizuku();
-
-        view.findViewById(R.id.row_shizuku).setOnClickListener(v -> {
-            if (com.zdjl.auto.shizuku.ShizukuClick.ready()) {
-                Toast.makeText(requireContext(), "Shizuku 已连接，可使用压力点击",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (!com.zdjl.auto.shizuku.ShizukuClick.shizukuAlive()) {
-                // 未安装/未启动 Shizuku：尝试打开 Shizuku App
-                try {
-                    android.content.Intent it = requireContext()
-                            .getPackageManager()
-                            .getLaunchIntentForPackage("moe.shizuku.privileged.api");
-                    if (it != null) {
-                        startActivity(it);
-                        Toast.makeText(requireContext(),
-                                "请先在 Shizuku 中启动服务（无线调试或 root）",
-                                Toast.LENGTH_LONG).show();
-                    } else {
-                        Toast.makeText(requireContext(),
-                                "未安装 Shizuku，请先下载安装 Shizuku App",
-                                Toast.LENGTH_LONG).show();
-                    }
-                } catch (Throwable ignored) {
-                    Toast.makeText(requireContext(), "未安装 Shizuku",
-                            Toast.LENGTH_SHORT).show();
+    /** v2.37.148 移植点击助手权限设置的「超级用户」分段选择（不启用 / Shizuku模式 / Root模式）。 */
+    private void setupSuperUserSelect(View view) {
+        superUserSelect = view.findViewById(R.id.super_user_select);
+        if (superUserSelect == null) return;
+        superUserSelect.checkIndex(com.zdjl.auto.shizuku.SuperUserMode.getMode(requireContext()));
+        superUserSelect.setOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked || !isAdded()) return;
+            View checked = group.findViewById(checkedId);
+            if (checked == null) return;
+            int index = group.indexOfChild(checked);
+            com.zdjl.auto.shizuku.SuperUserMode.select(requireActivity(), index, (ok, message) -> {
+                if (!isAdded()) return;
+                if (!ok) {
+                    // 与点击助手一致：通道不可用自动退回「不启用」
+                    com.zdjl.auto.shizuku.SuperUserMode.setMode(requireContext().getApplicationContext(),
+                            com.zdjl.auto.shizuku.SuperUserMode.MODE_DISABLED);
+                    if (superUserSelect != null) superUserSelect.checkIndex(0);
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                } else if (index != 0) {
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
                 }
-                return;
-            }
-            // Shizuku 在运行：请求授权
-            try {
-                if (rikka.shizuku.Shizuku.checkSelfPermission() != 0) {
-                    rikka.shizuku.Shizuku.addRequestPermissionResultListener(
-                            (requestCode, grantResult) -> {
-                                if (grantResult == 0) {
-                                    com.zdjl.auto.shizuku.ShizukuClick
-                                            .ensure(requireContext());
-                                    Toast.makeText(requireContext(),
-                                            "授权成功，正在连接 Shizuku 服务",
-                                            Toast.LENGTH_SHORT).show();
-                                } else {
-                                    Toast.makeText(requireContext(), "授权被拒绝",
-                                            Toast.LENGTH_SHORT).show();
-                                }
-                                refreshShizuku();
-                            });
-                    rikka.shizuku.Shizuku.requestPermission(2001);
-                } else {
-                    com.zdjl.auto.shizuku.ShizukuClick.ensure(requireContext());
-                    Toast.makeText(requireContext(), "正在连接 Shizuku 服务",
-                            Toast.LENGTH_SHORT).show();
-                    // 绑定是异步的，稍后刷新状态
-                    view.postDelayed(this::refreshShizuku, 800);
-                }
-            } catch (Throwable t) {
-                Toast.makeText(requireContext(),
-                        com.zdjl.auto.shizuku.ShizukuClick.hint(),
-                        Toast.LENGTH_LONG).show();
-            }
+            });
         });
-    }
-
-    private void refreshShizuku() {
-        if (shizukuValue == null || !isAdded()) {
-            return;
-        }
-        boolean ready = com.zdjl.auto.shizuku.ShizukuClick.ready();
-        boolean alive = com.zdjl.auto.shizuku.ShizukuClick.shizukuAlive();
-        String text;
-        int color;
-        if (ready) {
-            text = "已连接";
-            color = 0xFF2D7DFA;
-        } else if (!alive) {
-            text = "未安装 Shizuku";
-            color = 0xFFD32F2F;
-        } else {
-            try {
-                if (rikka.shizuku.Shizuku.checkSelfPermission() != 0) {
-                    text = "未授权 · 点击授权";
-                } else {
-                    text = "未连接 · 点击连接";
-                }
-            } catch (Throwable t) {
-                text = "未连接 · 点击连接";
-            }
-            color = 0xFFD32F2F;
-        }
-        shizukuValue.setText(text);
-        shizukuValue.setTextColor(color);
     }
 
     /** v2.24.36：蓝牙 HID 触摸行——配对/连接 ESP32 ZDJL-Touch 设备。 */

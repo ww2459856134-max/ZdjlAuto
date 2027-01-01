@@ -39,6 +39,11 @@ public class ZdjlApp extends Application {
         // v2.37.140：移植点击助手的动态颜色，Activity preCreated 时统一叠加动态取色。
         // 默认开启（跟随壁纸）；可在「我的 → 动态颜色」关闭或改自选源色。
         com.zdjl.auto.ui.DynamicTheme.install(this);
+        // v2.37.148：恢复超级用户模式（仅选中的 Shizuku / Root 通道可用）
+        try {
+            com.zdjl.auto.shizuku.SuperUserMode.sync(this);
+        } catch (Throwable ignored) {
+        }
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityStarted(Activity a) {

@@ -2659,15 +2659,17 @@ public final class ScriptEngine {
                         + " " + holdMs
                 : "input tap " + x + " " + y;
         int[] code = {-1};
-        // 1) Shizuku（shell uid，免 root 首选）
-        runCmdSync(cmd, 2, 8000, code);
-        if (code[0] == 0) {
-            return true;
+        // v2.37.148：不再自动 Shizuku → su 兜底，严格使用「超级用户」选择的模式
+        int superMode = com.zdjl.auto.shizuku.SuperUserMode.getMode(appContext);
+        if (superMode == com.zdjl.auto.shizuku.SuperUserMode.MODE_SHIZUKU) {
+            runCmdSync(cmd, 2, 8000, code);
+            return code[0] == 0;
         }
-        // 2) su（root）
-        code[0] = -1;
-        runCmdSync(cmd, 1, 8000, code);
-        return code[0] == 0;
+        if (superMode == com.zdjl.auto.shizuku.SuperUserMode.MODE_ROOT) {
+            runCmdSync(cmd, 1, 8000, code);
+            return code[0] == 0;
+        }
+        return false;
     }
 
     /** 长按 duration：text 支持 {{变量}} 表达式，优先于 duration 字段。 */
@@ -7166,6 +7168,17 @@ public final class ScriptEngine {
     private String runCmdSync(String cmd, int mode, long timeout,
             int[] codeOut) {
         StringBuilder out = new StringBuilder();
+        int superMode = com.zdjl.auto.shizuku.SuperUserMode.getMode(appContext);
+        if (mode == 2 && superMode != com.zdjl.auto.shizuku.SuperUserMode.MODE_SHIZUKU) {
+            out.append("超级用户未开启 Shizuku 模式，请到「我的 → 权限设置 → 超级用户」选择 Shizuku模式");
+            codeOut[0] = -1;
+            return out.toString();
+        }
+        if (mode == 1 && superMode != com.zdjl.auto.shizuku.SuperUserMode.MODE_ROOT) {
+            out.append("超级用户未开启 Root 模式，请到「我的 → 权限设置 → 超级用户」选择 Root模式");
+            codeOut[0] = -1;
+            return out.toString();
+        }
         Process proc = null;
         moe.shizuku.server.IRemoteProcess remote = null;
         int code = -1;

@@ -39,7 +39,8 @@ public final class ShizukuAccessibility {
     /** Shizuku 已启动且已授权，可以尝试一键开启。 */
     public static boolean canTry() {
         try {
-            return ShizukuClick.shizukuAlive()
+            return ShizukuClick.isAllowed()
+                    && ShizukuClick.shizukuAlive()
                     && rikka.shizuku.Shizuku.checkSelfPermission() == 0;
         } catch (Throwable t) {
             return false;

@@ -104,4 +104,21 @@ public class Feature141PortTest {
         assertFalse(temp.exists());
         assertTrue(cache.isDirectory());
     }
+
+    /** v2.37.148：超级用户模式选择决定 Shizuku 提权通道是否允许使用。 */
+    @Test
+    public void superUserModeGatesShizukuChannel() {
+        com.zdjl.auto.shizuku.SuperUserMode.setMode(ctx, 0);
+        assertFalse(com.zdjl.auto.shizuku.ShizukuClick.isAllowed());
+        com.zdjl.auto.shizuku.SuperUserMode.setMode(ctx,
+                com.zdjl.auto.shizuku.SuperUserMode.MODE_SHIZUKU);
+        assertEquals(com.zdjl.auto.shizuku.SuperUserMode.MODE_SHIZUKU,
+                com.zdjl.auto.shizuku.SuperUserMode.getMode(ctx));
+        assertTrue(com.zdjl.auto.shizuku.ShizukuClick.isAllowed());
+        com.zdjl.auto.shizuku.SuperUserMode.setMode(ctx,
+                com.zdjl.auto.shizuku.SuperUserMode.MODE_ROOT);
+        assertFalse("Root 模式不得混用 Shizuku 通道",
+                com.zdjl.auto.shizuku.ShizukuClick.isAllowed());
+        com.zdjl.auto.shizuku.SuperUserMode.setMode(ctx, 0);
+    }
 }

@@ -19,13 +19,23 @@ public final class ShizukuClick {
     private static IUserService service;
     private static boolean binding;
     private static long bindAt;
+    /** v2.37.148：只有「超级用户」选择 Shizuku 模式才允许使用该通道。 */
+    private static volatile boolean allowed = false;
 
     private ShizukuClick() {
     }
 
+    public static void setAllowed(boolean value) {
+        allowed = value;
+    }
+
+    public static boolean isAllowed() {
+        return allowed;
+    }
+
     /** Shizuku 是否可用（服务已运行且 binder 存活）。 */
     public static boolean ready() {
-        return service != null && service.asBinder().isBinderAlive();
+        return allowed && service != null && service.asBinder().isBinderAlive();
     }
 
     /** Shizuku App 本身是否在运行（binder 存在即可，不要求已授权）。 */
@@ -39,7 +49,7 @@ public final class ShizukuClick {
 
     /** 请求绑定用户服务（异步）。 */
     public static void ensure(Context ctx) {
-        if (ready() || binding) {
+        if (!allowed || ready() || binding) {
             return;
         }
         if (!shizukuAlive()) {
@@ -127,6 +137,7 @@ public final class ShizukuClick {
 
     /** 未就绪时的提示文案。 */
     public static String hint() {
+        if (!allowed) return "超级用户未开启 Shizuku 模式";
         if (!shizukuAlive()) {
             return "未检测到 Shizuku，请安装并启动 Shizuku App";
         }

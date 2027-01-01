@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.148 从点击助手移植的超级用户选择行（对应 SettingWidgetSelect） -->
+<resources>
+    <attr name="selectIcon" format="reference" />
+    <attr name="selectTitle" format="string" />
+    <attr name="selectDescription" format="string" />
+    <attr name="selectOptions" format="reference" />
+    <attr name="selectCollapsible" format="boolean" />
+    <attr name="selectCornerText" format="string" />
+
+    <declare-styleable name="SettingWidgetSelect">
+        <attr name="selectIcon" />
+        <attr name="selectTitle" />
+        <attr name="selectDescription" />
+        <attr name="selectOptions" />
+        <attr name="selectCollapsible" />
+        <attr name="selectCornerText" />
+    </declare-styleable>
+
+    <string-array name="super_user_type">
+        <item>不启用</item>
+        <item>Shizuku模式</item>
+        <item>Root模式</item>
+    </string-array>
+</resources>

@@ -105,13 +105,27 @@
             android:orientation="vertical"
             android:visibility="gone">
 
+            <!-- v2.37.148 点击助手权限设置「超级用户」原样移植：可折叠分段选择 -->
+            <com.zdjl.auto.ui.setting.SettingWidgetSelect
+                android:id="@+id/super_user_select"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="top"
+                app:selectCollapsible="true"
+                app:selectDescription="启用超级用户可以使用Shell指令"
+                app:selectIcon="@drawable/icon_adb"
+                app:selectOptions="@array/super_user_type"
+                app:selectTitle="超级用户" />
+
             <com.zdjl.auto.ui.setting.SettingWidgetSwitch
                 android:id="@+id/row_permission_overlay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="?attr/defaultOffset"
                 android:layout_marginTop="?attr/defaultOffset"
-                app:rowCorner="top"
+                app:rowCorner="middle"
                 app:swDescription="用于显示悬浮球、悬浮面板与采集拾取层"
                 app:swIcon="@drawable/icon_overlay"
                 app:swTitle="悬浮窗权限" />
@@ -148,18 +162,6 @@
                 app:swDescription="授权后文件/表格等动作可访问全部目录"
                 app:swIcon="@drawable/ic_act_folder"
                 app:swTitle="所有文件访问" />
-
-            <com.zdjl.auto.ui.setting.SettingWidgetNormal
-                android:id="@+id/row_shizuku"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="?attr/defaultOffset"
-                android:layout_marginTop="?attr/defaultOffset"
-                app:rowCorner="middle"
-                app:swDescription="免 root 提权，支持压力点击"
-                app:swIcon="@drawable/icon_terminal"
-                app:swTitle="Shizuku"
-                app:valueId="@+id/shizuku_value" />
 
             <com.zdjl.auto.ui.setting.SettingWidgetNormal
                 android:id="@+id/row_ble_hid"
