@@ -1,16 +1,16 @@
 {
   "manifestVersion": 1,
-  "versionCode": 202701333,
-  "versionName": "2.37.148",
+  "versionCode": 202701334,
+  "versionName": "2.37.149",
   "channel": "stable",
   "minVersionCode": 0,
-  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.148/ZdjlAuto-v2.37.148-localdebug.apk",
+  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.149/ZdjlAuto-v2.37.149-localdebug.apk",
   "apkUrls": [
-    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.148/ZdjlAuto-v2.37.148-localdebug.apk",
-    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.148/ZdjlAuto-v2.37.148-localdebug.apk",
-    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.148/ZdjlAuto-v2.37.148-localdebug.apk"
+    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.149/ZdjlAuto-v2.37.149-localdebug.apk",
+    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.149/ZdjlAuto-v2.37.149-localdebug.apk",
+    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.149/ZdjlAuto-v2.37.149-localdebug.apk"
   ],
-  "sha256": "14b6430af4f717dd9114b2ec416da3053935f5c1359de74155a5d661aba8acae",
-  "size": 54784532,
-  "notes": "## 变更\n- 权限设置分组新增点击助手同款「超级用户」可折叠行：不启用 / Shizuku模式 / Root模式 分段按钮\n- 选择 Shizuku模式会请求授权并绑定服务，失败自动退回不启用；Root模式会 su 探活，失败退回并提示无Root权限\n- 删除原独立的 Shizuku 连接行及状态刷新代码\n- 脚本提权不再自动 Shizuku→su 兜底，只使用超级用户选择的通道\n\n版本升级至 2.37.148（202701333）"
+  "sha256": "9f48804e8871b9e62571c0364c9eed309976ddda0056eb85773b235214833a07",
+  "size": 54800916,
+  "notes": "## 修复\n- 修复权限设置「超级用户」三个分段按钮文字不显示：改为在代码里直接解析字面量 ColorStateList（选中=onPrimary 白色，未选中=primary 深色），不再依赖动态取色 overlay 下解析透明的 XML 主题引用\n- 补上 alpha 兜底，保证文字始终不透明可见\n\n## 保留\n- 超级用户 不启用 / Shizuku模式 / Root模式 的选择与校验逻辑\n- 独立 Shizuku 连接行保持删除\n\n版本升级至 2.37.149（202701334）"
 }

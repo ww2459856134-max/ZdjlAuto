@@ -80,6 +80,19 @@ public class SettingWidgetSelect extends FrameLayout {
                             .inflate(R.layout.widget_setting_select_button_horizontal, group, false);
                     button.setText(option);
                     button.setId(generateViewId());
+                    // v2.37.149 真实机上 XML 里 textColor 引用的主题 attrs 在动态取色 overlay 下
+                    // 会被解析为透明，导致胶囊背景正常但文字不显示；这里直接解析成字面量
+                    // ColorStateList（选中=onPrimary，未选中=primary）再设置。
+                    int primary = MaterialColors.getColor(button,
+                            androidx.appcompat.R.attr.colorPrimary, 0xFF00668B);
+                    int onPrimary = MaterialColors.getColor(button,
+                            com.google.android.material.R.attr.colorOnPrimary, 0xFFFFFFFF);
+                    if ((primary >>> 24) == 0) primary = 0xFF00668B;
+                    if ((onPrimary >>> 24) == 0) onPrimary = 0xFFFFFFFF;
+                    button.setTextColor(new ColorStateList(
+                            new int[][]{{android.R.attr.state_enabled, android.R.attr.state_checked}, {}},
+                            new int[]{onPrimary, primary}));
+                    button.setAllCaps(false);
                     group.addView(button);
                 }
                 if (group.getChildCount() > 0) group.check(group.getChildAt(0).getId());

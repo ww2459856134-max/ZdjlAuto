@@ -132,6 +132,22 @@ public class Feature140PortTest {
                 assertTrue(root.findViewById(R.id.row_permission_storage) != null);
                 assertTrue("权限分组应有点击助手同款超级用户分段选择",
                         root.findViewById(R.id.super_user_select) != null);
+                View select = root.findViewById(R.id.super_user_select);
+                com.google.android.material.button.MaterialButtonToggleGroup tg =
+                        select.findViewById(R.id.group);
+                assertEquals(3, tg.getChildCount());
+                assertEquals("不启用",
+                        ((com.google.android.material.button.MaterialButton) tg.getChildAt(0))
+                                .getText().toString());
+                assertEquals("Shizuku模式",
+                        ((com.google.android.material.button.MaterialButton) tg.getChildAt(1))
+                                .getText().toString());
+                assertEquals("Root模式",
+                        ((com.google.android.material.button.MaterialButton) tg.getChildAt(2))
+                                .getText().toString());
+                assertTrue("选中按钮文字应对比可见（不透明白色）",
+                        ((com.google.android.material.button.MaterialButton) tg.getChildAt(0))
+                                .getCurrentTextColor() == 0xFFFFFFFF);
                 assertEquals("旧的独立 Shizuku 行应已删除", 0, a.getResources().getIdentifier(
                         "row_shizuku", "id", a.getPackageName()));
                 // SettingWidgetNormal 把点击监听挂在内部 MaterialCardView 上，真实点击也落在这里
