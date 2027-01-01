@@ -124,9 +124,9 @@
         <item name="skinClassicSurfaceVariant">@color/surface</item>
 
         <!-- 经典白底色板 55 项 -->
-        <item name="skinColorPageA">#FFF5F6F8</item>
-        <item name="skinColorPageB">#FFF5F6F8</item>
-        <item name="skinColorPageC">#FFF5F6F8</item>
+        <item name="skinColorPageA">#FFFFFFFF</item>
+        <item name="skinColorPageB">#FFFFFFFF</item>
+        <item name="skinColorPageC">#FFFFFFFF</item>
         <item name="skinColorPageTop">#00F5F6F8</item>
         <item name="skinColorPageTopMid">#00F5F6F8</item>
         <item name="skinColorPageTopEnd">#00F5F6F8</item>
@@ -293,7 +293,7 @@
         <item name="colorSecondary">@color/accent</item>
         <!-- 默认皮肤就是玻璃，这里直接写玻璃那套值；
              经典模式下由 Skin.apply() 在运行时覆盖掉 -->
-        <item name="android:colorBackground">@color/glass_bg_mid</item>
+        <item name="android:colorBackground">@android:color/white</item>
         <item name="android:windowBackground">@drawable/bg_glass_page</item>
         <item name="colorSurface">@color/glass_surface</item>
         <item name="colorSurfaceContainer">@color/glass_surface</item>
@@ -306,9 +306,9 @@
 
         <!-- 玻璃色板 55 项：默认外观，Skin.apply() 在经典模式下用
              SkinClassic 再叠一层覆盖 -->
-        <item name="skinColorPageA">#FFA8BFDE</item>
-        <item name="skinColorPageB">#FFC4B4D9</item>
-        <item name="skinColorPageC">#FFA4C8DE</item>
+        <item name="skinColorPageA">#FFFFFFFF</item>
+        <item name="skinColorPageB">#FFFFFFFF</item>
+        <item name="skinColorPageC">#FFFFFFFF</item>
         <item name="skinColorPageTop">#4D4468A0</item>
         <item name="skinColorPageTopMid">#144468A0</item>
         <item name="skinColorPageTopEnd">#004468A0</item>

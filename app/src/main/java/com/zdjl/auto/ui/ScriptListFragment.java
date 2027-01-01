@@ -51,7 +51,6 @@ public class ScriptListFragment extends Fragment {
     private RecyclerView recyclerView;
     private ScriptAdapter adapter;
     private TextView emptyView;
-    private View permissionBanner;
     private androidx.swiperefreshlayout.widget.SwipeRefreshLayout swipeRefresh;
     private android.widget.EditText searchInput;
 
@@ -87,7 +86,6 @@ public class ScriptListFragment extends Fragment {
 
         recyclerView = view.findViewById(R.id.script_recycler);
         emptyView = view.findViewById(R.id.empty_view);
-        permissionBanner = view.findViewById(R.id.permission_banner);
         recordIndicator = view.findViewById(R.id.record_indicator);
         swipeRefresh = view.findViewById(R.id.swipe_refresh);
         searchInput = view.findViewById(R.id.search_input);
@@ -190,7 +188,6 @@ public class ScriptListFragment extends Fragment {
         // v2.24.91 下拉刷新
         swipeRefresh.setOnRefreshListener(() -> {
             reload();
-            refreshPermissionBanner();
             swipeRefresh.setRefreshing(false);
         });
 
@@ -200,11 +197,6 @@ public class ScriptListFragment extends Fragment {
         View fabCreate = view.findViewById(R.id.fab_create);
         fabCreate.setOnClickListener(v -> showCreateDialog());
         applyFabNavClearance(fabCreate);
-
-        // v2.37.129：主页无障碍提示卡——Shizuku 可用时一键开启，否则回落系统设置
-        view.findViewById(R.id.banner_action).setOnClickListener(v ->
-                com.zdjl.auto.shizuku.ShizukuAccessibility.promptEnable(
-                        requireContext(), this::refreshPermissionBanner));
 
         captureLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
@@ -590,15 +582,6 @@ public class ScriptListFragment extends Fragment {
     public void onResume() {
         super.onResume();
         reload();
-        refreshPermissionBanner();
-    }
-
-    private void refreshPermissionBanner() {
-        if (!isAdded() || permissionBanner == null) {
-            return;
-        }
-        boolean ok = PermissionUtils.isAccessibilityEnabled(requireContext());
-        permissionBanner.setVisibility(ok ? View.GONE : View.VISIBLE);
     }
 
     public void reload() {
@@ -677,7 +660,7 @@ public class ScriptListFragment extends Fragment {
                                 + "免进系统设置）。")
                         .setPositiveButton("Shizuku 开启", (d, w) ->
                                 com.zdjl.auto.shizuku.ShizukuAccessibility.enable(
-                                        requireContext(), this::refreshPermissionBanner))
+                                        requireContext(), null))
                         .setNegativeButton("去系统设置", (d, w) ->
                                 PermissionUtils.openAccessibilitySettings(requireContext()));
             } else {

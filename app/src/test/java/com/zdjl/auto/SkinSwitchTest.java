@@ -65,20 +65,20 @@ public class SkinSwitchTest {
         return a.getColor(tv.resourceId);
     }
 
-    /** 玻璃皮肤：页面主色应是 v2.37.20 那套玻璃蓝 #A8BFDE。 */
+    /** v2.37.138：浅色应用背景统一为纯白，玻璃/经典皮肤主色均为 #FFFFFF。 */
     @Test
     public void glassUsesGlassPalette() {
         AppCompatActivity a = withSkin(Skin.GLASS);
-        assertEquals("玻璃皮肤下页面主色应为 #A8BFDE",
-                0xFFA8BFDE, paletteColor(a, R.attr.skinColorPageA));
+        assertEquals("玻璃皮肤下页面主色应为纯白",
+                0xFFFFFFFF, paletteColor(a, R.attr.skinColorPageA));
     }
 
-    /** 经典皮肤：同一属性应变成原版页面底 #F5F6F8。 */
+    /** 经典皮肤：页面底也统一为纯白。 */
     @Test
     public void classicUsesClassicPalette() {
         AppCompatActivity a = withSkin(Skin.CLASSIC);
-        assertEquals("经典皮肤下页面主色应为 #F5F6F8",
-                0xFFF5F6F8, paletteColor(a, R.attr.skinColorPageA));
+        assertEquals("经典皮肤下页面主色应为纯白",
+                0xFFFFFFFF, paletteColor(a, R.attr.skinColorPageA));
     }
 
     /** 两套皮肤在同一个属性上必须给出不同值，否则说明 Skin.apply 没生效。 */
@@ -124,7 +124,7 @@ public class SkinSwitchTest {
     public void switchingBackRestoresGlass() {
         withSkin(Skin.CLASSIC);
         AppCompatActivity a = withSkin(Skin.GLASS);
-        assertEquals(0xFFA8BFDE, paletteColor(a, R.attr.skinColorPageA));
+        assertEquals(0xFFFFFFFF, paletteColor(a, R.attr.skinColorPageA));
     }
 
     /**
@@ -141,10 +141,10 @@ public class SkinSwitchTest {
         AppCompatActivity a = withSkin(Skin.GLASS);
         android.view.View root = a.getLayoutInflater()
                 .inflate(R.layout.fragment_script_list, null);
-        android.view.View banner = root.findViewById(R.id.permission_banner);
-        assertTrue("权限提示条应能 inflate", banner != null);
-        assertEquals("提示条底色应是玻璃面板色",
-                0x14FFFFFF, paletteColor(a, R.attr.skinColorPanelBody));
+        assertTrue("脚本列表布局应能 inflate", root != null);
+        assertTrue("脚本列表应存在", root.findViewById(R.id.script_recycler) != null);
+        assertEquals("主页不应再有权限提示条", 0, a.getResources().getIdentifier(
+                "permission_banner", "id", a.getPackageName()));
     }
 
     /** 经典皮肤下同一个布局也要能 inflate，且底色变成纯白。 */
@@ -153,8 +153,8 @@ public class SkinSwitchTest {
         AppCompatActivity a = withSkin(Skin.CLASSIC);
         android.view.View root = a.getLayoutInflater()
                 .inflate(R.layout.fragment_script_list, null);
-        assertTrue(root.findViewById(R.id.permission_banner) != null);
-        assertEquals("提示条底色应是经典纯白",
-                0xFFFFFFFF, paletteColor(a, R.attr.skinColorPanelBody));
+        assertTrue("脚本列表布局应能 inflate", root != null);
+        assertEquals("主页不应再有权限提示条", 0, a.getResources().getIdentifier(
+                "permission_banner", "id", a.getPackageName()));
     }
 }
