@@ -1,16 +1,16 @@
 {
   "manifestVersion": 1,
-  "versionCode": 202701325,
-  "versionName": "2.37.140",
+  "versionCode": 202701326,
+  "versionName": "2.37.141",
   "channel": "stable",
   "minVersionCode": 0,
-  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.140/ZdjlAuto-v2.37.140-localdebug.apk",
+  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.141/ZdjlAuto-v2.37.141-localdebug.apk",
   "apkUrls": [
-    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.140/ZdjlAuto-v2.37.140-localdebug.apk",
-    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.140/ZdjlAuto-v2.37.140-localdebug.apk",
-    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.140/ZdjlAuto-v2.37.140-localdebug.apk"
+    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.141/ZdjlAuto-v2.37.141-localdebug.apk",
+    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.141/ZdjlAuto-v2.37.141-localdebug.apk",
+    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.141/ZdjlAuto-v2.37.141-localdebug.apk"
   ],
-  "sha256": "995bee8baf604503e79eb390ff5521a4546cc8b5b605cafafc4d4cc942ff2080",
-  "size": 54750799,
-  "notes": "## 新增\n- 移植点击助手动态颜色：默认跟随系统壁纸，可在「我的 → 动态颜色」开关或点击本行自选源色\n- 移植点击助手自动备份：可选不备份 / 每 1 天 / 每 3 天 / 每 7 天，也可立即备份\n\n## 变更\n- 自动备份导出全部脚本（含动作完整配置）与全局变量，保存到 Download/ZdjlAuto\n- 版本升级至 2.37.140（202701325）\n\n## 修复\n- 补齐 Theme.Zdjl 的 TouchTool 尺寸属性，修复经典皮肤下设置行 inflate 问题"
+  "sha256": "c40aab01f241e75f85f2074072981f9a49c8d416b4355fd17473220dbf60ac95",
+  "size": 54759385,
+  "notes": "## 新增\n- 移植点击助手设置页：功能启用、前台服务、隐藏后台、清理缓存、权限设置\n- 移植任务行为开关：手势轨迹、目标标记、任务运行时提示、任务详细日志、任务日志重置、音量按键关闭任务\n- 功能启用为总开关（需无障碍在线）；关闭时拒绝启动任务并停止当前任务\n- 前台服务显示常驻通知；隐藏后台从最近任务列表隐藏本应用\n\n## 变更\n- 手势轨迹/目标标记统一由设置控制，旧的点击红点与目标诊断标记改走新开关\n- 音量下键短按停止运行中任务，长按 2 秒切换功能启用\n- 版本升级至 2.37.141（202701326）\n\n## 提示\n- 更新后首次需在「我的 → 功能启用」开启总开关\n- 若音量键未生效，请重新关闭再开启无障碍服务以刷新按键监听配置"
 }

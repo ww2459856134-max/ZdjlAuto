@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- v2.37.135 关于页检查更新：下载 APK 后交给系统安装器 / Shizuku / Root 安装 -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- v2.37.141 权限设置：电池优化白名单申请弹窗 -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- 用于「启动应用」动作查询已安装应用的启动入口；
          「应用列表」节点（getInstalledApplications 全量枚举）也依赖它，
          无法用 <queries> 按意图收敛——属于功能性必需，上架时需提交用途说明 -->
@@ -220,6 +222,17 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="floating_task_manager_for_script_control" />
+        </service>
+
+        <!-- v2.37.141 移植 TouchTool KeepAliveService：可选的前台常驻通知 -->
+        <service
+            android:name=".service.KeepAliveService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="keep_alive_for_automation_service" />
         </service>
 
         <!--

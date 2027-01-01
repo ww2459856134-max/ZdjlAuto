@@ -495,6 +495,9 @@ public final class ColorFindEngine {
 
         /** 对命中点执行配置的动作，返回描述。 */
         private String applyAction(ColorBlock h) {
+            // v2.37.141 目标标记（TouchTool MarkTargetFloatView 移植）
+            RunFeedback.showTargetArea(rq.appContext,
+                    new Rect(h.left, h.top, h.right, h.bottom));
             ZdjlAccessibilityService service = ZdjlAccessibilityService.get();
             int cx = h.x;
             int cy = h.y;

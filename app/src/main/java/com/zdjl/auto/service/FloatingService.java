@@ -4025,7 +4025,9 @@ public class FloatingService extends Service {
         if (s == null) {
             return;
         }
-        s.mainHandler.post(() -> s.renderClickDot(x, y));
+        // v2.37.141：旧的常亮红点由「手势轨迹」开关接管，改走 TouchTool 风格圆环轨迹
+        if (!com.zdjl.auto.util.FeatureSettings.isGestureTraceEnabled(s)) return;
+        RunFeedback.showGesturePoint(s, x, y);
     }
 
     private void renderClickDot(int x, int y) {
@@ -4130,6 +4132,8 @@ public class FloatingService extends Service {
         if (s == null) {
             return;
         }
+        // v2.37.141：旧命中准星由「目标标记」开关接管
+        if (!com.zdjl.auto.util.FeatureSettings.isTargetMarkEnabled(s)) return;
         s.mainHandler.post(() -> s.renderHitMark(x, y, 0xFFFF5252));
     }
 
@@ -4394,12 +4398,14 @@ public class FloatingService extends Service {
      * <p>须在主线程调用；frame 只在本方法内同步生成缩略图，之后调用方可回收。
      */
     public static void showFrameInspect(android.graphics.Bitmap frame,
-                                        int hitX, int hitY, int hitW, int hitH,
-                                        android.graphics.Bitmap tpl, String info) {
+            int hitX, int hitY, int hitW, int hitH,
+            android.graphics.Bitmap tpl, String info) {
         FloatingService s = sInstance;
         if (s == null || frame == null || frame.isRecycled()) {
             return;
         }
+        // v2.37.141：目标区域诊断框同样由「目标标记」开关控制
+        if (!com.zdjl.auto.util.FeatureSettings.isTargetMarkEnabled(s)) return;
         s.renderFrameInspect(frame, hitX, hitY, hitW, hitH, tpl, info);
     }
 

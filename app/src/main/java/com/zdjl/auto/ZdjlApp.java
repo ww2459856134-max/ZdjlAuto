@@ -85,6 +85,11 @@ public class ZdjlApp extends Application {
             com.zdjl.auto.backup.AutoBackupManager.scheduleNext(this);
         } catch (Throwable ignored) {
         }
+        // v2.37.141：前台服务开关（TouchTool KeepAliveService 移植）
+        try {
+            com.zdjl.auto.service.KeepAliveService.sync(this);
+        } catch (Throwable ignored) {
+        }
 
         // v2.37.140：动态颜色已改为可控移植，见上方 DynamicTheme.install 与
         // MineFragment「动态颜色」设置。动态取色只叠加 Material 颜色属性，

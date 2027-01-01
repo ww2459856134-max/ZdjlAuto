@@ -116,6 +116,13 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // v2.37.141：隐藏后台（最近任务列表隐藏本应用）每次回到前台重新应用
+        com.zdjl.auto.util.FeatureSettings.applyHideFromRecents(this);
+    }
+
     private static final String KEY_TAB = "currentTab";
 
     private int tabToNavId(int tab) {

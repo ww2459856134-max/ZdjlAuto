@@ -68,9 +68,9 @@
             android:id="@+id/row_accessibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:swDescription="自动化功能的基础，点击检查或跳转系统设置"
+            app:swDescription="在设置中启用功能后才能使用软件提供的各种能力"
             app:swIcon="@drawable/icon_accessibility"
-            app:swTitle="无障碍服务"
+            app:swTitle="功能启用"
             app:valueId="@+id/status_accessibility" />
 
         <Space
@@ -188,6 +188,32 @@
             app:swDescription="在任意界面悬浮管理任务"
             app:swIcon="@drawable/icon_touch_app"
             app:swTitle="悬浮球" />
+
+        <!-- v2.37.141 移植 TouchTool：前台常驻通知服务 -->
+        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+            android:id="@+id/row_foreground_service"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="middle"
+            app:swDescription="在通知栏显示一条前台服务通知，加强应用后台存活能力"
+            app:swIcon="@drawable/ic_act_battery_4"
+            app:swTitle="前台服务"
+            app:switchId="@+id/switch_foreground_service" />
+
+        <!-- v2.37.141 移植 TouchTool：最近任务列表隐藏本应用 -->
+        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+            android:id="@+id/row_hide_background"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="middle"
+            app:swDescription="在最近任务列表里隐藏本应用"
+            app:swIcon="@drawable/ic_act_eye_off"
+            app:swTitle="隐藏后台"
+            app:switchId="@+id/switch_hide_background" />
 
         <com.zdjl.auto.ui.setting.SettingWidgetSwitch
             android:id="@+id/row_coord_scale"
@@ -322,6 +348,18 @@
             app:swTitle="自动备份"
             app:valueId="@+id/auto_backup_value" />
 
+        <!-- v2.37.141 移植 TouchTool：清理日志/下载/临时文件缓存 -->
+        <com.zdjl.auto.ui.setting.SettingWidgetNormal
+            android:id="@+id/row_clean_cache"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="middle"
+            app:swDescription="点击清理任务日志、更新下载与临时文件缓存"
+            app:swIcon="@drawable/ic_act_delete"
+            app:swTitle="清理缓存" />
+
         <com.zdjl.auto.ui.setting.SettingWidgetNormal
             android:id="@+id/row_runlog"
             android:layout_width="match_parent"
@@ -331,7 +369,7 @@
             app:rowCorner="middle"
             app:swDescription="查看、复制或清空运行记录"
             app:swIcon="@drawable/ic_bar_log"
-            app:swTitle="运行日志"
+            app:swTitle="任务日志"
             app:titleId="@+id/runlog_title" />
 
         <com.zdjl.auto.ui.setting.SettingWidgetNormal
@@ -412,9 +450,9 @@
             android:layout_marginBottom="?attr/defaultOffset"
             android:layout_marginTop="?attr/defaultOffset"
             app:rowCorner="middle"
-            app:swDescription="通知、存储与权限的系统页"
+            app:swDescription="通知、悬浮窗、电池优化、存储等权限"
             app:swIcon="@drawable/icon_settings"
-            app:swTitle="应用设置" />
+            app:swTitle="权限设置" />
 
         <!-- v2.37.135 关于页入口（移植自 TouchTool / -x 设置页） -->
         <com.zdjl.auto.ui.setting.SettingWidgetNormal
@@ -427,6 +465,95 @@
             app:swDescription="@string/app_setting_about_desc"
             app:swIcon="@drawable/icon_info"
             app:swTitle="@string/app_setting_about" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="?attr/defaultPadding" />
+
+        <!-- ==================== v2.37.141 移植 TouchTool：任务行为开关 ==================== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <Space
+                android:layout_width="?attr/minTouchTargetSize"
+                android:layout_height="wrap_content" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="?attr/defaultPadding"
+                android:text="任务行为"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+        </LinearLayout>
+
+        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+            android:id="@+id/row_gesture_trace"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="top"
+            app:swDescription="点击或滑动任务时在屏幕上显示手势轨迹"
+            app:swIcon="@drawable/ic_act_route"
+            app:swTitle="手势轨迹" />
+
+        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+            android:id="@+id/row_target_mark"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="middle"
+            app:swDescription="识别命中时短暂框出图片、颜色或控件目标区域"
+            app:swIcon="@drawable/ic_act_flag"
+            app:swTitle="目标标记" />
+
+        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+            android:id="@+id/row_running_tips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="middle"
+            app:swDescription="任务启动时在屏幕顶部显示小圆点提示约 1.5 秒"
+            app:swIcon="@drawable/icon_touch_app"
+            app:swTitle="任务运行时提示" />
+
+        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+            android:id="@+id/row_detail_log"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="middle"
+            app:swDescription="记录每个节点的开始、完成、耗时与失败详情"
+            app:swIcon="@drawable/ic_act_list_details"
+            app:swTitle="任务详细日志" />
+
+        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+            android:id="@+id/row_reset_log"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="middle"
+            app:swDescription="任务开始时清空任务日志"
+            app:swIcon="@drawable/ic_act_rotate"
+            app:swTitle="任务日志重置" />
+
+        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+            android:id="@+id/row_volume_stop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="bottom"
+            app:swDescription="短按音量下键停止运行中的任务；长按 2 秒开关功能启用"
+            app:swIcon="@drawable/ic_act_player_stop"
+            app:swTitle="音量按键关闭任务" />
 
     </LinearLayout>
 

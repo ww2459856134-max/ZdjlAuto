@@ -340,6 +340,50 @@ public class ZdjlAccessibilityService extends AccessibilityService {
         // 无需处理：脚本引擎的停止走 ScriptEngine.stop()。
     }
 
+    // ─────────────────────────────────────── v2.37.141 音量按键关闭任务（TouchTool 移植）
+
+    private android.os.Handler volumeKeyHandler;
+    private boolean volumeLongPressPending;
+    private final Runnable volumeLongPress = () -> {
+        volumeLongPressPending = false;
+        boolean now = !com.zdjl.auto.util.FeatureSettings.isAppEnabled(getApplicationContext());
+        com.zdjl.auto.util.FeatureSettings.setAppEnabled(getApplicationContext(), now);
+        if (!now) ScriptEngine.get(getApplicationContext()).stopAll();
+        android.widget.Toast.makeText(getApplicationContext(), now ? "功能已启用" : "功能已关闭",
+                android.widget.Toast.LENGTH_SHORT).show();
+    };
+
+    /**
+     * 音量下键：短按停止正在运行的任务；长按 2 秒切换「功能启用」总开关。
+     * 与 TouchTool MainAccessibilityService.onKeyEvent 同款时序。
+     */
+    @Override
+    protected boolean onKeyEvent(android.view.KeyEvent event) {
+        if (event == null || event.getKeyCode() != android.view.KeyEvent.KEYCODE_VOLUME_DOWN
+                || !com.zdjl.auto.util.FeatureSettings.isVolumeKeyStopEnabled(this)) {
+            return super.onKeyEvent(event);
+        }
+        if (volumeKeyHandler == null) {
+            volumeKeyHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+        }
+        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+            if (!volumeLongPressPending) {
+                volumeLongPressPending = true;
+                volumeKeyHandler.removeCallbacks(volumeLongPress);
+                volumeKeyHandler.postDelayed(volumeLongPress, 2000L);
+            }
+        } else if (event.getAction() == android.view.KeyEvent.ACTION_UP) {
+            volumeKeyHandler.removeCallbacks(volumeLongPress);
+            volumeLongPressPending = false;
+            if (com.zdjl.auto.util.FeatureSettings.isAppEnabled(this)) {
+                ScriptEngine.get(getApplicationContext()).stopAll();
+                android.widget.Toast.makeText(this, "已通过音量键停止任务",
+                        android.widget.Toast.LENGTH_SHORT).show();
+            }
+        }
+        return super.onKeyEvent(event);
+    }
+
     @Override
     public boolean onUnbind(android.content.Intent intent) {
         instance = null;

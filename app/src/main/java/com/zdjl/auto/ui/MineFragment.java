@@ -77,14 +77,13 @@ public class MineFragment extends Fragment {
         overlayStatus = view.findViewById(R.id.status_overlay);
         statsView = view.findViewById(R.id.mine_stats);
 
-        // v2.37.129：Shizuku 可用时弹窗一键开启无障碍，否则直接回落系统设置页
+        // v2.37.141：Hero 行已替换为 TouchTool 的「功能启用」总开关（需无障碍服务在线）
         view.findViewById(R.id.row_accessibility).setOnClickListener(v ->
-                com.zdjl.auto.shizuku.ShizukuAccessibility.promptEnable(
-                        requireContext(), this::refresh));
+                onMasterEnableClicked());
         view.findViewById(R.id.row_overlay).setOnClickListener(v ->
                 PermissionUtils.openOverlaySettings(requireContext()));
         view.findViewById(R.id.row_app_settings).setOnClickListener(v ->
-                PermissionUtils.openAppSettings(requireContext()));
+                showPermissionSettings());
         view.findViewById(R.id.row_about).setOnClickListener(v ->
                 startActivity(new android.content.Intent(requireContext(),
                         com.zdjl.auto.ui.about.AboutActivity.class)));
@@ -94,6 +93,9 @@ public class MineFragment extends Fragment {
         setupDarkModeSwitch(view);
         setupShizukuRow(view);
         setupBleHidRow(view);
+        setupFeatureSwitches(view);
+        setupTaskBehaviorSwitches(view);
+        setupCacheRow(view);
 
         // 取图模式（截图模式/录屏模式）
         TextView modeValue = view.findViewById(R.id.capture_mode_value);
@@ -135,6 +137,213 @@ public class MineFragment extends Fragment {
         refresh();
         refreshShizuku();
         refreshBleHid();
+        refreshCacheRow();
+    }
+
+    // ────────────────────────────────────────── v2.37.141 点击助手设置页功能移植
+
+    /** 功能启用：需无障碍服务可用；关闭时停止正在运行的任务。 */
+    private void onMasterEnableClicked() {
+        final android.content.Context ctx = requireContext();
+        if (com.zdjl.auto.util.FeatureSettings.isAppEnabled(ctx)) {
+            com.zdjl.auto.util.FeatureSettings.setAppEnabled(ctx, false);
+            try {
+                com.zdjl.auto.service.ScriptEngine.get(ctx.getApplicationContext()).stopAll();
+            } catch (Throwable ignored) {
+            }
+            Toast.makeText(ctx, "功能已关闭", Toast.LENGTH_SHORT).show();
+            refresh();
+            return;
+        }
+        if (PermissionUtils.isAccessibilityEnabled(ctx)) {
+            com.zdjl.auto.util.FeatureSettings.setAppEnabled(ctx, true);
+            Toast.makeText(ctx, "功能已启用", Toast.LENGTH_SHORT).show();
+            refresh();
+            return;
+        }
+        // 与 TouchTool 一致：无障碍未就绪时只做引导，不偷偷写入总开关
+        com.zdjl.auto.shizuku.ShizukuAccessibility.promptEnable(ctx, () -> {
+            if (!isAdded()) return;
+            if (PermissionUtils.isAccessibilityEnabled(requireContext())) {
+                com.zdjl.auto.util.FeatureSettings.setAppEnabled(requireContext(), true);
+                Toast.makeText(requireContext(), "功能已启用", Toast.LENGTH_SHORT).show();
+                refresh();
+            }
+        });
+    }
+
+    private void setupFeatureSwitches(View view) {
+        final android.content.Context ctx = requireContext().getApplicationContext();
+        // 前台服务
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch fg =
+                view.findViewById(R.id.row_foreground_service);
+        if (fg != null) {
+            fg.setChecked(com.zdjl.auto.util.FeatureSettings.isKeepAliveEnabled(ctx));
+            fg.setOnSwitchClickListener(v -> {
+                boolean on = fg.isChecked();
+                if (on) requestNotificationPermissionIfNeeded();
+                com.zdjl.auto.service.KeepAliveService.setEnabled(ctx, on);
+                Toast.makeText(requireContext(),
+                        on ? "前台服务已开启" : "前台服务已关闭", Toast.LENGTH_SHORT).show();
+            });
+        }
+        // 隐藏后台（最近任务列表）
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch hb =
+                view.findViewById(R.id.row_hide_background);
+        if (hb != null) {
+            hb.setChecked(com.zdjl.auto.util.FeatureSettings.isHideBackgroundEnabled(ctx));
+            hb.setOnSwitchClickListener(v -> {
+                com.zdjl.auto.util.FeatureSettings.setHideBackgroundEnabled(ctx, hb.isChecked());
+                com.zdjl.auto.util.FeatureSettings.applyHideFromRecents(requireActivity());
+                Toast.makeText(requireContext(), hb.isChecked()
+                        ? "已从最近任务列表隐藏" : "已在最近任务列表显示", Toast.LENGTH_SHORT).show();
+            });
+        }
+    }
+
+    private interface BoolPrefSetter {
+        void set(android.content.Context context, boolean on);
+    }
+
+    private void bindSwitch(View view, int id, boolean checked, BoolPrefSetter setter) {
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch row = view.findViewById(id);
+        if (row == null) return;
+        row.setChecked(checked);
+        row.setOnSwitchClickListener(v -> {
+            boolean on = row.isChecked();
+            setter.set(requireContext().getApplicationContext(), on);
+            Toast.makeText(requireContext(), on ? "已开启" : "已关闭", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void setupTaskBehaviorSwitches(View view) {
+        android.content.Context ctx = requireContext().getApplicationContext();
+        bindSwitch(view, R.id.row_gesture_trace,
+                com.zdjl.auto.util.FeatureSettings.isGestureTraceEnabled(ctx),
+                com.zdjl.auto.util.FeatureSettings::setGestureTraceEnabled);
+        bindSwitch(view, R.id.row_target_mark,
+                com.zdjl.auto.util.FeatureSettings.isTargetMarkEnabled(ctx),
+                com.zdjl.auto.util.FeatureSettings::setTargetMarkEnabled);
+        bindSwitch(view, R.id.row_running_tips,
+                com.zdjl.auto.util.FeatureSettings.isRunningTipsEnabled(ctx),
+                com.zdjl.auto.util.FeatureSettings::setRunningTipsEnabled);
+        bindSwitch(view, R.id.row_detail_log,
+                com.zdjl.auto.util.FeatureSettings.isDetailLogEnabled(ctx),
+                com.zdjl.auto.util.FeatureSettings::setDetailLogEnabled);
+        bindSwitch(view, R.id.row_reset_log,
+                com.zdjl.auto.util.FeatureSettings.isResetLogEnabled(ctx),
+                com.zdjl.auto.util.FeatureSettings::setResetLogEnabled);
+        bindSwitch(view, R.id.row_volume_stop,
+                com.zdjl.auto.util.FeatureSettings.isVolumeKeyStopEnabled(ctx),
+                com.zdjl.auto.util.FeatureSettings::setVolumeKeyStopEnabled);
+    }
+
+    private void setupCacheRow(View view) {
+        com.zdjl.auto.ui.setting.SettingWidgetNormal row = view.findViewById(R.id.row_clean_cache);
+        if (row == null) return;
+        row.setDescription(cleanCacheDescription());
+        row.setOnClickListener(v -> showCleanCacheDialog(row));
+    }
+
+    private void refreshCacheRow() {
+        View root = getView();
+        if (root == null) return;
+        com.zdjl.auto.ui.setting.SettingWidgetNormal row = root.findViewById(R.id.row_clean_cache);
+        if (row != null) row.setDescription(cleanCacheDescription());
+    }
+
+    private String cleanCacheDescription() {
+        return "点击清理任务日志、更新下载与临时文件缓存。\n当前: "
+                + com.zdjl.auto.util.CacheCleaner.sizeLabel(requireContext());
+    }
+
+    private void showCleanCacheDialog(com.zdjl.auto.ui.setting.SettingWidgetNormal row) {
+        final android.content.Context ctx = requireContext();
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+                .setTitle("清理缓存")
+                .setMessage("当前缓存: " + com.zdjl.auto.util.CacheCleaner.sizeLabel(ctx)
+                        + "\n\n将清除日志、更新下载包与临时文件缓存，不影响脚本和设置。")
+                .setPositiveButton("清理", (d, w) -> {
+                    long freed = com.zdjl.auto.util.CacheCleaner.clear(ctx);
+                    row.setDescription(cleanCacheDescription());
+                    Toast.makeText(ctx, "已清理 " + com.zdjl.auto.util.CacheCleaner.formatSize(freed),
+                            Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    /** v2.37.141 权限设置：集中查看并跳转管理通知、悬浮窗、电池优化、存储等权限。 */
+    private void showPermissionSettings() {
+        final android.content.Context ctx = requireContext();
+        boolean acc = PermissionUtils.isAccessibilityEnabled(ctx);
+        boolean overlay = PermissionUtils.canDrawOverlays(ctx);
+        boolean notify = ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        android.os.PowerManager pm = (android.os.PowerManager)
+                ctx.getSystemService(android.content.Context.POWER_SERVICE);
+        boolean battery = pm != null
+                && pm.isIgnoringBatteryOptimizations(ctx.getPackageName());
+        boolean storage = android.os.Environment.isExternalStorageManager();
+        final String[] items = {
+                "无障碍服务：" + (acc ? "已开启" : "未开启 · 点击开启"),
+                "悬浮窗权限：" + (overlay ? "已授权" : "未授权 · 点击授权"),
+                "通知权限：" + (notify ? "已授权" : "未授权 · 点击授权"),
+                "电池优化：" + (battery ? "已忽略（可后台运行）" : "未忽略 · 点击申请白名单"),
+                "所有文件访问：" + (storage ? "已授权" : "未授权 · 点击授权"),
+                "应用详情：查看系统权限与通知设置"
+        };
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+                .setTitle("权限设置")
+                .setItems(items, (d, which) -> {
+                    try {
+                        switch (which) {
+                            case 0:
+                                if (acc) PermissionUtils.openAccessibilitySettings(ctx);
+                                else com.zdjl.auto.shizuku.ShizukuAccessibility
+                                        .promptEnable(ctx, () -> { if (isAdded()) refresh(); });
+                                break;
+                            case 1:
+                                PermissionUtils.openOverlaySettings(ctx);
+                                break;
+                            case 2:
+                                requestNotificationPermissionIfNeeded();
+                                break;
+                            case 3:
+                                try {
+                                    startActivity(new android.content.Intent(
+                                            android.provider.Settings
+                                                    .ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                            android.net.Uri.parse("package:" + ctx.getPackageName())));
+                                } catch (Throwable t) {
+                                    startActivity(new android.content.Intent(
+                                            android.provider.Settings
+                                                    .ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                                }
+                                break;
+                            case 4:
+                                try {
+                                    startActivity(new android.content.Intent(
+                                            android.provider.Settings
+                                                    .ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                            android.net.Uri.parse("package:" + ctx.getPackageName())));
+                                } catch (Throwable t) {
+                                    startActivity(new android.content.Intent(
+                                            android.provider.Settings
+                                                    .ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                                }
+                                break;
+                            default:
+                                PermissionUtils.openAppSettings(ctx);
+                                break;
+                        }
+                    } catch (Throwable t) {
+                        Toast.makeText(ctx, "无法打开系统设置：" + t.getMessage(),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("关闭", null)
+                .show();
     }
 
     /**
@@ -1007,10 +1216,13 @@ public class MineFragment extends Fragment {
         // 这里只更新文字；颜色写死会盖掉 M3 动态配色
         SettingWidgetHero hero = ((SettingWidgetHero) requireView()
                 .findViewById(R.id.row_accessibility));
+        boolean masterOn = acc
+                && com.zdjl.auto.util.FeatureSettings.isAppEnabled(requireContext());
         if (hero != null) {
-            hero.setChecked(acc);
+            hero.setChecked(masterOn);
         }
-        accessibilityStatus.setText(acc ? "已开启" : "未开启 · 点击开启");
+        accessibilityStatus.setText(masterOn ? "功能已启用"
+                : (acc ? "未启用 · 点击启用" : "需先开启无障碍 · 点击开启"));
         overlayStatus.setText(overlay ? "已授权" : "未授权 · 点击授权");
         overlayStatus.setTextColor(overlay ? 0xFF2D7DFA : 0xFFD32F2F);
 

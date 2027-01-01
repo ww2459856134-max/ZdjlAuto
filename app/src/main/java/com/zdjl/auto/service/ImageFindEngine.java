@@ -655,6 +655,9 @@ public final class ImageFindEngine {
 
         /** 对命中执行配置的动作，返回给用户看的结果描述。 */
         private String applyAction(ImageMatcher.MatchResult r) {
+            // v2.37.141 目标标记（TouchTool MarkTargetFloatView 移植）
+            RunFeedback.showTargetArea(rq.appContext,
+                    new Rect(r.x, r.y, r.x + r.w, r.y + r.h));
             ZdjlAccessibilityService service = ZdjlAccessibilityService.get();
             int cx = r.centerX();
             int cy = r.centerY();

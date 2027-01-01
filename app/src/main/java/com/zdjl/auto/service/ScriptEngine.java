@@ -272,6 +272,14 @@ public final class ScriptEngine {
             }
             return;
         }
+        // v2.37.141「功能启用」总开关（TouchTool APP_SERVICE 移植）：关闭时拒绝执行
+        if (!com.zdjl.auto.util.FeatureSettings.isAppEnabled(appContext)) {
+            toast("功能未启用，请先在「我的 → 功能启用」中开启");
+            if (callback != null) {
+                callback.onFinished(script.getId(), false);
+            }
+            return;
+        }
         this.script = script;
         this.actions = script.getActions();
         this.index = Math.max(0,
@@ -294,7 +302,13 @@ public final class ScriptEngine {
             heartbeatTask = this::heartbeatCheck;
         }
         handler.postDelayed(heartbeatTask, HEARTBEAT_MS);
+        // v2.37.141「任务日志重置」：任务开始时按开关清空运行日志
+        if (com.zdjl.auto.util.FeatureSettings.isResetLogEnabled(appContext)) {
+            RunLog.clear();
+        }
         RunLog.log("▶▶▶ 开始执行任务:" + script.getName());
+        // v2.37.141「任务运行时提示」：顶部小圆点 1.5s
+        RunFeedback.showRunningTip(appContext);
         // v2.24.98：不再无条件清空，改为加载上次落盘的持久化变量
         loadVarsPersistent();
         // v2.35.65 懒授权：不再启动时无条件检查，只有真正需要截屏的节点
@@ -473,7 +487,7 @@ public final class ScriptEngine {
         final String nodeDesc = (index + 1) + "/" + actions.size()
                 + " [" + action.getType().name() + "] " + action.getSummary();
         lastProgressNode = nodeDesc;
-        RunLog.log("▶ " + nodeDesc);
+        detailLog("▶ " + nodeDesc);
 
         final boolean[] advanced = {false};
         // v2.37.30：用失败序号判断本轮节点是否失败——nodeFailed 在失败钩子
@@ -486,7 +500,7 @@ public final class ScriptEngine {
             }
             advanced[0] = true;
             final boolean failed = failSeq != failSeqBefore;
-            RunLog.log((failed ? "✗ 失败 " : "✓ ") + nodeDesc
+            detailLog((failed ? "✗ 失败 " : "✓ ") + nodeDesc
                     + " 耗时" + (System.currentTimeMillis() - nodeStartMs)
                     + "ms");
             // v2.37.30 脚本级「任意节点失败后」钩子：本轮节点失败时先跑钩子
@@ -610,7 +624,7 @@ public final class ScriptEngine {
         failHookRun++;
         if (failHookRun > FAIL_HOOK_MAX) {
             // v2.37.30：限流跳过也记 RunLog——Toast 用户看不到
-            RunLog.log("⎋ 钩子[运行失败后] 已连续触发 " + FAIL_HOOK_MAX
+        detailLog("⎋ 钩子[运行失败后] 已连续触发 " + FAIL_HOOK_MAX
                     + " 次，本次跳过以防死循环");
             toast("「运行失败后」监听动作已连续触发 " + FAIL_HOOK_MAX
                     + " 次，本次跳过以防死循环");
@@ -620,7 +634,7 @@ public final class ScriptEngine {
             next.run();
             return;
         }
-        RunLog.log("⎋ 钩子["
+        detailLog("⎋ 钩子["
                 + (node.listenHookAt(6) != null ? "运行失败后" : "运行继续后")
                 + "] 节点" + (index + 1) + " 触发");
         // v2.24.25：钩子也按完整节点执行（可配条件/等待/嵌套监听动作）
@@ -639,9 +653,9 @@ public final class ScriptEngine {
         final long t0 = System.currentTimeMillis();
         final String desc = "⎋ 钩子[" + Action.LISTEN_AT_NAMES[at] + "] 节点"
                 + (index + 1) + " → " + hook.getSummary();
-        RunLog.log("▶ " + desc);
+        detailLog("▶ " + desc);
         execute(hook, () -> {
-            RunLog.log((failStampChanged(t0) ? "✗ 失败 " : "✓ ") + desc
+            detailLog((failStampChanged(t0) ? "✗ 失败 " : "✓ ") + desc
                     + " 耗时" + (System.currentTimeMillis() - t0) + "ms");
             next.run();
         }, true);
@@ -665,9 +679,9 @@ public final class ScriptEngine {
         }
         final long t0 = System.currentTimeMillis();
         final String desc = "⎋ 脚本钩子[" + label + "] → " + hook.getSummary();
-        RunLog.log("▶ " + desc);
+        detailLog("▶ " + desc);
         execute(hook, () -> {
-            RunLog.log((failStampChanged(t0) ? "✗ 失败 " : "✓ ") + desc
+            detailLog((failStampChanged(t0) ? "✗ 失败 " : "✓ ") + desc
                     + " 耗时" + (System.currentTimeMillis() - t0) + "ms");
             next.run();
         }, true);
@@ -815,6 +829,8 @@ public final class ScriptEngine {
                 curCnt[0] = randRange(n1, n2);
             }
             int[] g = fTaps[pi[0]];
+            // v2.37.141 手势轨迹（TouchTool TouchPathFloatView 移植）
+            RunFeedback.showGesturePoint(appContext, g[0], g[1]);
             if (longPress) {
                 service.longClick(g[0], g[1], holdMs, ok -> {
                     if (!ok) markFailed(action, "长按手势执行失败");
@@ -2813,6 +2829,8 @@ public final class ScriptEngine {
                         action.getY1());
                 int[] apS2 = service.adaptPoint(action.getX2(),
                         action.getY2());
+                RunFeedback.showGestureSwipe(appContext,
+                        apS1[0], apS1[1], apS2[0], apS2[1]);
                 service.swipe(apS1[0], apS1[1],
                         apS2[0], apS2[1], action.getDuration(),
                         ok -> {
@@ -3263,6 +3281,7 @@ public final class ScriptEngine {
                 }
                 long dur = Math.max(100, action.getDuration() > 0
                         ? action.getDuration() : 500);
+                RunFeedback.showGesturePath(appContext, pts);
                 service.gesturePath(pts, dur, ok -> {
                     if (!ok) markFailed(action, "多点滑动手势执行失败");
                     advanceOnce(onDone);
@@ -4892,6 +4911,11 @@ public final class ScriptEngine {
             android.view.accessibility.AccessibilityNodeInfo node,
             ZdjlAccessibilityService service, int[] c, int mode,
             long press, int taps, long gapMin, long gapMax) {
+        if (node != null) {
+            android.graphics.Rect nodeRect = new android.graphics.Rect();
+            node.getBoundsInScreen(nodeRect);
+            RunFeedback.showTargetArea(appContext, nodeRect);
+        }
         EventBus.post(new AppEvents.ClickDot(c[0], c[1]));
         switch (mode) {
             case 1:
@@ -5433,6 +5457,13 @@ public final class ScriptEngine {
         }
         }
         return out.isEmpty() ? null : out;
+    }
+
+    /** v2.37.141「任务详细日志」：关闭时只保留任务开始/结束等关键行。 */
+    private void detailLog(String msg) {
+        if (com.zdjl.auto.util.FeatureSettings.isDetailLogEnabled(appContext)) {
+            RunLog.log(msg);
+        }
     }
 
     /** 长时 toast：诊断信息字符多，短 toast 看不全。 */
