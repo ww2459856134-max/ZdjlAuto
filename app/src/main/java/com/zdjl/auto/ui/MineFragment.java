@@ -29,7 +29,7 @@ import java.util.List;
 public class MineFragment extends Fragment {
 
     private TextView accessibilityStatus;
-    private TextView overlayStatus;
+    private com.zdjl.auto.ui.setting.SettingRevealAnimator permissionReveal;
     private TextView statsView;
     private TextView captureModeValue;
     private TextView shizukuValue;
@@ -61,6 +61,7 @@ public class MineFragment extends Fragment {
         try {
             setupViews(view);
         } catch (Throwable t) {
+            android.util.Log.e("ZdjlMine", "setupViews failed", t);
             // v2.26.1 定位用：页面出错不再闪退，直接在页面上显示异常
             TextView err = new TextView(requireContext());
             java.io.StringWriter sw = new java.io.StringWriter();
@@ -68,23 +69,23 @@ public class MineFragment extends Fragment {
             err.setText("页面加载出错：\n" + sw.toString());
             err.setTextSize(11);
             err.setTextIsSelectable(true);
-            ((android.view.ViewGroup) view).addView(err);
+            android.view.ViewGroup host = (android.view.ViewGroup) view;
+            if (host.getChildCount() > 0 && host.getChildAt(0) instanceof android.view.ViewGroup) {
+                host = (android.view.ViewGroup) host.getChildAt(0);
+            }
+            host.addView(err);
         }
     }
 
     /** 原 onViewCreated 主体（v2.26.1 包一层防闪退）。 */
     private void setupViews(@NonNull View view) {
         accessibilityStatus = view.findViewById(R.id.status_accessibility);
-        overlayStatus = view.findViewById(R.id.status_overlay);
         statsView = view.findViewById(R.id.mine_stats);
 
         // v2.37.141：Hero 行已替换为 TouchTool 的「功能启用」总开关（需无障碍服务在线）
         view.findViewById(R.id.row_accessibility).setOnClickListener(v ->
                 onMasterEnableClicked());
-        view.findViewById(R.id.row_overlay).setOnClickListener(v ->
-                PermissionUtils.openOverlaySettings(requireContext()));
-        view.findViewById(R.id.row_app_settings).setOnClickListener(v ->
-                showPermissionSettings());
+        setupPermissionGroup(view);
         view.findViewById(R.id.row_about).setOnClickListener(v ->
                 startActivity(new android.content.Intent(requireContext(),
                         com.zdjl.auto.ui.about.AboutActivity.class)));
@@ -274,77 +275,130 @@ public class MineFragment extends Fragment {
                 .show();
     }
 
-    /** v2.37.141 权限设置：集中查看并跳转管理通知、悬浮窗、电池优化、存储等权限。 */
-    private void showPermissionSettings() {
-        final android.content.Context ctx = requireContext();
-        boolean acc = PermissionUtils.isAccessibilityEnabled(ctx);
-        boolean overlay = PermissionUtils.canDrawOverlays(ctx);
-        boolean notify = ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
-                == android.content.pm.PackageManager.PERMISSION_GRANTED;
-        android.os.PowerManager pm = (android.os.PowerManager)
-                ctx.getSystemService(android.content.Context.POWER_SERVICE);
-        boolean battery = pm != null
-                && pm.isIgnoringBatteryOptimizations(ctx.getPackageName());
-        boolean storage = android.os.Environment.isExternalStorageManager();
-        final String[] items = {
-                "无障碍服务：" + (acc ? "已开启" : "未开启 · 点击开启"),
-                "悬浮窗权限：" + (overlay ? "已授权" : "未授权 · 点击授权"),
-                "通知权限：" + (notify ? "已授权" : "未授权 · 点击授权"),
-                "电池优化：" + (battery ? "已忽略（可后台运行）" : "未忽略 · 点击申请白名单"),
-                "所有文件访问：" + (storage ? "已授权" : "未授权 · 点击授权"),
-                "应用详情：查看系统权限与通知设置"
-        };
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
-                .setTitle("权限设置")
-                .setItems(items, (d, which) -> {
+    // ────────────────────────────────────────── v2.37.145 权限设置（TouchTool 可折叠分组）
+
+    private void setupPermissionGroup(View view) {
+        View entry = view.findViewById(R.id.row_permission_entry);
+        View group = view.findViewById(R.id.permission_group);
+        if (entry == null || group == null) return;
+        // 与 TouchTool 相同：默认收起，点击 entry 用 SettingRevealAnimator 200ms 划出/收起
+        group.setVisibility(View.GONE);
+        permissionReveal = new com.zdjl.auto.ui.setting.SettingRevealAnimator(group);
+        permissionReveal.apply(false, false);
+        entry.setOnClickListener(v -> {
+            boolean expand = group.getVisibility() != View.VISIBLE;
+            permissionReveal.apply(expand, true);
+            ((com.zdjl.auto.ui.setting.SettingWidgetNormal) entry).setDescription(
+                    expand ? "点击收起" : "点击展开或收起全部权限相关设置");
+        });
+
+        // 悬浮窗权限
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch overlay =
+                view.findViewById(R.id.row_permission_overlay);
+        if (overlay != null) {
+            overlay.setOnSwitchClickListener(v -> {
+                PermissionUtils.openOverlaySettings(requireContext());
+                refreshPermissionGroup();
+            });
+        }
+        // 通知权限
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch notify =
+                view.findViewById(R.id.row_permission_notification);
+        if (notify != null) {
+            notify.setOnSwitchClickListener(v -> {
+                if (hasNotificationPermission()) {
+                    PermissionUtils.openAppSettings(requireContext());
+                } else {
+                    requestNotificationPermissionIfNeeded();
+                }
+                refreshPermissionGroup();
+            });
+        }
+        // 电池优化
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch battery =
+                view.findViewById(R.id.row_permission_battery);
+        if (battery != null) {
+            battery.setOnSwitchClickListener(v -> {
+                if (isIgnoringBatteryOptimization()) {
                     try {
-                        switch (which) {
-                            case 0:
-                                if (acc) PermissionUtils.openAccessibilitySettings(ctx);
-                                else com.zdjl.auto.shizuku.ShizukuAccessibility
-                                        .promptEnable(ctx, () -> { if (isAdded()) refresh(); });
-                                break;
-                            case 1:
-                                PermissionUtils.openOverlaySettings(ctx);
-                                break;
-                            case 2:
-                                requestNotificationPermissionIfNeeded();
-                                break;
-                            case 3:
-                                try {
-                                    startActivity(new android.content.Intent(
-                                            android.provider.Settings
-                                                    .ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                            android.net.Uri.parse("package:" + ctx.getPackageName())));
-                                } catch (Throwable t) {
-                                    startActivity(new android.content.Intent(
-                                            android.provider.Settings
-                                                    .ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-                                }
-                                break;
-                            case 4:
-                                try {
-                                    startActivity(new android.content.Intent(
-                                            android.provider.Settings
-                                                    .ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                                            android.net.Uri.parse("package:" + ctx.getPackageName())));
-                                } catch (Throwable t) {
-                                    startActivity(new android.content.Intent(
-                                            android.provider.Settings
-                                                    .ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
-                                }
-                                break;
-                            default:
-                                PermissionUtils.openAppSettings(ctx);
-                                break;
-                        }
+                        startActivity(new android.content.Intent(android.provider.Settings
+                                .ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
                     } catch (Throwable t) {
-                        Toast.makeText(ctx, "无法打开系统设置：" + t.getMessage(),
-                                Toast.LENGTH_SHORT).show();
+                        PermissionUtils.openAppSettings(requireContext());
                     }
-                })
-                .setNegativeButton("关闭", null)
-                .show();
+                } else {
+                    try {
+                        startActivity(new android.content.Intent(android.provider.Settings
+                                .ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                android.net.Uri.parse("package:" + requireContext().getPackageName())));
+                    } catch (Throwable t) {
+                        PermissionUtils.openAppSettings(requireContext());
+                    }
+                }
+                refreshPermissionGroup();
+            });
+        }
+        // 所有文件访问
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch storage =
+                view.findViewById(R.id.row_permission_storage);
+        if (storage != null) {
+            storage.setOnSwitchClickListener(v -> {
+                try {
+                    startActivity(new android.content.Intent(android.provider.Settings
+                            .ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            android.net.Uri.parse("package:" + requireContext().getPackageName())));
+                } catch (Throwable t) {
+                    try {
+                        startActivity(new android.content.Intent(android.provider.Settings
+                                .ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                    } catch (Throwable ignored) {
+                        PermissionUtils.openAppSettings(requireContext());
+                    }
+                }
+                refreshPermissionGroup();
+            });
+        }
+        refreshPermissionGroup();
+    }
+
+    private boolean hasNotificationPermission() {
+        return requireContext().checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean isIgnoringBatteryOptimization() {
+        android.os.PowerManager pm = (android.os.PowerManager)
+                requireContext().getSystemService(android.content.Context.POWER_SERVICE);
+        return pm != null && pm.isIgnoringBatteryOptimizations(requireContext().getPackageName());
+    }
+
+    private boolean isAllFilesAccessGranted() {
+        try {
+            return android.os.Environment.isExternalStorageManager();
+        } catch (Throwable ignored) {
+            // 个别 ROM / 单测环境没有 StorageVolume 实现，按未授权处理即可
+            return false;
+        }
+    }
+
+    /** 权限开关不直接写偏好：始终显示系统真实授权状态（点击去系统授权，返回后刷新）。 */
+    private void refreshPermissionGroup() {
+        if (!isAdded()) return;
+        View root = getView();
+        if (root == null) return;
+        android.content.Context ctx = requireContext();
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch overlay =
+                root.findViewById(R.id.row_permission_overlay);
+        if (overlay != null) overlay.setChecked(PermissionUtils.canDrawOverlays(ctx));
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch notify =
+                root.findViewById(R.id.row_permission_notification);
+        if (notify != null) notify.setChecked(hasNotificationPermission());
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch battery =
+                root.findViewById(R.id.row_permission_battery);
+        if (battery != null) battery.setChecked(isIgnoringBatteryOptimization());
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch storage =
+                root.findViewById(R.id.row_permission_storage);
+        if (storage != null) storage.setChecked(isAllFilesAccessGranted());
     }
 
     /**
@@ -1211,7 +1265,6 @@ public class MineFragment extends Fragment {
             return;
         }
         boolean acc = PermissionUtils.isAccessibilityEnabled(requireContext());
-        boolean overlay = PermissionUtils.canDrawOverlays(requireContext());
 
         // v2.37.39：Hero 行状态色由 widget 自己管理（主色/第三色容器），
         // 这里只更新文字；颜色写死会盖掉 M3 动态配色
@@ -1224,8 +1277,7 @@ public class MineFragment extends Fragment {
         }
         accessibilityStatus.setText(masterOn ? "功能已启用"
                 : (acc ? "未启用 · 点击启用" : "需先开启无障碍 · 点击开启"));
-        overlayStatus.setText(overlay ? "已授权" : "未授权 · 点击授权");
-        overlayStatus.setTextColor(overlay ? 0xFF2D7DFA : 0xFFD32F2F);
+        refreshPermissionGroup();
 
         if (captureModeValue != null) {
             captureModeValue.setText(

@@ -77,83 +77,115 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/defaultPadding" />
 
-        <!-- ==================== 分组：权限 ==================== -->
-        <LinearLayout
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/mine_version"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginEnd="?attr/minTouchTargetSize"
+            android:gravity="end"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <Space
-                android:layout_width="?attr/minTouchTargetSize"
-                android:layout_height="wrap_content" />
+        <!-- ==================== v2.37.145 权限设置：照点击助手可折叠分组 ==================== -->
+        <com.zdjl.auto.ui.setting.SettingWidgetNormal
+            android:id="@+id/row_permission_entry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="single"
+            app:swDescription="点击展开或收起全部权限相关设置"
+            app:swIcon="@drawable/icon_lock"
+            app:swTitle="权限设置" />
 
-            <com.google.android.material.textview.MaterialTextView
-                android:layout_width="0dp"
+        <LinearLayout
+            android:id="@+id/permission_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+                android:id="@+id/row_permission_overlay"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="?attr/defaultPadding"
-                android:layout_weight="1"
-                android:text="权限"
-                android:textAppearance="?attr/textAppearanceLabelMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="top"
+                app:swDescription="用于显示悬浮球、悬浮面板与采集拾取层"
+                app:swIcon="@drawable/icon_overlay"
+                app:swTitle="悬浮窗权限" />
 
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/mine_version"
-                android:layout_width="wrap_content"
+            <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+                android:id="@+id/row_permission_notification"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="?attr/defaultPadding"
-                android:textAppearance="?attr/textAppearanceLabelMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="middle"
+                app:swDescription="用于显示前台服务、更新与运行提示通知"
+                app:swIcon="@drawable/ic_act_bell"
+                app:swTitle="通知权限" />
+
+            <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+                android:id="@+id/row_permission_battery"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="middle"
+                app:swDescription="忽略电池优化，避免后台服务与定时任务被限制"
+                app:swIcon="@drawable/ic_act_battery_4"
+                app:swTitle="电池优化" />
+
+            <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+                android:id="@+id/row_permission_storage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="middle"
+                app:swDescription="授权后文件/表格等动作可访问全部目录"
+                app:swIcon="@drawable/ic_act_folder"
+                app:swTitle="所有文件访问" />
+
+            <com.zdjl.auto.ui.setting.SettingWidgetNormal
+                android:id="@+id/row_shizuku"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="middle"
+                app:swDescription="免 root 提权，支持压力点击"
+                app:swIcon="@drawable/icon_terminal"
+                app:swTitle="Shizuku"
+                app:valueId="@+id/shizuku_value" />
+
+            <com.zdjl.auto.ui.setting.SettingWidgetNormal
+                android:id="@+id/row_ble_hid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="middle"
+                app:swDescription="连接 ESP32 外设，物理级真实点击"
+                app:swIcon="@drawable/icon_bluetooth"
+                app:swTitle="蓝牙 HID 触摸"
+                app:valueId="@+id/ble_hid_value" />
+
+            <com.zdjl.auto.ui.setting.SettingWidgetNormal
+                android:id="@+id/row_capture_mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="bottom"
+                app:swDescription="找色找图与控件的屏幕采集方式"
+                app:swIcon="@drawable/ic_bar_capture"
+                app:swTitle="取图模式"
+                app:valueId="@+id/capture_mode_value" />
 
         </LinearLayout>
-
-        <com.zdjl.auto.ui.setting.SettingWidgetNormal
-            android:id="@+id/row_overlay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="?attr/defaultOffset"
-            android:layout_marginTop="?attr/defaultOffset"
-            app:rowCorner="top"
-            app:swDescription="用于显示悬浮球与悬浮面板"
-            app:swIcon="@drawable/icon_overlay"
-            app:swTitle="悬浮窗权限"
-            app:valueId="@+id/status_overlay" />
-
-        <com.zdjl.auto.ui.setting.SettingWidgetNormal
-            android:id="@+id/row_shizuku"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="?attr/defaultOffset"
-            android:layout_marginTop="?attr/defaultOffset"
-            app:rowCorner="middle"
-            app:swDescription="免 root 提权，支持压力点击"
-            app:swIcon="@drawable/icon_terminal"
-            app:swTitle="Shizuku"
-            app:valueId="@+id/shizuku_value" />
-
-        <com.zdjl.auto.ui.setting.SettingWidgetNormal
-            android:id="@+id/row_ble_hid"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="?attr/defaultOffset"
-            android:layout_marginTop="?attr/defaultOffset"
-            app:rowCorner="middle"
-            app:swDescription="连接 ESP32 外设，物理级真实点击"
-            app:swIcon="@drawable/icon_bluetooth"
-            app:swTitle="蓝牙 HID 触摸"
-            app:valueId="@+id/ble_hid_value" />
-
-        <com.zdjl.auto.ui.setting.SettingWidgetNormal
-            android:id="@+id/row_capture_mode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="?attr/defaultOffset"
-            android:layout_marginTop="?attr/defaultOffset"
-            app:rowCorner="bottom"
-            app:swDescription="找色找图与控件的屏幕采集方式"
-            app:swIcon="@drawable/ic_bar_capture"
-            app:swTitle="取图模式"
-            app:valueId="@+id/capture_mode_value" />
 
         <Space
             android:layout_width="match_parent"
@@ -442,17 +474,6 @@
             app:swDescription="变量、节点与输入的用法说明"
             app:swIcon="@drawable/icon_help"
             app:swTitle="帮助与说明" />
-
-        <com.zdjl.auto.ui.setting.SettingWidgetNormal
-            android:id="@+id/row_app_settings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="?attr/defaultOffset"
-            android:layout_marginTop="?attr/defaultOffset"
-            app:rowCorner="middle"
-            app:swDescription="通知、悬浮窗、电池优化、存储等权限"
-            app:swIcon="@drawable/icon_settings"
-            app:swTitle="权限设置" />
 
         <!-- v2.37.135 关于页入口（移植自 TouchTool / -x 设置页） -->
         <com.zdjl.auto.ui.setting.SettingWidgetNormal

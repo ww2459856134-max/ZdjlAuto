@@ -106,6 +106,39 @@ public class Feature140PortTest {
         }
     }
 
+    /** v2.37.145：权限设置必须像 TouchTool 一样是页内可折叠分组，而不是弹窗。 */
+    @Test
+    public void permissionSettingsExpandsInlineGroup() {
+        try (ActivityScenario<com.zdjl.auto.ui.MainActivity> sc =
+                     ActivityScenario.launch(com.zdjl.auto.ui.MainActivity.class)) {
+            sc.onActivity(a -> {
+                a.switchTab(com.zdjl.auto.ui.MainActivity.TAB_MINE);
+                a.getSupportFragmentManager().executePendingTransactions();
+                Fragment f = null;
+                for (Fragment item : a.getSupportFragmentManager().getFragments()) {
+                    if (item instanceof MineFragment) f = item;
+                }
+                assertTrue(f instanceof MineFragment);
+                View root = f.getView();
+                assertTrue(root != null);
+                View entry = root.findViewById(R.id.row_permission_entry);
+                View group = root.findViewById(R.id.permission_group);
+                assertTrue(entry != null);
+                assertTrue(group != null);
+                assertTrue("权限分组默认收起", group.getVisibility() == View.GONE);
+                assertTrue(root.findViewById(R.id.row_permission_overlay) != null);
+                assertTrue(root.findViewById(R.id.row_permission_notification) != null);
+                assertTrue(root.findViewById(R.id.row_permission_battery) != null);
+                assertTrue(root.findViewById(R.id.row_permission_storage) != null);
+                // SettingWidgetNormal 把点击监听挂在内部 MaterialCardView 上，真实点击也落在这里
+                View card = entry.findViewById(R.id.card);
+                assertTrue(card != null);
+                card.performClick();
+                assertTrue("点击权限设置标题应展开分组", group.getVisibility() == View.VISIBLE);
+            });
+        }
+    }
+
     @Test
     public void autoBackupIntervalOptionsRoundTrip() {
         assertEquals(0, AutoBackupManager.intervalIndex(ctx));
