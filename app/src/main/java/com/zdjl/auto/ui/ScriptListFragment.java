@@ -650,6 +650,12 @@ public class ScriptListFragment extends Fragment {
     }
 
     private boolean checkReadyForRecord() {
+        // v2.37.141「功能启用」总开关：关闭时不允许录制（与运行共用同一开关）
+        if (!com.zdjl.auto.util.FeatureSettings.isAppEnabled(requireContext())) {
+            Toast.makeText(requireContext(),
+                    "功能未启用，请先在「我的 → 功能启用」中开启", Toast.LENGTH_SHORT).show();
+            return false;
+        }
         if (!PermissionUtils.isAccessibilityEnabled(requireContext())) {
             boolean canTry = com.zdjl.auto.shizuku.ShizukuAccessibility.canTry();
             GlassDialogBuilder builder = new GlassDialogBuilder(requireContext());
