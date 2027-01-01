@@ -210,6 +210,19 @@ public class MainActivity extends AppCompatActivity {
         if (navView.getSelectedItemId() != menuId) {
             navView.setSelectedItemId(menuId);
         }
+
+        // v2.37.139：应用内推送更新——每次进入主界面（6 小时内最多一次）
+        // 自动检查 GitHub Releases / update.json；有新版本直接弹更新卡片。
+        // 延迟到导航/首帧完成后执行，避免和崩溃留痕弹窗同时抢焦点。
+        View updateAnchor = findViewById(android.R.id.content);
+        if (updateAnchor != null) {
+            updateAnchor.postDelayed(() -> {
+                try {
+                    com.zdjl.auto.ui.about.AppUpdater.autoCheck(this);
+                } catch (Throwable ignored) {
+                }
+            }, 1500L);
+        }
     }
 
     @NonNull

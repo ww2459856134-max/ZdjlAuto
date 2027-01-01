@@ -1,0 +1,16 @@
+{
+  "manifestVersion": 1,
+  "versionCode": 202701324,
+  "versionName": "2.37.139",
+  "channel": "stable",
+  "minVersionCode": 0,
+  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.139/ZdjlAuto-v2.37.139-localdebug.apk",
+  "apkUrls": [
+    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.139/ZdjlAuto-v2.37.139-localdebug.apk",
+    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.139/ZdjlAuto-v2.37.139-localdebug.apk",
+    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.139/ZdjlAuto-v2.37.139-localdebug.apk"
+  ],
+  "sha256": "30c780f0749efb936e71ed75935f9fdd877fb296ac89ad192012418fa0bfeac6",
+  "size": 54692405,
+  "notes": "## 新增\n- 应用启动后自动检查更新：发现新版本时在应用内直接弹出更新卡片\n- 更新源同时支持仓库 update.json 与 GitHub Releases 自动发现\n\n## 变更\n- 应用内更新推送频率为 6 小时一次，后台闹钟每 12 小时检查一次\n- 版本升级至 2.37.139（202701324）\n\n## 修复\n- 保留浅色纯白背景与主页无冗余无障碍提示条的界面调整"
+}
