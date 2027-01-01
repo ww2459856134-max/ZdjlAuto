@@ -1,16 +1,16 @@
 {
   "manifestVersion": 1,
-  "versionCode": 202701331,
-  "versionName": "2.37.146",
+  "versionCode": 202701332,
+  "versionName": "2.37.147",
   "channel": "stable",
   "minVersionCode": 0,
-  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.146/ZdjlAuto-v2.37.146-localdebug.apk",
+  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.147/ZdjlAuto-v2.37.147-localdebug.apk",
   "apkUrls": [
-    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.146/ZdjlAuto-v2.37.146-localdebug.apk",
-    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.146/ZdjlAuto-v2.37.146-localdebug.apk",
-    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.146/ZdjlAuto-v2.37.146-localdebug.apk"
+    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.147/ZdjlAuto-v2.37.147-localdebug.apk",
+    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.147/ZdjlAuto-v2.37.147-localdebug.apk",
+    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.147/ZdjlAuto-v2.37.147-localdebug.apk"
   ],
-  "sha256": "8963ea1c161c35d94e6d173f7370b593e5227f0d566cdd644fe6edb40ee34fec",
+  "sha256": "4d0e45ea62be51cdc5e401e8743ab954d7971a7991d3513e9fd7b5ca98f9efb6",
   "size": 54759554,
-  "notes": "## 变更\n- 主页任务卡片改成参考图样式：白色实底 + 深色外描边，圆角与原有内容/按钮不变\n- 夜间自动切为深色卡底 + 浅色描边\n- 市场卡片保持不变；仅主页任务卡片应用新样式\n\n版本升级至 2.37.146（202701331）"
+  "notes": "## 变更\n- 悬浮窗任务列表也改成参考图描边卡片：每行白底 + 深色外描边 + 20dp圆角，与主页任务卡一致\n- 行间增加卡片间距，保留彩色首字图标、名称、说明与运行按钮、圆角涟漪\n- 主页任务卡与悬浮窗列表共用同一套 GlassCards.taskCardOutline 外框\n\n版本升级至 2.37.147（202701332）"
 }

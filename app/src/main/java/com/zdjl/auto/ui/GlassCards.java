@@ -109,19 +109,9 @@ public final class GlassCards {
         // 先沿用原皮肤的圆角、点击反馈与夜/日基础设定
         applyScript(card);
         android.content.Context ctx = card.getContext();
-        boolean night = (ctx.getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         float radius = dp(card, Skin.isClassic(ctx)
                 ? 16f : GlassTuning.radiusDp(ctx));
-        int fill = night ? 0xFF1C1F24 : 0xFFFFFFFF;
-        int outline = night ? 0xFFE5E7EB : 0xFF1B1B1F;
-
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.RECTANGLE);
-        bg.setColor(fill);
-        bg.setCornerRadius(radius);
-        bg.setStroke(Math.max(1, Math.round(dp(card, 1.6f))), outline);
+        GradientDrawable bg = taskCardOutline(ctx, radius);
 
         // 外框由背景 shape 绘制；再叠原来的圆角涟漪，按下有反馈且不会盖住黑线
         card.setCardBackgroundColor(0x00000000);
@@ -133,6 +123,31 @@ public final class GlassCards {
         card.setForeground(buildRipple(card, radius));
         card.setClipToOutline(false);
         card.setClipChildren(true);
+    }
+
+    /**
+     * v2.37.147 共用任务卡外框：主页任务卡与悬浮窗任务列表使用同一套
+     * 白底/深色描边（夜间深底浅色描边）与圆角，供普通 View 背景复用。
+     */
+    public static GradientDrawable taskCardOutline(android.content.Context ctx, float radius) {
+        boolean night = (ctx.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        return taskCardOutline(ctx, radius, night);
+    }
+
+    /** 同上，可显式指定明暗（悬浮窗面板文字固定深色，始终用浅色白底描边）。 */
+    public static GradientDrawable taskCardOutline(android.content.Context ctx,
+                                                   float radius, boolean night) {
+        int fill = night ? 0xFF1C1F24 : 0xFFFFFFFF;
+        int outline = night ? 0xFFE5E7EB : 0xFF1B1B1F;
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setColor(fill);
+        bg.setCornerRadius(radius);
+        bg.setStroke(Math.max(1, Math.round(1.6f
+                * ctx.getResources().getDisplayMetrics().density)), outline);
+        return bg;
     }
 
     /** 纯展示卡片：只有玻璃底。 */

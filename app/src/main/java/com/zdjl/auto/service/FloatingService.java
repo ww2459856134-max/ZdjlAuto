@@ -7831,8 +7831,23 @@ public class FloatingService extends Service {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(4, 12, 4, 12);
-        row.setBackground(touchRipple());
+        // v2.37.147 悬浮窗任务列表与主页任务卡同款：白底 + 深色外描边卡片。
+        // 面板文字固定深色，因此此处强制浅色白底描边（不随系统夜间反转）。
+        float cardRadius = dp(20);
+        android.graphics.drawable.GradientDrawable outlineBg =
+                com.zdjl.auto.ui.GlassCards.taskCardOutline(this, cardRadius, false);
+        GradientDrawable mask = new GradientDrawable();
+        mask.setShape(GradientDrawable.RECTANGLE);
+        mask.setColor(0xFFFFFFFF);
+        mask.setCornerRadius(cardRadius);
+        row.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x1F000000), outlineBg, mask));
+        row.setPadding(dp(12), dp(12), dp(8), dp(12));
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rowLp.topMargin = dp(8);
+        rowLp.bottomMargin = dp(2);
+        row.setLayoutParams(rowLp);
 
         // 彩色首字图标
         TextView icon = new TextView(this);
