@@ -23,8 +23,9 @@ android {
         // v2.37.74 miuix 玻璃材质要求 minSdk 33（XGesture 同级要求；旧系统无法装新包）
         minSdk = 33
         targetSdk = 34
-        versionCode = 633
-        versionName = "2.37.136"
+        // 必须高于误发布的全量迁移包 202701321，才能让已安装该包的用户直接覆盖回正确 UI
+        versionCode = 202701322
+        versionName = "2.37.137"
         // 只保留真机 ABI（砍 x86 系省 ~37MB；模拟器回退 ML Kit 引擎）
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
@@ -61,8 +62,9 @@ android {
 }
 
 dependencies {
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("com.google.android.material:material:1.12.0")
+    // v2.37.137 UI 样式/组件移植：对齐点击助手（-x）的 Material3 Expressive 组件库版本
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")

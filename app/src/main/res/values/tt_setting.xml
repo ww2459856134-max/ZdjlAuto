@@ -46,28 +46,21 @@
         <attr name="showArrow" />
     </declare-styleable>
 
-    <!-- 与 M3 ListItem 文本规格一致的等价样式（material 1.12 无内置同款） -->
-    <style name="Widget.TTSetting.LabelText" parent="">
-        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
-    </style>
+    <!-- v2.37.137：Material 1.14 Expressive 自带 ListItem 规格，改用官方样式 -->
+    <style name="Widget.TTSetting.LabelText" parent="Widget.Material3.TextView.ListItem.LabelText" />
 
     <!-- material 1.12 无 Corner.LargeIncreased（Expressive），自定义等价 28dp 大圆角 -->
     <style name="ShapeAppearance.TTSetting.LargeIncreased" parent="">
         <item name="cornerSize">28dp</item>
     </style>
 
-    <style name="Widget.TTSetting.SupportingText" parent="">
-        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
-        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
-    </style>
+    <style name="Widget.TTSetting.SupportingText" parent="Widget.Material3.TextView.ListItem.TrailingSupportingText" />
 
-    <style name="Widget.TTSetting.LeadingIcon" parent="">
-        <item name="android:scaleType">fitCenter</item>
-    </style>
+    <style name="Widget.TTSetting.LeadingIcon" parent="Widget.Material3.ImageView.ListItem.LeadingIcon" />
 
     <!-- 设置页独立主题：M3 DayNight + 动态取色（对齐 TT Material3Expressive.DayNight），
          尺寸 attr 与 TT 同值 -->
-    <style name="Theme.TTSetting" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.TTSetting" parent="Theme.Material3Expressive.DayNight.NoActionBar">
         <item name="iconButtonSize">36dp</item>
         <item name="iconButtonPadding">4dp</item>
         <item name="defaultPadding">8dp</item>
@@ -75,6 +68,11 @@
         <item name="halfIconButtonSize">20dp</item>
         <item name="smallIconButtonSize">24dp</item>
         <item name="minTouchTargetSize">48dp</item>
+        <item name="defaultIconButton">@style/Widget.Material3.Button.IconButton</item>
+        <item name="defaultIconButtonFilled">@style/Widget.Material3.Button.IconButton.Filled</item>
+        <item name="defaultIconButtonOutlined">@style/Widget.Material3.Button.IconButton.Outlined</item>
+        <item name="iconButton">@style/Theme.TouchTool.IconButton</item>
+        <item name="listItemCardViewStyle">@style/Theme.TouchTool.ListItemCardView</item>
     </style>
 
 </resources>

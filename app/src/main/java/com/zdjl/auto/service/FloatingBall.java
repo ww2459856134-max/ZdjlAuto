@@ -248,7 +248,7 @@ final class FloatingBall {
                 ((FloatBallStyleView) ballBg).setBallColor(
                         com.google.android.material.color.MaterialColors
                                 .getColor(ballRoot,
-                                        com.google.android.material.R.attr.colorPrimary));
+                                        androidx.appcompat.R.attr.colorPrimary));
             } catch (Throwable t) {
                 ((FloatBallStyleView) ballBg).setBallColor(0xFF505D9B);
             }

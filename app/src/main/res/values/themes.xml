@@ -276,7 +276,17 @@
       默认主题 = 玻璃皮肤。Skin.apply() 用 overrideTheme 把经典那套值盖上去，
       所以「默认值」在这里只写一次，不需要两边同步。
     -->
-    <style name="Theme.Zdjl" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.Zdjl" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <!-- v2.37.137 移植点击助手（-x）的 Expressive 主题/组件尺寸与入口 -->
+        <item name="iconButtonSize">36dp</item>
+        <item name="iconButtonPadding">4dp</item>
+        <item name="smallIconButtonSize">24dp</item>
+        <item name="halfIconButtonSize">18dp</item>
+        <item name="defaultIconButton">@style/Widget.Material3.Button.IconButton</item>
+        <item name="defaultIconButtonFilled">@style/Widget.Material3.Button.IconButton.Filled</item>
+        <item name="defaultIconButtonOutlined">@style/Widget.Material3.Button.IconButton.Outlined</item>
+        <item name="iconButton">@style/Theme.TouchTool.IconButton</item>
+        <item name="listItemCardViewStyle">@style/Theme.TouchTool.ListItemCardView</item>
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryDark">@color/primary_dark</item>
         <item name="colorOnPrimary">@color/on_primary</item>

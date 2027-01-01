@@ -81,7 +81,7 @@
       夜间玻璃色板：Theme.Zdjl 在 values/ 里内联了浅色玻璃色板，
       这里把同样 55 项换成夜间值。只覆盖色板，不改 parent 与其它属性。
     -->
-    <style name="Theme.Zdjl" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.Zdjl" parent="Theme.Material3Expressive.DayNight.NoActionBar">
         <!--
           v2.37.24 修补：夜间必须把「窗口底」和「页面底」也换掉。
           v2.37.21~23 这里只覆盖了 55 个色板属性，windowBackground 沿用
@@ -249,4 +249,3 @@
         <item name="skinColorCardRipple">#26FFFFFF</item>
     </style>
 </resources>
-

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.37.137：从点击助手（-x）移植的 Material3 Expressive 组件样式 -->
+<resources>
+
+    <attr name="defaultIconButton" format="reference" />
+    <attr name="defaultIconButtonFilled" format="reference" />
+    <attr name="defaultIconButtonOutlined" format="reference" />
+    <attr name="iconButtonOutlined" format="reference" />
+    <attr name="iconButtonFilled" format="reference" />
+    <attr name="iconButtonTonal" format="reference" />
+
+    <!-- 行卡默认是透明底（只在选中/侧滑时着色），分组必须自己铺底色 -->
+    <style name="Theme.TouchTool.ListItemCardView" parent="Widget.Material3.ListItemCardView">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHighest</item>
+    </style>
+
+    <style name="Theme.TouchTool.IconButton.Outlined" parent="Widget.Material3.Button.IconButton.Outlined">
+        <item name="android:layout_width">?attr/iconButtonSize</item>
+        <item name="android:layout_height">?attr/iconButtonSize</item>
+        <item name="android:padding">?attr/iconButtonPadding</item>
+    </style>
+
+    <style name="Theme.TouchTool.IconButton.Filled" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="android:layout_width">?attr/iconButtonSize</item>
+        <item name="android:layout_height">?attr/iconButtonSize</item>
+        <item name="android:padding">?attr/iconButtonPadding</item>
+    </style>
+
+    <style name="Theme.TouchTool.IconButton.Tonal" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+        <item name="android:layout_width">?attr/iconButtonSize</item>
+        <item name="android:layout_height">?attr/iconButtonSize</item>
+        <item name="android:padding">?attr/iconButtonPadding</item>
+    </style>
+
+</resources>
