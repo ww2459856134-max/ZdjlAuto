@@ -220,7 +220,8 @@ public class ScriptAdapter extends RecyclerView.Adapter<ScriptAdapter.VH> {
     VH(@NonNull View itemView) {
         super(itemView);
         // v2.37.4 单层玻璃卡片底（替换 CardView 自绘白底 + 内层玻璃的两层叠加）
-        GlassCards.applyScript((com.google.android.material.card.MaterialCardView) itemView);
+        // v2.37.146 主页任务卡：白底 + 外描边（参考图样式）
+        GlassCards.applyTaskCard((com.google.android.material.card.MaterialCardView) itemView);
         name = itemView.findViewById(R.id.script_name);
         desc = itemView.findViewById(R.id.script_desc);
         meta = itemView.findViewById(R.id.script_meta);

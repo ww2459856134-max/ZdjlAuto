@@ -98,6 +98,43 @@ public final class GlassCards {
         apply(card, true, SURFACE_SCRIPT);
     }
 
+    /**
+     * v2.37.146 主页任务卡：按参考图改成白底 + 深色外描边卡片。
+     *
+     * <p>只改卡片本体：内容、按钮、圆角半径与点击涟漪保持原样。
+     * 玻璃/经典/夜间皮肤都保留可用性：浅色为白底深色线，夜间为深底浅色线。
+     */
+    public static void applyTaskCard(MaterialCardView card) {
+        if (card == null) return;
+        // 先沿用原皮肤的圆角、点击反馈与夜/日基础设定
+        applyScript(card);
+        android.content.Context ctx = card.getContext();
+        boolean night = (ctx.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        float radius = dp(card, Skin.isClassic(ctx)
+                ? 16f : GlassTuning.radiusDp(ctx));
+        int fill = night ? 0xFF1C1F24 : 0xFFFFFFFF;
+        int outline = night ? 0xFFE5E7EB : 0xFF1B1B1F;
+
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setColor(fill);
+        bg.setCornerRadius(radius);
+        bg.setStroke(Math.max(1, Math.round(dp(card, 1.6f))), outline);
+
+        // 外框由背景 shape 绘制；再叠原来的圆角涟漪，按下有反馈且不会盖住黑线
+        card.setCardBackgroundColor(0x00000000);
+        card.setCardElevation(0f);
+        card.setMaxCardElevation(0f);
+        card.setStrokeWidth(0);
+        card.setRadius(radius);
+        card.setBackground(bg);
+        card.setForeground(buildRipple(card, radius));
+        card.setClipToOutline(false);
+        card.setClipChildren(true);
+    }
+
     /** 纯展示卡片：只有玻璃底。 */
     public static void applyPlain(MaterialCardView card) {
         apply(card, false);

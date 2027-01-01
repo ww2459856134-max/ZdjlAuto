@@ -1,16 +1,16 @@
 {
   "manifestVersion": 1,
-  "versionCode": 202701330,
-  "versionName": "2.37.145",
+  "versionCode": 202701331,
+  "versionName": "2.37.146",
   "channel": "stable",
   "minVersionCode": 0,
-  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.145/ZdjlAuto-v2.37.145-localdebug.apk",
+  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.146/ZdjlAuto-v2.37.146-localdebug.apk",
   "apkUrls": [
-    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.145/ZdjlAuto-v2.37.145-localdebug.apk",
-    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.145/ZdjlAuto-v2.37.145-localdebug.apk",
-    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.145/ZdjlAuto-v2.37.145-localdebug.apk"
+    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.146/ZdjlAuto-v2.37.146-localdebug.apk",
+    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.146/ZdjlAuto-v2.37.146-localdebug.apk",
+    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.146/ZdjlAuto-v2.37.146-localdebug.apk"
   ],
-  "sha256": "d95bfeed27c1676406ec2f4c55168f58f1e68c9b384d6411a029aa30dfcb3495",
+  "sha256": "8963ea1c161c35d94e6d173f7370b593e5227f0d566cdd644fe6edb40ee34fec",
   "size": 54759554,
-  "notes": "## 变更\n- 权限设置 UI 对齐点击助手：由弹窗改为设置页内可折叠分组，默认收起，点击 200ms 划出/收起，展开后状态为「点击收起」\n- 展开后全是行卡开关：悬浮窗权限、通知权限、电池优化、所有文件访问，真实反映系统授权状态，点击直接跳系统授权页，返回后自动刷新\n- 原独立的悬浮窗/Shizuku/BLE HID/取图模式行收进权限分组；删除旧弹窗入口\n\n## 保留\n- 动态颜色、自动备份、更新推送及上一版全部任务行为开关\n\n版本升级至 2.37.145（202701330）"
+  "notes": "## 变更\n- 主页任务卡片改成参考图样式：白色实底 + 深色外描边，圆角与原有内容/按钮不变\n- 夜间自动切为深色卡底 + 浅色描边\n- 市场卡片保持不变；仅主页任务卡片应用新样式\n\n版本升级至 2.37.146（202701331）"
 }
