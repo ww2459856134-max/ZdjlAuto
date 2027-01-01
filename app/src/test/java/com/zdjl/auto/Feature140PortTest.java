@@ -6,6 +6,8 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.graphics.Color;
 import android.os.Build;
+import android.util.TypedValue;
+import android.view.ContextThemeWrapper;
 
 import androidx.test.core.app.ApplicationProvider;
 
@@ -57,6 +59,22 @@ public class Feature140PortTest {
                 .putInt(DynamicTheme.KEY_SOURCE_COLOR, 0xFF3B82F6).commit();
         assertTrue(!DynamicTheme.isEnabled(ctx));
         assertEquals(0xFF3B82F6, DynamicTheme.sourceColor(ctx));
+    }
+
+    /**
+     * v2.37.143 回归：跟随壁纸时给设置页 Theme_TTSetting 套动态颜色，
+     * 不能把原主题替换成只有颜色属性的 ThemeOverlay，否则 ImageView 的
+     * selectableItemBackgroundBorderless / colorOnSurfaceVariant 解析失败。
+     */
+    @Test
+    public void wallpaperWrapKeepsThemeBaseAttributes() {
+        Context tt = new ContextThemeWrapper(ctx, R.style.Theme_TTSetting);
+        Context wrapped = DynamicTheme.wrap(tt);
+        TypedValue tv = new TypedValue();
+        assertTrue(wrapped.getTheme().resolveAttribute(
+                android.R.attr.selectableItemBackgroundBorderless, tv, true));
+        assertTrue(wrapped.getTheme().resolveAttribute(
+                com.google.android.material.R.attr.colorOnSurfaceVariant, tv, true));
     }
 
     @Test

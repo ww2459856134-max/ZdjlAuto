@@ -96,7 +96,25 @@ public final class DynamicTheme {
     public static Context wrap(Context context) {
         try {
             if (context == null || !isEnabled(context)) return context;
-            return DynamicColors.wrapContextIfAvailable(context, options(context));
+            int source = sourceColor(context);
+            if (source != COLOR_WALLPAPER) {
+                // 自选源色：Material 通过 ColorResourcesOverride 包装（API31+），
+                // 保留原有 Theme_TTSetting，仅替换颜色资源。
+                return DynamicColors.wrapContextIfAvailable(context, options(context));
+            }
+            // 跟随壁纸不能走 DynamicColors.wrapContextIfAvailable(context, options)：
+            // 它内部 new ContextThemeWrapper(context, overlayTheme)，会把已经套在
+            // Theme_TTSetting 上的整套主题替换成只有颜色属性的 ThemeOverlay
+            // （真实设备上 ImageView 的 ?attr/selectableItemBackgroundBorderless /
+            // colorOnSurfaceVariant 解析失败 → fragment_mine InflateException）。
+            // 这里改成在现有主题上 applyStyle，保留继承链。
+            android.util.TypedValue tv = new android.util.TypedValue();
+            if (context.getTheme().resolveAttribute(
+                    com.google.android.material.R.attr.dynamicColorThemeOverlay, tv, true)
+                    && tv.resourceId != 0) {
+                context.getTheme().applyStyle(tv.resourceId, true);
+            }
+            return context;
         } catch (Throwable t) {
             android.util.Log.w("ZdjlDynamicColor", "wrap skipped", t);
             return context;

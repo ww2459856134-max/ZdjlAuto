@@ -1,16 +1,16 @@
 {
   "manifestVersion": 1,
-  "versionCode": 202701327,
-  "versionName": "2.37.142",
+  "versionCode": 202701328,
+  "versionName": "2.37.143",
   "channel": "stable",
   "minVersionCode": 0,
-  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.142/ZdjlAuto-v2.37.142-localdebug.apk",
+  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.143/ZdjlAuto-v2.37.143-localdebug.apk",
   "apkUrls": [
-    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.142/ZdjlAuto-v2.37.142-localdebug.apk",
-    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.142/ZdjlAuto-v2.37.142-localdebug.apk",
-    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.142/ZdjlAuto-v2.37.142-localdebug.apk"
+    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.143/ZdjlAuto-v2.37.143-localdebug.apk",
+    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.143/ZdjlAuto-v2.37.143-localdebug.apk",
+    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.143/ZdjlAuto-v2.37.143-localdebug.apk"
   ],
-  "sha256": "a40cf226f12418e96cf48e81a35763088ba52c46d2e112007ae3079b6e529ab3",
+  "sha256": "f25b74a50c8dbac20e394ef2b5a8006a09385dadd6ac75eae69f3a2d12be30d3",
   "size": 54759385,
-  "notes": "## 新增\n- 移植点击助手设置页：功能启用、前台服务、隐藏后台、清理缓存、权限设置\n- 移植任务行为开关：手势轨迹、目标标记、任务运行时提示、任务详细日志、任务日志重置、音量按键关闭任务\n- 功能启用为总开关（需无障碍在线）；关闭时拒绝启动/录制任务并停止当前任务\n- 前台服务显示常驻通知；隐藏后台从最近任务列表隐藏本应用\n\n## 变更\n- 手势轨迹/目标标记统一由设置控制，旧的点击红点与目标诊断标记改走新开关\n- 音量下键短按停止运行中任务，长按 2 秒切换功能启用\n- 版本升级至 2.37.142（202701327）\n\n## 提示\n- 更新后首次需在「我的 → 功能启用」开启总开关\n- 若音量键未生效，请重新关闭再开启无障碍服务以刷新按键监听配置"
+  "notes": "## 修复\n- 修复动态颜色跟随时打开「我的」设置页崩溃：不再用 ThemeOverlay 替换 Theme_TTSetting 整棵主题，改为在原主题上叠加动态取色，保留 selectableItemBackgroundBorderless / colorOnSurfaceVariant 等基础属性\n\n## 保留功能\n- 功能启用、前台服务、隐藏后台、清理缓存、权限设置\n- 手势轨迹、目标标记、任务运行时提示、任务详细日志、任务日志重置、音量按键关闭任务\n- 动态颜色、自动备份、应用内更新\n\n版本升级至 2.37.143（202701328）"
 }

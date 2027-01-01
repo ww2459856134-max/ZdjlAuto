@@ -24,8 +24,8 @@ android {
         minSdk = 33
         targetSdk = 34
         // 必须高于误发布的全量迁移包 202701321，才能让已安装该包的用户直接覆盖回正确 UI
-        versionCode = 202701327
-        versionName = "2.37.142"
+        versionCode = 202701328
+        versionName = "2.37.143"
         // 只保留真机 ABI（砍 x86 系省 ~37MB；模拟器回退 ML Kit 引擎）
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
