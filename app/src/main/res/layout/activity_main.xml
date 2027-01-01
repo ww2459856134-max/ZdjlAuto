@@ -45,7 +45,7 @@
             android:background="@drawable/orb_purple"
             android:translationX="-90dp"
             android:translationY="40dp"
-            app:layout_constraintBottom_toTopOf="@id/bottom_nav"
+            app:layout_constraintBottom_toTopOf="@id/bottom_nav_host"
             app:layout_constraintStart_toStartOf="parent" />
 
         <FrameLayout

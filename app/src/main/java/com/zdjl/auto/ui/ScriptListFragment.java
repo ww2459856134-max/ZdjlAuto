@@ -20,6 +20,8 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -99,12 +101,6 @@ public class ScriptListFragment extends Fragment {
         currentTag = uiPrefs.getString("currentTag", "全部");
         tagRegistry = new java.util.HashSet<>(uiPrefs.getStringSet(
                 "tagRegistry", java.util.Collections.emptySet()));
-
-        // v2.37.32 TouchTool 皮肤：主页没有统计卡，整块隐藏
-        if (com.zdjl.auto.ui.Skin.current(requireContext())
-                == com.zdjl.auto.ui.Skin.TOUCHTOOL) {
-            view.findViewById(R.id.stats_card).setVisibility(View.GONE);
-        }
 
         adapter = new ScriptAdapter();
         adapter.setListener(new ScriptAdapter.Listener() {
@@ -201,10 +197,14 @@ public class ScriptListFragment extends Fragment {
         // v2.37.13 修复启动闪退：v2.37.8 把 fab_create 从 ExtendedFloatingActionButton
         // 换成了 LinearLayout（为了绕开 MaterialButton 内层矩形色块），这里忘了同步改类型，
         // 强转失败 → ClassCastException → 一进主页就崩。
-        view.findViewById(R.id.fab_create).setOnClickListener(v -> showCreateDialog());
+        View fabCreate = view.findViewById(R.id.fab_create);
+        fabCreate.setOnClickListener(v -> showCreateDialog());
+        applyFabNavClearance(fabCreate);
 
+        // v2.37.129：主页无障碍提示卡——Shizuku 可用时一键开启，否则回落系统设置
         view.findViewById(R.id.banner_action).setOnClickListener(v ->
-                PermissionUtils.openAccessibilitySettings(requireContext()));
+                com.zdjl.auto.shizuku.ShizukuAccessibility.promptEnable(
+                        requireContext(), this::refreshPermissionBanner));
 
         captureLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
@@ -219,10 +219,40 @@ public class ScriptListFragment extends Fragment {
         reload();
     }
 
+    /**
+     * v2.37.133：把右下角新建按钮垫到悬浮底栏上方。
+     *
+     * <p>底栏改为悬浮胶囊后，bottom_nav_host 仍铺满屏幕宽度并位于 FAB 上层：
+     * Miuix 导航两侧留白里的 pointerInput 会吞掉落在 FAB 上的触摸，自绘底栏则
+     * 把该区域当成最后一个 tab。FAB 被画出来却收不到点击。这里按当前底栏
+     * 样式的让位高度 + 手势条 inset 抬升 FAB，让两者触摸区域不再重叠。
+     */
+    private void applyFabNavClearance(View fab) {
+        if (fab == null || !(fab.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) {
+            return;
+        }
+        final ViewGroup.MarginLayoutParams initial =
+                (ViewGroup.MarginLayoutParams) fab.getLayoutParams();
+        final int baseBottom = initial.bottomMargin;
+        final int density = Math.round(getResources().getDisplayMetrics().density);
+        final int clearance = BottomNavStyle.clearanceDp(
+                BottomNavStyle.get(requireContext())) * density;
+        // 20dp 额外留白：Miuix 在无手势条 inset 时仍自带 28dp 底部 padding，
+        // 留足这段误差后 FAB 的整个触摸矩形都在底栏之上，而不只是中心点可用。
+        final int breathing = 20 * density;
+        ViewCompat.setOnApplyWindowInsetsListener(fab, (v, insets) -> {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            int navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            lp.bottomMargin = baseBottom + clearance + breathing + navBar;
+            v.setLayoutParams(lp);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(fab);
+    }
+
     /** v2.37.32 TouchTool 皮肤「下载」入口：导入菜单。 */
     private void showImportMenu() {
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(
-                requireContext())
+        new GlassDialogBuilder(requireContext())
                 .setTitle("导入任务")
                 .setItems(new String[]{"从脚本市场导入", "从文件导入"},
                         (d, w) -> {
@@ -556,37 +586,6 @@ public class ScriptListFragment extends Fragment {
         });
     }
 
-    /** v2.24.91 刷新统计卡片：脚本总数 / 今日运行 / 最近运行。 */
-    private void refreshStats() {
-        if (!isAdded()) {
-            return;
-        }
-        TextView st = getView() == null ? null
-                : getView().findViewById(R.id.stat_scripts);
-        TextView td = getView() == null ? null
-                : getView().findViewById(R.id.stat_today);
-        TextView lt = getView() == null ? null
-                : getView().findViewById(R.id.stat_last);
-        if (st == null) {
-            return;
-        }
-        st.setText(String.valueOf(allScripts.size()));
-        android.content.SharedPreferences p = Prefs.of(requireContext(), Prefs.HOME_STATS);
-        String today = new java.text.SimpleDateFormat("yyyy-MM-dd",
-                java.util.Locale.US).format(new java.util.Date());
-        td.setText(String.valueOf(today.equals(p.getString("today", ""))
-                ? p.getInt("todayCount", 0) : 0));
-        long last = p.getLong("lastRunAt", 0);
-        if (last > 0) {
-            String name = p.getString("lastRunName", "");
-            lt.setText(new java.text.SimpleDateFormat("HH:mm",
-                    java.util.Locale.getDefault()).format(new java.util.Date(last))
-                    + (name == null || name.isEmpty() ? "" : " · " + name));
-        } else {
-            lt.setText("—");
-        }
-    }
-
     @Override
     public void onResume() {
         super.onResume();
@@ -595,6 +594,9 @@ public class ScriptListFragment extends Fragment {
     }
 
     private void refreshPermissionBanner() {
+        if (!isAdded() || permissionBanner == null) {
+            return;
+        }
         boolean ok = PermissionUtils.isAccessibilityEnabled(requireContext());
         permissionBanner.setVisibility(ok ? View.GONE : View.VISIBLE);
     }
@@ -625,7 +627,6 @@ public class ScriptListFragment extends Fragment {
                     allScripts.clear();
                     allScripts.addAll(scripts);
                     applyFilterAndSort();
-                    refreshStats();
                     // v2.37.79 标签可能变化，页签跟着重建
                     buildTagTabs();
                 });
@@ -667,14 +668,26 @@ public class ScriptListFragment extends Fragment {
 
     private boolean checkReadyForRecord() {
         if (!PermissionUtils.isAccessibilityEnabled(requireContext())) {
-            new GlassDialogBuilder(requireContext())
-                    .setTitle("需要开启无障碍服务")
-                    .setMessage("录制和运行脚本都依赖无障碍服务。\n"
-                            + "请在「设置 → 无障碍 → 已安装的服务」中找到本应用并开启。")
-                    .setNegativeButton("稍后", null)
-                    .setPositiveButton("去开启", (d, w) ->
-                            PermissionUtils.openAccessibilitySettings(requireContext()))
-                    .show();
+            boolean canTry = com.zdjl.auto.shizuku.ShizukuAccessibility.canTry();
+            GlassDialogBuilder builder = new GlassDialogBuilder(requireContext());
+            builder.setTitle("需要开启无障碍服务");
+            if (canTry) {
+                builder.setMessage("录制和运行脚本都依赖无障碍服务。\n"
+                                + "检测到 Shizuku 已连接，可一键开启（等效 adb 授权命令，"
+                                + "免进系统设置）。")
+                        .setPositiveButton("Shizuku 开启", (d, w) ->
+                                com.zdjl.auto.shizuku.ShizukuAccessibility.enable(
+                                        requireContext(), this::refreshPermissionBanner))
+                        .setNegativeButton("去系统设置", (d, w) ->
+                                PermissionUtils.openAccessibilitySettings(requireContext()));
+            } else {
+                builder.setMessage("录制和运行脚本都依赖无障碍服务。\n"
+                                + "请在「设置 → 无障碍 → 已安装的服务」中找到本应用并开启。")
+                        .setNegativeButton("稍后", null)
+                        .setPositiveButton("去开启", (d, w) ->
+                                PermissionUtils.openAccessibilitySettings(requireContext()));
+            }
+            builder.show();
             return false;
         }
         if (!PermissionUtils.canDrawOverlays(requireContext())) {

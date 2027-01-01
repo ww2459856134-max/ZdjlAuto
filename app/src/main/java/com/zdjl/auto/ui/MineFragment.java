@@ -78,12 +78,17 @@ public class MineFragment extends Fragment {
         overlayStatus = view.findViewById(R.id.status_overlay);
         statsView = view.findViewById(R.id.mine_stats);
 
+        // v2.37.129：Shizuku 可用时弹窗一键开启无障碍，否则直接回落系统设置页
         view.findViewById(R.id.row_accessibility).setOnClickListener(v ->
-                PermissionUtils.openAccessibilitySettings(requireContext()));
+                com.zdjl.auto.shizuku.ShizukuAccessibility.promptEnable(
+                        requireContext(), this::refresh));
         view.findViewById(R.id.row_overlay).setOnClickListener(v ->
                 PermissionUtils.openOverlaySettings(requireContext()));
         view.findViewById(R.id.row_app_settings).setOnClickListener(v ->
                 PermissionUtils.openAppSettings(requireContext()));
+        view.findViewById(R.id.row_about).setOnClickListener(v ->
+                startActivity(new android.content.Intent(requireContext(),
+                        com.zdjl.auto.ui.about.AboutActivity.class)));
 
         setupFloatingSwitch(view);
         setupCoordScaleSwitch(view);
@@ -497,7 +502,7 @@ public class MineFragment extends Fragment {
                 checked = i;
             }
         }
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+        new GlassDialogBuilder(ctx)
                 .setTitle("明亮程度")
                 .setSingleChoiceItems(names, checked, (d, which) -> {
                     d.dismiss();
@@ -525,7 +530,7 @@ public class MineFragment extends Fragment {
     private void showSkinPicker(View anchor) {
         String[] items = {"液态玻璃", "经典白底", "TouchTool 深蓝"};
         int current = Skin.current(requireContext());
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+        new GlassDialogBuilder(requireContext())
                 .setTitle("界面风格")
                 .setSingleChoiceItems(items, current, (d, which) -> {
                     d.dismiss();
@@ -553,7 +558,7 @@ public class MineFragment extends Fragment {
         }
         view.findViewById(R.id.row_nav_style).setOnClickListener(v -> {
             int cur = BottomNavStyle.get(requireContext());
-            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            new GlassDialogBuilder(requireContext())
                     .setTitle("底栏样式")
                     .setSingleChoiceItems(BottomNavStyle.NAMES, cur, (d, which) -> {
                         d.dismiss();

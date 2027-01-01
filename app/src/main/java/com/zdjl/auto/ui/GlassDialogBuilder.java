@@ -28,7 +28,15 @@ public class GlassDialogBuilder extends MaterialAlertDialogBuilder {
         super(context);
     }
 
-    /** create() 之后把窗口底板清成透明，避免第一帧闪一下白底。失败就跳过。 */
+    /**
+     * create() 之后把窗口底板清成透明，避免第一帧闪一下白底。失败就跳过。
+     *
+     * <p>v2.37.132：经典白底皮肤下必须保留 Material 自己的不透明窗口底。
+     * 此前这里无条件清成透明，而 {@link Dialogs#polish} 在经典皮肤下又直接
+     * 返回，导致经典模式下所有 GlassDialogBuilder 弹窗都只剩透明文字叠在
+     * 页面上（界面风格 / 明亮程度 / 底栏样式等）。玻璃皮肤仍走透明底 +
+     * polish 自绘玻璃。
+     */
     @NonNull
     @Override
     public AlertDialog create() {
@@ -46,7 +54,7 @@ public class GlassDialogBuilder extends MaterialAlertDialogBuilder {
         });
         try {
             Window w = dialog.getWindow();
-            if (w != null) {
+            if (w != null && !Skin.isClassic(dialog.getContext())) {
                 w.setBackgroundDrawable(new ColorDrawable(0x00000000));
             }
         } catch (Throwable ignore) {

@@ -5,6 +5,9 @@ import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+
 /**
  * v2.24.34：Shizuku 用户服务实现（app_process 以 shell uid 运行）。
  * shell 身份具备 INJECT_EVENTS 权限，可注入带 pressure/size 的 MotionEvent，
@@ -73,6 +76,47 @@ public class ShizukuClickService extends IUserService.Stub {
             return r instanceof Boolean && (Boolean) r;
         } catch (Throwable t) {
             return false;
+        }
+    }
+
+    private static String readAll(InputStream in) {
+        try {
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                bos.write(buf, 0, n);
+            }
+            String text = bos.toString("UTF-8");
+            bos.close();
+            return text;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /**
+     * v2.37.129：以 shell 身份执行命令（供「Shizuku 一键开启无障碍」写安全设置）。
+     * 直接 Runtime.exec(String[]) 不经 shell，参数原样传递，不存在注入面。
+     */
+    @Override
+    public String[] execCmd(String[] cmd) {
+        Process process = null;
+        try {
+            process = Runtime.getRuntime().exec(cmd);
+            String out = readAll(process.getInputStream());
+            String err = readAll(process.getErrorStream());
+            int code = process.waitFor();
+            return new String[]{out, err, String.valueOf(code)};
+        } catch (Throwable t) {
+            return new String[]{"", String.valueOf(t), "-1"};
+        } finally {
+            if (process != null) {
+                try {
+                    process.destroy();
+                } catch (Throwable ignored) {
+                }
+            }
         }
     }
 

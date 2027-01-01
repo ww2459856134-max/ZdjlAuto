@@ -452,7 +452,7 @@ public class MainActivity extends AppCompatActivity {
         if (log == null) {
             return;
         }
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+        new GlassDialogBuilder(this)
                 .setTitle("检测到上次异常退出")
                 .setMessage("请截图此页发给开发者，便于定位闪退原因。\n\n"
                         + (log.length() > 2600 ? log.substring(0, 2600) + " …" : log))

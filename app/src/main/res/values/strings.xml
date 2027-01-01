@@ -48,4 +48,29 @@
     <string name="overlay_recording">录制中</string>
     <string name="overlay_stop">结束录制</string>
     <string name="overlay_pause">暂停</string>
+
+    <!-- v2.37.135 关于页（移植自 TouchTool / -x） -->
+    <string name="app_setting_about">关于</string>
+    <string name="app_setting_about_desc">版本信息、更新日志、社区与开源许可</string>
+    <string name="about_section_app_info">应用信息</string>
+    <string name="about_check_update_desc">从更新源检查并安装新版自动精灵</string>
+    <string name="about_auto_install">下载后自动安装</string>
+    <string name="about_auto_install_desc">下载校验完成后，Shizuku 或 Root 可用时直接静默安装，不再弹确认</string>
+    <string name="about_release_notes">更新日志</string>
+    <string name="about_release_notes_desc">查看各版本改动与发布说明</string>
+    <string name="about_section_community">社区</string>
+    <string name="about_star_github">GitHub 仓库</string>
+    <string name="about_star_github_desc">访问源码仓库，欢迎 Star 支持</string>
+    <string name="about_issues">问题反馈</string>
+    <string name="about_issues_desc">在 GitHub Issues 提交 Bug 或功能建议</string>
+    <string name="about_section_open_source">开源与隐私</string>
+    <string name="about_privacy">隐私政策</string>
+    <string name="about_privacy_desc">了解本应用的数据处理方式</string>
+    <string name="about_privacy_content">本应用不设自有服务器，不会主动收集或上传个人数据。\n\n· 脚本、配置与运行记录仅保存在你的设备本地；\n· 无障碍服务仅用于执行你创建的自动化任务；\n· 仅当你主动使用在线 OCR、检查更新或打开 GitHub 等外部链接时，应用才会访问对应服务；\n· 应用不包含广告与第三方统计 SDK。</string>
+    <string name="about_license">开源许可</string>
+    <string name="about_license_desc">本项目基于 GPL-3.0 协议开源</string>
+    <string name="about_third_party">第三方声明</string>
+    <string name="about_third_party_desc">查看本应用使用的开源组件</string>
+    <string name="about_third_party_content">本应用使用了以下开源组件，感谢原作者：\n\n· AndroidX / Material Components（Apache-2.0）— 界面与基础组件；\n· Jetpack Compose（Apache-2.0）— Miuix 玻璃底栏；\n· Kotlin（Apache-2.0）— Kotlin 运行时；\n· Shizuku（Apache-2.0）— shell 权限服务；\n· ONNX Runtime（MIT）— 端侧模型推理；\n· ML Kit 文字识别（Google APIs 条款）— OCR 文字识别；\n· Miuix（Apache-2.0）— 玻璃质感组件；\n· Apache Commons Compress（Apache-2.0）— 差量更新解压；\n· bsdiff/bspatch（BSD-like）— 差量更新合成。\n\n完整许可文本见仓库 LICENSE 与各组件官方声明。</string>
+    <string name="about_copyright">© %1$d 自动精灵 · 基于 GPL-3.0 开源</string>
 </resources>

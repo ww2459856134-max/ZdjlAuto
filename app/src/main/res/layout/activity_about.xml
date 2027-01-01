@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v2.37.135 关于页（移植自 TouchTool / -x 的 AboutView）：
+  Hero（图标 / 名称 / 版本）→ 应用信息（检查更新 / 自动安装 / 更新日志）
+  → 社区（GitHub / Issues）→ 开源与隐私（隐私政策 / 开源许可 / 第三方声明）
+  → 版权页脚。复用 ZdjlAuto 设置页卡片组件与 Theme.TTSetting。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/about_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@android:color/transparent"
+        app:navigationIcon="@drawable/menu_arrow_back"
+        app:title="@string/app_setting_about"
+        app:titleTextColor="?attr/colorOnSurface" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="?attr/defaultPadding"
+            android:paddingRight="?attr/defaultPadding"
+            android:paddingBottom="24dp">
+
+            <!-- Hero 区：图标 + 应用名 + 版本 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp">
+
+                <ImageView
+                    android:id="@+id/appIcon"
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@mipmap/ic_launcher" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/appNameText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/app_name"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/versionText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- 应用信息 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <Space
+                    android:layout_width="?attr/minTouchTargetSize"
+                    android:layout_height="wrap_content" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="?attr/defaultPadding"
+                    android:text="@string/about_section_app_info"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <com.zdjl.auto.ui.setting.SettingWidgetNormal
+                android:id="@+id/checkUpdate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="top"
+                app:swDescription="@string/about_check_update_desc"
+                app:swIcon="@drawable/icon_download"
+                app:swTitle="检查更新" />
+
+            <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+                android:id="@+id/autoInstallSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="middle"
+                app:swDescription="@string/about_auto_install_desc"
+                app:swIcon="@drawable/icon_download"
+                app:swTitle="@string/about_auto_install" />
+
+            <com.zdjl.auto.ui.setting.SettingWidgetNormal
+                android:id="@+id/releaseNotes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="bottom"
+                app:swDescription="@string/about_release_notes_desc"
+                app:swIcon="@drawable/icon_assignment"
+                app:swTitle="@string/about_release_notes" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="?attr/defaultPadding" />
+
+            <!-- 社区 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <Space
+                    android:layout_width="?attr/minTouchTargetSize"
+                    android:layout_height="wrap_content" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="?attr/defaultPadding"
+                    android:text="@string/about_section_community"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <com.zdjl.auto.ui.setting.SettingWidgetNormal
+                android:id="@+id/starGithub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="top"
+                app:swDescription="@string/about_star_github_desc"
+                app:swIcon="@drawable/icon_star"
+                app:swTitle="@string/about_star_github" />
+
+            <com.zdjl.auto.ui.setting.SettingWidgetNormal
+                android:id="@+id/issuesFeedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="bottom"
+                app:swDescription="@string/about_issues_desc"
+                app:swIcon="@drawable/icon_document_scanner"
+                app:swTitle="@string/about_issues" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="?attr/defaultPadding" />
+
+            <!-- 开源与隐私 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <Space
+                    android:layout_width="?attr/minTouchTargetSize"
+                    android:layout_height="wrap_content" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="?attr/defaultPadding"
+                    android:text="@string/about_section_open_source"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <com.zdjl.auto.ui.setting.SettingWidgetNormal
+                android:id="@+id/privacyPolicy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="top"
+                app:swDescription="@string/about_privacy_desc"
+                app:swIcon="@drawable/icon_info"
+                app:swTitle="@string/about_privacy" />
+
+            <com.zdjl.auto.ui.setting.SettingWidgetNormal
+                android:id="@+id/openLicense"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="middle"
+                app:swDescription="@string/about_license_desc"
+                app:swIcon="@drawable/icon_globe"
+                app:swTitle="@string/about_license" />
+
+            <com.zdjl.auto.ui.setting.SettingWidgetNormal
+                android:id="@+id/thirdPartyNotices"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:rowCorner="bottom"
+                app:swDescription="@string/about_third_party_desc"
+                app:swIcon="@drawable/icon_apps"
+                app:swTitle="@string/about_third_party" />
+
+            <!-- 版权页脚 -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/copyrightText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

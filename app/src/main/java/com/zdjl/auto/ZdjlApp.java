@@ -70,6 +70,14 @@ public class ZdjlApp extends Application {
 
         installCrashGuard();
 
+        // v2.37.136：关于页更新器——系统 AlarmManager 每 12 小时触发一次后台检查。
+        // 不再在此处使用 WorkManager：其自动初始化 Provider 会先于 Application 运行，
+        // 真机升级后出现启动即闪退；整段再兜底 catch，绝不影响主程序启动。
+        try {
+            com.zdjl.auto.ui.about.AppUpdater.scheduleBackgroundCheck(this);
+        } catch (Throwable ignored) {
+        }
+
         // v2.37.21：关掉 Material You 动态取色。
         //
         // 它原本的作用是「Android 12+ 跟随壁纸取主题色」，但两套皮肤自己

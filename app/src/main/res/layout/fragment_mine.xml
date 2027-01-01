@@ -387,10 +387,22 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="?attr/defaultOffset"
             android:layout_marginTop="?attr/defaultOffset"
-            app:rowCorner="bottom"
+            app:rowCorner="middle"
             app:swDescription="通知、存储与权限的系统页"
             app:swIcon="@drawable/icon_settings"
             app:swTitle="应用设置" />
+
+        <!-- v2.37.135 关于页入口（移植自 TouchTool / -x 设置页） -->
+        <com.zdjl.auto.ui.setting.SettingWidgetNormal
+            android:id="@+id/row_about"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="bottom"
+            app:swDescription="@string/app_setting_about_desc"
+            app:swIcon="@drawable/icon_info"
+            app:swTitle="@string/app_setting_about" />
 
     </LinearLayout>
 

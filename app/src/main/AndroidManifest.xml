@@ -10,6 +10,8 @@
     <!-- 图片识别的截屏前台服务（mediaProjection 类型，Android 14 要求） -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v2.37.135 关于页检查更新：下载 APK 后交给系统安装器 / Shizuku / Root 安装 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- 用于「启动应用」动作查询已安装应用的启动入口；
          「应用列表」节点（getInstalledApplications 全量枚举）也依赖它，
          无法用 <queries> 按意图收敛——属于功能性必需，上架时需提交用途说明 -->
@@ -65,6 +67,16 @@
             android:enabled="true"
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <!-- v2.37.135 关于页更新器：下载好的 APK 通过 FileProvider 交给系统安装器 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.file_provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <activity
             android:name=".ui.MainActivity"
@@ -169,6 +181,13 @@
             android:exported="false"
             android:parentActivityName=".ui.MainActivity"
             android:theme="@style/Theme.TTSetting" />
+        <!-- v2.37.135 关于页（移植自 TouchTool / -x） -->
+        <activity
+            android:name=".ui.about.AboutActivity"
+            android:exported="false"
+            android:label="@string/app_setting_about"
+            android:parentActivityName=".ui.MainActivity"
+            android:theme="@style/Theme.TTSetting" />
         <!-- v2.37.105 悬浮球样式选择页（照搬 XGesture「悬浮球样式」） -->
         <activity
             android:name=".ui.BallStyleActivity"
@@ -271,6 +290,21 @@
                 <action android:name="com.zdjl.auto.NOTIFY_BTN" />
             </intent-filter>
         </receiver>
+
+        <!-- v2.37.135 关于页更新器：安装完成（MY_PACKAGE_REPLACED）后清旧包并提醒 -->
+        <receiver
+            android:name=".ui.about.UpdateInstalledReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- v2.37.136 关于页后台更新检查：由 AlarmManager 每 12 小时显式触发 -->
+        <receiver
+            android:name=".ui.about.UpdateCheckReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

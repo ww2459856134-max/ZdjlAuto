@@ -23,8 +23,8 @@ android {
         // v2.37.74 miuix 玻璃材质要求 minSdk 33（XGesture 同级要求；旧系统无法装新包）
         minSdk = 33
         targetSdk = 34
-        versionCode = 603
-        versionName = "2.37.106"
+        versionCode = 633
+        versionName = "2.37.136"
         // 只保留真机 ABI（砍 x86 系省 ~37MB；模拟器回退 ML Kit 引擎）
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
@@ -76,6 +76,8 @@ dependencies {
     // v2.24.34：Shizuku（shell uid 注入带压力的 MotionEvent）
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
+    // v2.37.135 关于页更新器：纯 Java bspatch 差量合成（后台检查改用 AlarmManager）
+    implementation("org.apache.commons:commons-compress:1.26.2")
 
     // v2.37.74 XGesture 玻璃底栏：Compose + Miuix 玻璃材质（原样搬运其依赖组合）
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))

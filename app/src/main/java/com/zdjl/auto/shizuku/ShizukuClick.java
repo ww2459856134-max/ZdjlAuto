@@ -56,7 +56,8 @@ public final class ShizukuClick {
                     new ComponentName(ctx, ShizukuClickService.class))
                     .processNameSuffix("shizuku_click")
                     .debuggable(false)
-                    .version(1);
+                    // v2.37.129：接口新增 execCmd，版本号 +1 让 Shizuku 重启旧用户服务
+                    .version(2);
             Shizuku.bindUserService(args, new ServiceConnection() {
                 @Override
                 public void onServiceConnected(
@@ -74,6 +75,22 @@ public final class ShizukuClick {
             });
         } catch (Throwable t) {
             binding = false;
+        }
+    }
+
+    /**
+     * v2.37.129：通过已绑定的 Shizuku 用户服务执行命令（阻塞调用，勿在主线程用）。
+     *
+     * @return [stdout, stderr, exitCode]；Shizuku 未就绪或调用异常时返回 null
+     */
+    public static String[] execCmd(String[] cmd) {
+        if (cmd == null || !ready()) {
+            return null;
+        }
+        try {
+            return service.execCmd(cmd);
+        } catch (Throwable t) {
+            return null;
         }
     }
 
