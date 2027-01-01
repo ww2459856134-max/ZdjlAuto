@@ -4,30 +4,36 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.util.AttributeSet;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
 
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
 import com.zdjl.auto.R;
 
 /**
- * v2.37.148 从点击助手 SettingWidgetSelect 移植：
- * 一条可折叠的设置项，展开后显示 MaterialButtonToggleGroup 分段按钮。
- * 用于「权限设置 → 超级用户」的 不启用 / Shizuku模式 / Root模式。
+ * v2.37.150 从点击助手 SettingWidgetSelect 移植：
+ * 一条可折叠的设置项，展开后显示分段选择按钮。
+ *
+ * <p>注意：按钮不再使用 MaterialButton + MaterialButtonToggleGroup。
+ * 真实设备在动态取色 ResourcesLoader overlay 下会出现胶囊背景正常、文字完全不绘制
+ * （Robolectric 里 getText 和颜色都正常，无法复现）。这里改用纯 TextView + 自绘
+ * GradientDrawable/RippleDrawable，文字颜色/字号全部用字面量显式设置，保证可见。
  */
 public class SettingWidgetSelect extends FrameLayout {
     private final MaterialCardView root;
@@ -36,7 +42,10 @@ public class SettingWidgetSelect extends FrameLayout {
     private final TextView description;
     private final TextView corner;
     private final ImageView arrow;
-    private final MaterialButtonToggleGroup group;
+    private final LinearLayout group;
+    private final int primaryColor;
+    private final int onPrimaryColor;
+    private final int surfaceColor;
     private final ColorStateList descriptionColor;
     private final GradientDrawable cornerBackground = new GradientDrawable();
     private final SettingRevealAnimator reveal;
@@ -45,6 +54,11 @@ public class SettingWidgetSelect extends FrameLayout {
     private boolean expanded = false;
     private int selectedIndex = 0;
     private boolean collapsedOnce = false;
+    private OnOptionSelectedListener optionListener;
+
+    public interface OnOptionSelectedListener {
+        void onOptionSelected(int index);
+    }
 
     public SettingWidgetSelect(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -63,6 +77,14 @@ public class SettingWidgetSelect extends FrameLayout {
         cornerBackground.setShape(GradientDrawable.RECTANGLE);
         cornerBackground.setCornerRadius(dimen(R.attr.smallIconButtonSize) / 2f);
 
+        // 直接把动态主题色解析成字面量，后续不再依赖主题 attr 的二次解析
+        primaryColor = safeColor(MaterialColors.getColor(this,
+                androidx.appcompat.R.attr.colorPrimary, 0xFF00668B), 0xFF00668B);
+        onPrimaryColor = safeColor(MaterialColors.getColor(this,
+                com.google.android.material.R.attr.colorOnPrimary, 0xFFFFFFFF), 0xFFFFFFFF);
+        surfaceColor = safeColor(MaterialColors.getColor(this,
+                com.google.android.material.R.attr.colorSurface, 0xFFF7F8FA), 0xFFF7F8FA);
+
         try (TypedArray ta = context.obtainStyledAttributes(attrs, R.styleable.SettingWidgetSelect)) {
             int ic = ta.getResourceId(R.styleable.SettingWidgetSelect_selectIcon, 0);
             if (ic != 0) icon.setImageResource(ic);
@@ -75,41 +97,86 @@ public class SettingWidgetSelect extends FrameLayout {
 
             int options = ta.getResourceId(R.styleable.SettingWidgetSelect_selectOptions, 0);
             if (options != 0) {
-                for (String option : getResources().getStringArray(options)) {
-                    MaterialButton button = (MaterialButton) LayoutInflater.from(context)
-                            .inflate(R.layout.widget_setting_select_button_horizontal, group, false);
-                    button.setText(option);
-                    button.setId(generateViewId());
-                    // v2.37.149 真实机上 XML 里 textColor 引用的主题 attrs 在动态取色 overlay 下
-                    // 会被解析为透明，导致胶囊背景正常但文字不显示；这里直接解析成字面量
-                    // ColorStateList（选中=onPrimary，未选中=primary）再设置。
-                    int primary = MaterialColors.getColor(button,
-                            androidx.appcompat.R.attr.colorPrimary, 0xFF00668B);
-                    int onPrimary = MaterialColors.getColor(button,
-                            com.google.android.material.R.attr.colorOnPrimary, 0xFFFFFFFF);
-                    if ((primary >>> 24) == 0) primary = 0xFF00668B;
-                    if ((onPrimary >>> 24) == 0) onPrimary = 0xFFFFFFFF;
-                    button.setTextColor(new ColorStateList(
-                            new int[][]{{android.R.attr.state_enabled, android.R.attr.state_checked}, {}},
-                            new int[]{onPrimary, primary}));
-                    button.setAllCaps(false);
-                    group.addView(button);
-                }
-                if (group.getChildCount() > 0) group.check(group.getChildAt(0).getId());
+                String[] labels = getResources().getStringArray(options);
+                for (int i = 0; i < labels.length; i++) addOptionButton(labels[i], i);
             }
             collapsible = ta.getBoolean(R.styleable.SettingWidgetSelect_selectCollapsible, false);
             setCornerText(ta.getString(R.styleable.SettingWidgetSelect_selectCornerText));
         }
 
+        applyOptionStyles();
         if (collapsible) {
             arrow.setVisibility(VISIBLE);
             root.setOnClickListener(v -> setExpanded(!expanded, true));
-            group.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
-                if (!isChecked) return;
-                int index = g.indexOfChild(g.findViewById(checkedId));
-                if (index >= 0) selectedIndex = index;
-                refreshDescription();
-            });
+        }
+    }
+
+    private static int safeColor(int color, int fallback) {
+        return ((color >>> 24) == 0) ? fallback : color;
+    }
+
+    private int dp(float value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private GradientDrawable pill(int fill, float radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setColor(fill);
+        d.setCornerRadius(radius);
+        return d;
+    }
+
+    /**
+     * 用纯 TextView 实现分段胶囊：MaterialButton 在本项目动态取色主题下文字不绘制，
+     * 这里背景、文字颜色和文字大小全部显式字面量/像素，绕开 Material 按钮渲染链。
+     */
+    private void addOptionButton(String label, int index) {
+        TextView button = new TextView(getContext());
+        button.setText(label);
+        button.setTag(index);
+        button.setGravity(Gravity.CENTER);
+        button.setSingleLine(true);
+        button.setIncludeFontPadding(false);
+        button.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
+        // COMPLEX_UNIT_PX 传入实测像素，避免再受 sp/fontScale 或主题 textAppearance 影响
+        button.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                14f * getResources().getDisplayMetrics().scaledDensity);
+        button.setClickable(true);
+        button.setFocusable(true);
+        button.setMinimumHeight(0);
+        button.setMinimumWidth(0);
+        button.setPadding(dp(8), 0, dp(8), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(44), 1f);
+        lp.setMargins(dp(3), dp(2), dp(3), dp(2));
+        button.setLayoutParams(lp);
+        button.setOnClickListener(v -> {
+            int idx = (Integer) v.getTag();
+            if (idx == selectedIndex) return;
+            selectedIndex = idx;
+            applyOptionStyles();
+            refreshDescription();
+            if (optionListener != null) optionListener.onOptionSelected(idx);
+        });
+        group.addView(button);
+    }
+
+    private void applyOptionStyles() {
+        float radius = dp(22);
+        for (int i = 0; i < group.getChildCount(); i++) {
+            TextView b = (TextView) group.getChildAt(i);
+            boolean selected = i == selectedIndex;
+            int fill = selected ? primaryColor : surfaceColor;
+            int text = selected ? onPrimaryColor : primaryColor;
+            // 极端情况下若主题给的前景背景同色，强制改成高对比黑/白
+            if (text == fill) text = selected ? 0xFFFFFFFF : 0xFF111111;
+            if ((text >>> 24) == 0) text = selected ? 0xFFFFFFFF : 0xFF111111;
+            b.setTextColor(text);
+            GradientDrawable content = pill(fill, radius);
+            GradientDrawable mask = pill(0xFFFFFFFF, radius);
+            b.setBackground(new RippleDrawable(
+                    ColorStateList.valueOf(0x1F000000), content, mask));
+            b.invalidate();
         }
     }
 
@@ -150,28 +217,23 @@ public class SettingWidgetSelect extends FrameLayout {
         corner.setOnClickListener(listener);
     }
 
-    public void setOnButtonCheckedListener(MaterialButtonToggleGroup.OnButtonCheckedListener listener) {
-        group.addOnButtonCheckedListener(listener);
-    }
-
-    public void check(int id) {
-        group.check(id);
+    public void setOnOptionSelectedListener(OnOptionSelectedListener listener) {
+        this.optionListener = listener;
     }
 
     public void checkIndex(int index) {
         View child = group.getChildAt(index);
-        if (child != null) {
-            selectedIndex = index;
-            group.check(child.getId());
-            refreshDescription();
-        }
+        if (child == null) return;
+        selectedIndex = index;
+        applyOptionStyles();
+        refreshDescription();
     }
 
     public int getSelectedIndex() {
         return selectedIndex;
     }
 
-    private void setExpanded(boolean value, boolean animate) {
+    public void setExpanded(boolean value, boolean animate) {
         if (!collapsible) return;
         expanded = value;
         arrow.setImageResource(value ? R.drawable.icon_keyboard_arrow_up
@@ -201,10 +263,9 @@ public class SettingWidgetSelect extends FrameLayout {
         }
         CharSequence current = descriptionText;
         View child = group.getChildAt(selectedIndex);
-        if (child instanceof MaterialButton) current = ((MaterialButton) child).getText();
+        if (child instanceof TextView) current = ((TextView) child).getText();
         description.setText(current);
-        description.setTextColor(MaterialColors.getColor(description,
-                androidx.appcompat.R.attr.colorPrimary));
+        description.setTextColor(primaryColor);
         description.setVisibility(current == null || current.length() == 0 ? GONE : VISIBLE);
     }
 }

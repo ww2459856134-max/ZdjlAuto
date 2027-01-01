@@ -1079,11 +1079,8 @@ public class MineFragment extends Fragment {
         superUserSelect = view.findViewById(R.id.super_user_select);
         if (superUserSelect == null) return;
         superUserSelect.checkIndex(com.zdjl.auto.shizuku.SuperUserMode.getMode(requireContext()));
-        superUserSelect.setOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (!isChecked || !isAdded()) return;
-            View checked = group.findViewById(checkedId);
-            if (checked == null) return;
-            int index = group.indexOfChild(checked);
+        superUserSelect.setOnOptionSelectedListener(index -> {
+            if (!isAdded()) return;
             com.zdjl.auto.shizuku.SuperUserMode.select(requireActivity(), index, (ok, message) -> {
                 if (!isAdded()) return;
                 if (!ok) {

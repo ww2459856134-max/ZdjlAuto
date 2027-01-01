@@ -133,21 +133,23 @@ public class Feature140PortTest {
                 assertTrue("权限分组应有点击助手同款超级用户分段选择",
                         root.findViewById(R.id.super_user_select) != null);
                 View select = root.findViewById(R.id.super_user_select);
-                com.google.android.material.button.MaterialButtonToggleGroup tg =
-                        select.findViewById(R.id.group);
+                android.widget.LinearLayout tg = select.findViewById(R.id.group);
                 assertEquals(3, tg.getChildCount());
-                assertEquals("不启用",
-                        ((com.google.android.material.button.MaterialButton) tg.getChildAt(0))
-                                .getText().toString());
-                assertEquals("Shizuku模式",
-                        ((com.google.android.material.button.MaterialButton) tg.getChildAt(1))
-                                .getText().toString());
-                assertEquals("Root模式",
-                        ((com.google.android.material.button.MaterialButton) tg.getChildAt(2))
-                                .getText().toString());
-                assertTrue("选中按钮文字应对比可见（不透明白色）",
-                        ((com.google.android.material.button.MaterialButton) tg.getChildAt(0))
-                                .getCurrentTextColor() == 0xFFFFFFFF);
+                android.widget.TextView b0 = (android.widget.TextView) tg.getChildAt(0);
+                android.widget.TextView b1 = (android.widget.TextView) tg.getChildAt(1);
+                android.widget.TextView b2 = (android.widget.TextView) tg.getChildAt(2);
+                assertEquals("不启用", b0.getText().toString());
+                assertEquals("Shizuku模式", b1.getText().toString());
+                assertEquals("Root模式", b2.getText().toString());
+                assertTrue("按钮文字必须有不透明字号", b0.getTextSize() > 0f);
+                assertEquals("选中文字 alpha 必须不透明", 0xFF,
+                        b0.getCurrentTextColor() >>> 24);
+                assertEquals("未选中文字 alpha 必须不透明", 0xFF,
+                        b1.getCurrentTextColor() >>> 24);
+                assertTrue("选中/未选中文字颜色应有对比",
+                        b0.getCurrentTextColor() != b1.getCurrentTextColor());
+                // 改回纯 TextView 胶囊后，保留可访问文本且 background 是 RippleDrawable
+                assertTrue(b0.getBackground() instanceof android.graphics.drawable.RippleDrawable);
                 assertEquals("旧的独立 Shizuku 行应已删除", 0, a.getResources().getIdentifier(
                         "row_shizuku", "id", a.getPackageName()));
                 // SettingWidgetNormal 把点击监听挂在内部 MaterialCardView 上，真实点击也落在这里

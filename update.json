@@ -1,16 +1,16 @@
 {
   "manifestVersion": 1,
-  "versionCode": 202701334,
-  "versionName": "2.37.149",
+  "versionCode": 202701335,
+  "versionName": "2.37.150",
   "channel": "stable",
   "minVersionCode": 0,
-  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.149/ZdjlAuto-v2.37.149-localdebug.apk",
+  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.150/ZdjlAuto-v2.37.150-localdebug.apk",
   "apkUrls": [
-    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.149/ZdjlAuto-v2.37.149-localdebug.apk",
-    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.149/ZdjlAuto-v2.37.149-localdebug.apk",
-    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.149/ZdjlAuto-v2.37.149-localdebug.apk"
+    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.150/ZdjlAuto-v2.37.150-localdebug.apk",
+    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.150/ZdjlAuto-v2.37.150-localdebug.apk",
+    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.150/ZdjlAuto-v2.37.150-localdebug.apk"
   ],
-  "sha256": "9f48804e8871b9e62571c0364c9eed309976ddda0056eb85773b235214833a07",
-  "size": 54800916,
-  "notes": "## 修复\n- 修复权限设置「超级用户」三个分段按钮文字不显示：改为在代码里直接解析字面量 ColorStateList（选中=onPrimary 白色，未选中=primary 深色），不再依赖动态取色 overlay 下解析透明的 XML 主题引用\n- 补上 alpha 兜底，保证文字始终不透明可见\n\n## 保留\n- 超级用户 不启用 / Shizuku模式 / Root模式 的选择与校验逻辑\n- 独立 Shizuku 连接行保持删除\n\n版本升级至 2.37.149（202701334）"
+  "sha256": "cc8ff3a5b37fad812d5a5b3f8c9bc728cb36c2f41fa32671b6c45e9f7111afa4",
+  "size": 54780203,
+  "notes": "## 修复\n- 超级用户三个分段按钮改用纯 TextView 胶囊 + 自绘圆角背景/涟漪，彻底移除在本项目动态取色下文字不绘制的 MaterialButton 渲染链\n- 文字内容、字号（显式 sp→px）、字重、颜色全部在代码里直接设置；选中白字深底、未选中深字浅底，并检测前景背景同色自动兜底\n\n## 保留\n- 超级用户 不启用 / Shizuku模式 / Root模式 的选择与校验逻辑\n- 独立 Shizuku 连接行保持删除\n\n版本升级至 2.37.150（202701335）"
 }

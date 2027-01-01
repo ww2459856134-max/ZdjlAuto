@@ -75,15 +75,14 @@
 
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
+        <!-- v2.37.150 改用纯 TextView 分段胶囊：绕开动态取色下 MaterialButton 文字不绘制的问题 -->
+        <LinearLayout
             android:id="@+id/group"
-            style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="?attr/iconButtonSize"
             android:layout_marginTop="?attr/defaultPadding"
-            app:selectionRequired="true"
-            app:singleSelection="true" />
+            android:orientation="horizontal" />
 
     </LinearLayout>
 
