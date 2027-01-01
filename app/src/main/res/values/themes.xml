@@ -280,6 +280,9 @@
         <!-- v2.37.137 移植点击助手（-x）的 Expressive 主题/组件尺寸与入口 -->
         <item name="iconButtonSize">36dp</item>
         <item name="iconButtonPadding">4dp</item>
+        <item name="defaultPadding">8dp</item>
+        <item name="defaultOffset">2dp</item>
+        <item name="minTouchTargetSize">48dp</item>
         <item name="smallIconButtonSize">24dp</item>
         <item name="halfIconButtonSize">18dp</item>
         <item name="defaultIconButton">@style/Widget.Material3.Button.IconButton</item>

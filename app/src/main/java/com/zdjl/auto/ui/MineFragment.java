@@ -49,8 +49,7 @@ public class MineFragment extends Fragment {
         // （TT 主题为 Material3Expressive.DayNight，颜色跟随用户壁纸）
         android.content.Context ttCtx = new android.view.ContextThemeWrapper(
                 requireContext(), R.style.Theme_TTSetting);
-        ttCtx = com.google.android.material.color.DynamicColors
-                .wrapContextIfAvailable(ttCtx);
+        ttCtx = DynamicTheme.wrap(ttCtx);
         return inflater.cloneInContext(ttCtx)
                 .inflate(R.layout.fragment_mine, container, false);
     }
@@ -111,6 +110,8 @@ public class MineFragment extends Fragment {
 
         view.findViewById(R.id.row_help).setOnClickListener(v -> showHelp());
         setupSkinRow(view);
+        setupDynamicColorRow(view);
+        setupAutoBackupRow(view);
         setupNavStyleRow(view);
         setupBackgroundRow(view);
         setupGlassTuningRow(view);
@@ -152,6 +153,125 @@ public class MineFragment extends Fragment {
         if (row != null) {
             row.setOnClickListener(v -> showSkinPicker(v));
         }
+    }
+
+    // ────────────────────────────────────────── v2.37.140 动态颜色（TouchTool 移植）
+
+    private void setupDynamicColorRow(View view) {
+        com.zdjl.auto.ui.setting.SettingWidgetSwitch row =
+                view.findViewById(R.id.row_dynamic_color);
+        if (row == null) return;
+        row.setChecked(DynamicTheme.isEnabled(requireContext()));
+        // 与 TouchTool 一致：开关本身只管开关；点击整行进入自选源色
+        row.setOnSwitchClickListener(v -> {
+            DynamicTheme.setEnabled(requireActivity(), row.isChecked());
+            Toast.makeText(requireContext(),
+                    row.isChecked() ? "动态颜色已开启" : "动态颜色已关闭",
+                    Toast.LENGTH_SHORT).show();
+        });
+        row.setOnClickListener(v -> showDynamicColorPicker());
+    }
+
+    /** 动态颜色源色选择：跟随壁纸 / 常用色板 / 手输十六进制。 */
+    private void showDynamicColorPicker() {
+        if (!isAdded() || getActivity() == null) return;
+        final android.content.Context ctx = requireContext();
+        final float dp = getResources().getDisplayMetrics().density;
+        final int current = DynamicTheme.sourceColor(ctx);
+        final int[] palette = {
+                0xFF6750A4, 0xFF3B82F6, 0xFF00897B, 0xFF2E7D32,
+                0xFF9CCC65, 0xFFF9A825, 0xFFEF6C00, 0xFFD32F2F,
+                0xFFC2185B, 0xFF8E24AA, 0xFF5D4037, 0xFF546E7A
+        };
+
+        android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = Math.round(20 * dp);
+        box.setPadding(pad, Math.round(4 * dp), pad, 0);
+
+        android.widget.TextView hint = new android.widget.TextView(ctx);
+        hint.setText("选择源色后，开关、按钮、设置行等 Material 组件会按它生成整套配色。"
+                + "\n不选色则跟随系统壁纸（Android 12+）。");
+        hint.setTextSize(13);
+        hint.setLineSpacing(dp * 2, 1f);
+        box.addView(hint);
+
+        android.widget.GridLayout grid = new android.widget.GridLayout(ctx);
+        grid.setColumnCount(4);
+        grid.setPadding(0, Math.round(10 * dp), 0, Math.round(4 * dp));
+        android.widget.LinearLayout.LayoutParams glp =
+                new android.widget.LinearLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        box.addView(grid, glp);
+
+        final androidx.appcompat.app.AlertDialog[] holder = new androidx.appcompat.app.AlertDialog[1];
+        for (int i = 0; i < palette.length; i++) {
+            final int color = palette[i];
+            android.widget.TextView swatch = new android.widget.TextView(ctx);
+            swatch.setText(color == current ? "✓" : "");
+            swatch.setTextColor(0xFFFFFFFF);
+            swatch.setTextSize(18);
+            swatch.setGravity(android.view.Gravity.CENTER);
+            android.graphics.drawable.GradientDrawable bg =
+                    new android.graphics.drawable.GradientDrawable();
+            bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            bg.setColor(color);
+            if (color == current) {
+                bg.setStroke(Math.round(3 * dp), 0xFF2B2B2B);
+            }
+            swatch.setBackground(bg);
+            swatch.setOnClickListener(v -> {
+                DynamicTheme.setSourceColor(getActivity(), color);
+                if (holder[0] != null) holder[0].dismiss();
+                Toast.makeText(ctx, "颜色已应用", Toast.LENGTH_SHORT).show();
+            });
+            int size = Math.round(46 * dp);
+            android.widget.GridLayout.LayoutParams lp =
+                    new android.widget.GridLayout.LayoutParams();
+            lp.width = size;
+            lp.height = size;
+            lp.setMargins(Math.round(6 * dp), Math.round(5 * dp),
+                    Math.round(6 * dp), Math.round(5 * dp));
+            lp.columnSpec = android.widget.GridLayout.spec(i % 4);
+            lp.rowSpec = android.widget.GridLayout.spec(i / 4);
+            grid.addView(swatch, lp);
+        }
+
+        final android.widget.EditText hex = new android.widget.EditText(ctx);
+        hex.setHint("自定义颜色，如 #3B82F6");
+        hex.setSingleLine(true);
+        hex.setTextSize(14);
+        box.addView(hex, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        androidx.appcompat.app.AlertDialog dlg =
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+                        .setTitle("动态颜色源色")
+                        .setView(box)
+                        .setNeutralButton("跟随壁纸", (d, w) -> {
+                            DynamicTheme.setSourceColor(getActivity(), DynamicTheme.COLOR_WALLPAPER);
+                            Toast.makeText(ctx, "已恢复跟随壁纸", Toast.LENGTH_SHORT).show();
+                        })
+                        .setNegativeButton("取消", null)
+                        .setPositiveButton("应用", null)
+                        .create();
+        holder[0] = dlg;
+        dlg.setOnShowListener(d -> dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String s = hex.getText().toString().trim();
+                    if (!s.startsWith("#")) s = "#" + s;
+                    try {
+                        int color = android.graphics.Color.parseColor(s) | 0xFF000000;
+                        DynamicTheme.setSourceColor(getActivity(), color);
+                        dlg.dismiss();
+                        Toast.makeText(ctx, "颜色已应用", Toast.LENGTH_SHORT).show();
+                    } catch (Throwable t) {
+                        hex.setError("请输入 #RRGGBB，例如 #3B82F6");
+                    }
+                }));
+        dlg.show();
     }
 
     // ────────────────────────────────────────── v2.37.25 自定义背景
@@ -544,6 +664,48 @@ public class MineFragment extends Fragment {
                     Skin.switchTo(requireActivity(), which, anchor);
                 })
                 .setNegativeButton("取消", null)
+                .show();
+    }
+
+    // ────────────────────────────────────────── v2.37.140 自动备份（TouchTool 移植）
+
+    private void setupAutoBackupRow(View view) {
+        refreshAutoBackupLabel(view);
+        View row = view.findViewById(R.id.row_auto_backup);
+        if (row != null) row.setOnClickListener(v -> showAutoBackupDialog());
+    }
+
+    private void refreshAutoBackupLabel(View view) {
+        if (view == null) return;
+        TextView value = view.findViewById(R.id.auto_backup_value);
+        if (value != null) {
+            value.setText(com.zdjl.auto.backup.AutoBackupManager
+                    .intervalLabel(requireContext()));
+        }
+    }
+
+    private void showAutoBackupDialog() {
+        if (!isAdded() || getActivity() == null) return;
+        final android.content.Context ctx = requireContext();
+        final int current = com.zdjl.auto.backup.AutoBackupManager.intervalIndex(ctx);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+                .setTitle("自动备份")
+                .setSingleChoiceItems(com.zdjl.auto.backup.AutoBackupManager.LABELS,
+                        current, (d, which) -> {
+                            com.zdjl.auto.backup.AutoBackupManager
+                                    .setIntervalIndex(ctx.getApplicationContext(), which);
+                            refreshAutoBackupLabel(getView());
+                            d.dismiss();
+                            Toast.makeText(ctx, which == 0
+                                    ? "已关闭自动备份"
+                                    : "已开启：" + com.zdjl.auto.backup.AutoBackupManager
+                                            .LABELS[which], Toast.LENGTH_SHORT).show();
+                        })
+                .setNeutralButton("立即备份", (d, w) ->
+                        com.zdjl.auto.backup.AutoBackupManager.backupNowAsync(ctx,
+                                result -> Toast.makeText(ctx, result.message,
+                                        Toast.LENGTH_LONG).show()))
+                .setNegativeButton("关闭", null)
                 .show();
     }
 

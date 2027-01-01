@@ -250,6 +250,18 @@
             app:tintIcon="false"
             app:valueId="@+id/bg_image_value" />
 
+        <!-- v2.37.140 移植 TouchTool 动态颜色：开关 + 点击自选源色 -->
+        <com.zdjl.auto.ui.setting.SettingWidgetSwitch
+            android:id="@+id/row_dynamic_color"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="middle"
+            app:swDescription="跟随壁纸取色，点击本行可自选源色"
+            app:swIcon="@drawable/icon_palette"
+            app:swTitle="动态颜色" />
+
         <!-- v2.37.70 底栏样式三档：经典毛玻璃 / 液态玻璃 / Miuix 悬浮导航 -->
         <com.zdjl.auto.ui.setting.SettingWidgetNormal
             android:id="@+id/row_nav_style"
@@ -299,12 +311,24 @@
         </LinearLayout>
 
         <com.zdjl.auto.ui.setting.SettingWidgetNormal
-            android:id="@+id/row_runlog"
+            android:id="@+id/row_auto_backup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="?attr/defaultOffset"
             android:layout_marginTop="?attr/defaultOffset"
             app:rowCorner="top"
+            app:swDescription="定时把全部脚本与全局变量备份到 Download/ZdjlAuto"
+            app:swIcon="@drawable/icon_download"
+            app:swTitle="自动备份"
+            app:valueId="@+id/auto_backup_value" />
+
+        <com.zdjl.auto.ui.setting.SettingWidgetNormal
+            android:id="@+id/row_runlog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="?attr/defaultOffset"
+            android:layout_marginTop="?attr/defaultOffset"
+            app:rowCorner="middle"
             app:swDescription="查看、复制或清空运行记录"
             app:swIcon="@drawable/ic_bar_log"
             app:swTitle="运行日志"

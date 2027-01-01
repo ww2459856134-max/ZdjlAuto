@@ -36,6 +36,9 @@ public class ZdjlApp extends Application {
         com.zdjl.auto.util.CrashReporter.install(this);
         // v2.36.19 启动即恢复用户选择的深色/浅色模式（在任意界面渲染前）
         com.zdjl.auto.ui.ThemeReveal.applySavedNightMode(this);
+        // v2.37.140：移植点击助手的动态颜色，Activity preCreated 时统一叠加动态取色。
+        // 默认开启（跟随壁纸）；可在「我的 → 动态颜色」关闭或改自选源色。
+        com.zdjl.auto.ui.DynamicTheme.install(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityStarted(Activity a) {
@@ -77,18 +80,15 @@ public class ZdjlApp extends Application {
             com.zdjl.auto.ui.about.AppUpdater.scheduleBackgroundCheck(this);
         } catch (Throwable ignored) {
         }
+        // v2.37.140：移植点击助手自动备份——按设置的天数周期，下一个午夜开始计数
+        try {
+            com.zdjl.auto.backup.AutoBackupManager.scheduleNext(this);
+        } catch (Throwable ignored) {
+        }
 
-        // v2.37.21：关掉 Material You 动态取色。
-        //
-        // 它原本的作用是「Android 12+ 跟随壁纸取主题色」，但两套皮肤自己
-        // 已经把 colorSurface / colorBackground / 全部 55 个色板令牌都钉死了，
-        // 动态取色能改到的只剩 colorPrimary 一类的边缘属性。
-        //
-        // 反过来它有实质危害：applyToActivitiesIfAvailable 会往 Activity 主题上
-        // 叠一层 ThemeOverlay.Material3.DynamicColors.*，而我们的主题叫
-        // Theme.Zdjl，不满足 Material3 前缀，overlay 叠加后继承链断掉，
-        // MD3 组件 inflate 时抛 "Failed to resolve attribute"。
-        // 关掉它，皮肤配色完全由 SkinGlass / SkinClassic 决定，行为可预期。
+        // v2.37.140：动态颜色已改为可控移植，见上方 DynamicTheme.install 与
+        // MineFragment「动态颜色」设置。动态取色只叠加 Material 颜色属性，
+        // 浅色纯白窗口底（bg_glass_page）与 ZdjlAuto 玻璃色板不受影响。
     }
 
     /**

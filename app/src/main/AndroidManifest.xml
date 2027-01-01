@@ -305,6 +305,11 @@
         <receiver
             android:name=".ui.about.UpdateCheckReceiver"
             android:exported="false" />
+
+        <!-- v2.37.140 移植点击助手自动备份：每天午夜 AlarmManager 触发，满周期后导出脚本与全局变量 -->
+        <receiver
+            android:name=".backup.AutoBackupReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>
