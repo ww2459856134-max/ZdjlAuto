@@ -1,16 +1,16 @@
 {
   "manifestVersion": 1,
-  "versionCode": 202701328,
-  "versionName": "2.37.143",
+  "versionCode": 202701329,
+  "versionName": "2.37.144",
   "channel": "stable",
   "minVersionCode": 0,
-  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.143/ZdjlAuto-v2.37.143-localdebug.apk",
+  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.144/ZdjlAuto-v2.37.144-localdebug.apk",
   "apkUrls": [
-    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.143/ZdjlAuto-v2.37.143-localdebug.apk",
-    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.143/ZdjlAuto-v2.37.143-localdebug.apk",
-    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.143/ZdjlAuto-v2.37.143-localdebug.apk"
+    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.144/ZdjlAuto-v2.37.144-localdebug.apk",
+    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.144/ZdjlAuto-v2.37.144-localdebug.apk",
+    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.144/ZdjlAuto-v2.37.144-localdebug.apk"
   ],
-  "sha256": "f25b74a50c8dbac20e394ef2b5a8006a09385dadd6ac75eae69f3a2d12be30d3",
+  "sha256": "e5f410d2c5e94844ece0e92adffec98d2a29b496c60359a615d5e7e7b9de2ea7",
   "size": 54759385,
-  "notes": "## 修复\n- 修复动态颜色跟随时打开「我的」设置页崩溃：不再用 ThemeOverlay 替换 Theme_TTSetting 整棵主题，改为在原主题上叠加动态取色，保留 selectableItemBackgroundBorderless / colorOnSurfaceVariant 等基础属性\n\n## 保留功能\n- 功能启用、前台服务、隐藏后台、清理缓存、权限设置\n- 手势轨迹、目标标记、任务运行时提示、任务详细日志、任务日志重置、音量按键关闭任务\n- 动态颜色、自动备份、应用内更新\n\n版本升级至 2.37.143（202701328）"
+  "notes": "## 修复\n- 彻底修复动态颜色下打开「我的」设置页崩溃：设置页不再另建 Theme_TTSetting + 二次动态 overlay，直接使用 Activity 已安全动态化的 Theme.Zdjl（已包含 TouchTool 全部尺寸与行卡属性）\n- 增加 MainActivity 切换到「我的」页的真实路径回归测试\n\n## 保留功能\n- 功能启用、前台服务、隐藏后台、清理缓存、权限设置\n- 手势轨迹、目标标记、任务运行时提示、任务详细日志、任务日志重置、音量按键关闭任务\n- 动态颜色、自动备份、应用内更新\n\n版本升级至 2.37.144（202701329）"
 }

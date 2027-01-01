@@ -8,12 +8,16 @@ import android.graphics.Color;
 import android.os.Build;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
+import android.view.View;
 
+import androidx.fragment.app.Fragment;
+import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.zdjl.auto.backup.AutoBackupManager;
 import com.zdjl.auto.data.ScriptRepository;
 import com.zdjl.auto.ui.DynamicTheme;
+import com.zdjl.auto.ui.MineFragment;
 import com.zdjl.auto.util.Prefs;
 
 import org.json.JSONObject;
@@ -75,6 +79,31 @@ public class Feature140PortTest {
                 android.R.attr.selectableItemBackgroundBorderless, tv, true));
         assertTrue(wrapped.getTheme().resolveAttribute(
                 com.google.android.material.R.attr.colorOnSurfaceVariant, tv, true));
+    }
+
+    /**
+     * v2.37.144 真正还原用户路径：动态颜色默认开、跟随壁纸时切到「我的」设置页，
+     * 应直接使用 Activity 的动态主题 inflate 成功（不再二次套 ThemeOverlay）。
+     */
+    @Test
+    public void mineSettingsTabInflatesWithDynamicWallpaperTheme() {
+        try (ActivityScenario<com.zdjl.auto.ui.MainActivity> sc =
+                     ActivityScenario.launch(com.zdjl.auto.ui.MainActivity.class)) {
+            sc.onActivity(a -> {
+                a.switchTab(com.zdjl.auto.ui.MainActivity.TAB_MINE);
+                a.getSupportFragmentManager().executePendingTransactions();
+                Fragment f = null;
+                for (Fragment item : a.getSupportFragmentManager().getFragments()) {
+                    if (item instanceof MineFragment) f = item;
+                }
+                assertTrue("我的页面应已挂载", f instanceof MineFragment);
+                View root = f.getView();
+                assertTrue(root != null);
+                assertTrue(root.findViewById(R.id.btn_dark_mode_toggle) != null);
+                assertTrue(root.findViewById(R.id.row_gesture_trace) != null);
+                assertTrue(root.findViewById(R.id.row_volume_stop) != null);
+            });
+        }
     }
 
     @Test

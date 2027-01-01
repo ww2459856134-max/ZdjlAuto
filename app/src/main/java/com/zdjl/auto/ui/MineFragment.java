@@ -45,13 +45,14 @@ public class MineFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        // v2.37.39 照抄 TouchTool 设置页：独立 M3 主题 + 系统动态取色
-        // （TT 主题为 Material3Expressive.DayNight，颜色跟随用户壁纸）
-        android.content.Context ttCtx = new android.view.ContextThemeWrapper(
-                requireContext(), R.style.Theme_TTSetting);
-        ttCtx = DynamicTheme.wrap(ttCtx);
-        return inflater.cloneInContext(ttCtx)
-                .inflate(R.layout.fragment_mine, container, false);
+        // v2.37.144 闪退根治：设置页直接使用 Activity 的主题（Theme.Zdjl 已对齐
+        // Material3 Expressive，并含全部 TouchTool 尺寸/行卡 attrs），动态取色在
+        // Activity preCreated 已安全 applyStyle 在原主题上。
+        // 不再另建 ContextThemeWrapper(Theme_TTSetting) 后二次套动态 overlay：
+        // 真实机上那会把基础主题替换成 ThemeOverlay.PersonalizedColors，导致
+        // ImageView 的 ?attr/selectableItemBackgroundBorderless 解析失败崩在
+        // fragment_mine 第 48 行。
+        return inflater.inflate(R.layout.fragment_mine, container, false);
     }
 
     @Override
