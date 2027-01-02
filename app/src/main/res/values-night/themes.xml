@@ -83,6 +83,29 @@
     -->
     <style name="Theme.Zdjl" parent="Theme.Material3Expressive.DayNight.NoActionBar">
         <!--
+          v2.37.151 修复夜间重建崩溃：values-night 里的同名 Theme.Zdjl 会整体替换
+          values 的浅色定义，不会自动合并。这里必须与浅色版保持同一套
+          TouchTool 组件属性（defaultPadding/defaultOffset/iconButtonSize/
+          listItemCardViewStyle 等），否则切夜间模式/重建后 fragment_mine
+          的 ?attr/defaultPadding 等全部 Failed to resolve attribute。
+        -->
+        <item name="iconButtonSize">36dp</item>
+        <item name="iconButtonPadding">4dp</item>
+        <item name="defaultPadding">8dp</item>
+        <item name="defaultOffset">2dp</item>
+        <item name="minTouchTargetSize">48dp</item>
+        <item name="smallIconButtonSize">24dp</item>
+        <item name="halfIconButtonSize">18dp</item>
+        <item name="defaultIconButton">@style/Widget.Material3.Button.IconButton</item>
+        <item name="defaultIconButtonFilled">@style/Widget.Material3.Button.IconButton.Filled</item>
+        <item name="defaultIconButtonOutlined">@style/Widget.Material3.Button.IconButton.Outlined</item>
+        <item name="iconButton">@style/Theme.TouchTool.IconButton</item>
+        <item name="listItemCardViewStyle">@style/Theme.TouchTool.ListItemCardView</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorSecondary">@color/accent</item>
+        <!--
           v2.37.24 修补：夜间必须把「窗口底」和「页面底」也换掉。
           v2.37.21~23 这里只覆盖了 55 个色板属性，windowBackground 沿用
           values/ 里的 @drawable/bg_glass_page（浅色渐变），

@@ -89,6 +89,29 @@ public class NightModeClassicTest {
 
     // ─────────────────────────── 玻璃
 
+    /**
+     * v2.37.151 回归：夜间 Theme.Zdjl 是 values-night 中的整套替换定义，
+     * 必须与浅色版一样完整带 TouchTool 尺寸/组件属性；否则动态取色下
+     * 切夜间重建，fragment_mine 的 ?attr/defaultPadding 会解析失败直接闪退。
+     */
+    @Test
+    public void nightThemeResolvesAllTouchToolComponentAttrs() {
+        toNight();
+        Context c = themed();
+        int[] attrs = {
+                R.attr.defaultPadding, R.attr.defaultOffset,
+                R.attr.iconButtonSize, R.attr.iconButtonPadding,
+                R.attr.smallIconButtonSize, R.attr.halfIconButtonSize,
+                R.attr.minTouchTargetSize,
+                com.google.android.material.R.attr.listItemCardViewStyle
+        };
+        for (int attr : attrs) {
+            TypedValue tv = new TypedValue();
+            assertTrue("夜间 Theme.Zdjl 缺少属性 #" + attr,
+                    c.getTheme().resolveAttribute(attr, tv, true));
+        }
+    }
+
     @Test
     public void glassLightIsLight() {
         int c = attr(themed(), R.attr.skinColorPageA);

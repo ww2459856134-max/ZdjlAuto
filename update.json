@@ -1,16 +1,16 @@
 {
   "manifestVersion": 1,
-  "versionCode": 202701335,
-  "versionName": "2.37.150",
+  "versionCode": 202701336,
+  "versionName": "2.37.151",
   "channel": "stable",
   "minVersionCode": 0,
-  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.150/ZdjlAuto-v2.37.150-localdebug.apk",
+  "apkUrl": "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.151/ZdjlAuto-v2.37.151-localdebug.apk",
   "apkUrls": [
-    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.150/ZdjlAuto-v2.37.150-localdebug.apk",
-    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.150/ZdjlAuto-v2.37.150-localdebug.apk",
-    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.150/ZdjlAuto-v2.37.150-localdebug.apk"
+    "https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.151/ZdjlAuto-v2.37.151-localdebug.apk",
+    "https://gh-proxy.com/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.151/ZdjlAuto-v2.37.151-localdebug.apk",
+    "https://gh-proxy.org/https://github.com/ww2459856134-max/ZdjlAuto/releases/download/v2.37.151/ZdjlAuto-v2.37.151-localdebug.apk"
   ],
-  "sha256": "cc8ff3a5b37fad812d5a5b3f8c9bc728cb36c2f41fa32671b6c45e9f7111afa4",
+  "sha256": "03b0ee6ab5bdbc00ba05a351c17bcecb807de61c111f4e00822370f10471ae4a",
   "size": 54780203,
-  "notes": "## 修复\n- 超级用户三个分段按钮改用纯 TextView 胶囊 + 自绘圆角背景/涟漪，彻底移除在本项目动态取色下文字不绘制的 MaterialButton 渲染链\n- 文字内容、字号（显式 sp→px）、字重、颜色全部在代码里直接设置；选中白字深底、未选中深字浅底，并检测前景背景同色自动兜底\n\n## 保留\n- 超级用户 不启用 / Shizuku模式 / Root模式 的选择与校验逻辑\n- 独立 Shizuku 连接行保持删除\n\n版本升级至 2.37.150（202701335）"
+  "notes": "## 修复\n- 修复切夜间模式后动态颜色重建时设置页崩溃：values-night 的 Theme.Zdjl 是整套替换定义，补齐原先只写在浅色版的 16 项属性（defaultPadding/defaultOffset/iconButtonSize/minTouchTargetSize/listItemCardViewStyle 等 TouchTool 组件属性 + 4 个品牌色）\n- 新增夜间主题自定义属性回归测试，确认 8 个关键组件属性在夜间均可解析\n\n## 保留\n- 超级用户 TextView 分段胶囊及按钮显示修复\n- 独立 Shizuku 行删除、动态颜色、任务卡描边等全部改进\n\n版本升级至 2.37.151（202701336）"
 }
